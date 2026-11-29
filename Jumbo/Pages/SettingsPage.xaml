@@ -50,19 +50,10 @@
                                 <Label Text="{Binding PlanSub}" Style="{StaticResource Hint}" />
                             </VerticalStackLayout>
                         </Grid>
-                        <ctl:ChunkyButton Text="{u:Tr Key=Plan_See}" Kind="outline" FontSize="14" Command="{Binding OpenPlansCommand}" />
+                        <!-- Google Play: the paid versions are NOT sold or advertised in the app (no price, no button, no link to a payment page; the ID and the money
+                             balance "for payments" are gone too). The app only SHOWS the version the learner has (above): it comes from the server, whatever way it was
+                             bought. -->
 
-                        <!-- the ID of the learner (for payments) -->
-                        <Border StrokeShape="RoundRectangle 16" StrokeThickness="0" Padding="12" IsVisible="{Binding PublicId, Converter={StaticResource StringNotEmpty}}"
-                                BackgroundColor="{DynamicResource PrimarySoft}">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto">
-                                <Label Text="{u:Tr Key=Settings_MyId}" Style="{StaticResource Hint}" />
-                                <Label Grid.Row="1" Text="{Binding PublicId}" FontFamily="NunitoBlack" FontSize="24" CharacterSpacing="2" />
-                                <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding BalanceText}" FontFamily="NunitoExtraBold" FontSize="15" />
-                                <ctl:ChunkyButton Grid.Column="1" Grid.RowSpan="2" Text="{u:Tr Key=Settings_CopyId}" Kind="outline" Command="{Binding CopyIdCommand}" VerticalOptions="Center" />
-                            </Grid>
-                        </Border>
-                        <Label Text="{u:Tr Key=Settings_MyIdHint}" Style="{StaticResource Hint}" IsVisible="{Binding PublicId, Converter={StaticResource StringNotEmpty}}" />
                     </VerticalStackLayout>
                 </Border>
 

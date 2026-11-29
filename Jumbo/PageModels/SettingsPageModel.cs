@@ -136,11 +136,7 @@ public partial class SettingsPageModel : ObservableObject
             : LocalizationManager.Format("Plan_PaidUntil", until.ToLocalTime().ToString("dd.MM.yyyy"));
     }
 
-    [RelayCommand]
-    private async Task OpenPlans()
-    {
-        try { await Launcher.Default.OpenAsync(new Uri($"{ApiConfig.BaseUrl}plans")); } catch { /* no browser */ }
-    }
+    // (no "versions and prices" link: the app does not lead to a payment page, see SettingsPage.xaml)
 
     // ── avatar: the preset pictures; a choice is saved at once ──
     [ObservableProperty]
