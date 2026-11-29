@@ -402,9 +402,10 @@ button, input, select, textarea { font-family: inherit; }
 :root[data-theme="dark"] .lp-btn-primary:disabled { color: var(--lp-disabled-text); }
 :root[data-theme="dark"] .topic-word-speak { color: var(--lp-primary-text); }
 :root[data-theme="dark"] .book-number,
-:root[data-theme="dark"] .lp-register-title,
 :root[data-theme="dark"] .site-mobile-title,
 :root[data-theme="dark"] .lp-header-brand { color: var(--lp-on-brand); }
+/* the title of the login / register card sits on the dark card (not on the orange brand bar): the orange text colour, not the dark "on brand" ink (it was 1.05:1) */
+:root[data-theme="dark"] .lp-register-title { color: var(--lp-primary-text); }
 :root[data-theme="dark"] .lp-input,
 :root[data-theme="dark"] .lp-select,
 :root[data-theme="dark"] .lp-search { color: var(--lp-text); }
