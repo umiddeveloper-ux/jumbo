@@ -40,7 +40,7 @@
                 <Border Style="{StaticResource CardStyle}" StrokeShape="RoundRectangle 22" Padding="16">
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                            <ctl:AvatarView Avatar="{Binding HeaderAvatar}" Initial="{Binding HeaderName}" Size="64" VerticalOptions="Center" />
+                            <ctl:FramedAvatar Avatar="{Binding HeaderAvatar}" Initial="{Binding HeaderName}" Size="76" Book="{Binding HeaderBook}" Plan="{Binding PlanKey}" VerticalOptions="Center" Margin="4,0,0,0" />
                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                                 <Label Text="{Binding HeaderName}" FontFamily="NunitoBlack" FontSize="20" LineBreakMode="TailTruncation" />
                                 <HorizontalStackLayout Spacing="8">

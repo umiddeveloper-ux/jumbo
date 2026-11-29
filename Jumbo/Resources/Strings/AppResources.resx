@@ -1908,4 +1908,10 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="GR_WinReward" xml:space="preserve">
     <value>+{0} JO for a win</value>
   </data>
+  <data name="Rating_PeriodLabel" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Rating_ScopeLabel" xml:space="preserve">
+    <value>Show the ranking of</value>
+  </data>
 </root>

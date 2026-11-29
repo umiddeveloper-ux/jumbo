@@ -13,12 +13,17 @@ namespace Jumbo.Controls;
 public class SvgPicture : Image
 {
     public static readonly BindableProperty SvgProperty = BindableProperty.Create(
-        nameof(Svg), typeof(string), typeof(SvgPicture), string.Empty, propertyChanged: (b, _, n) => ((SvgPicture)b).Render((string?)n));
+        nameof(Svg), typeof(string), typeof(SvgPicture), string.Empty, propertyChanged: (b, _, _) => ((SvgPicture)b).Render());
+
+    /// <summary>The address of a picture file that is inside the app (e.g. "/frames/award-03.svg": the award frames of the site are bundled in Resources/Raw/frames); it wins over <see cref="Svg"/> when it is set.</summary>
+    public static readonly BindableProperty FileUrlProperty = BindableProperty.Create(
+        nameof(FileUrl), typeof(string), typeof(SvgPicture), null, propertyChanged: (b, _, _) => ((SvgPicture)b).Render());
 
     /// <summary>The longer side of the bitmap in pixels (the picture is shown smaller, the extra pixels keep it sharp).</summary>
     public static readonly BindableProperty RenderSizeProperty = BindableProperty.Create(nameof(RenderSize), typeof(int), typeof(SvgPicture), 288);
 
     public string Svg { get => (string)GetValue(SvgProperty); set => SetValue(SvgProperty, value); }
+    public string? FileUrl { get => (string?)GetValue(FileUrlProperty); set => SetValue(FileUrlProperty, value); }
     public int RenderSize { get => (int)GetValue(RenderSizeProperty); set => SetValue(RenderSizeProperty, value); }
 
     private static readonly Dictionary<string, byte[]> Cache = new();
@@ -31,9 +36,14 @@ public class SvgPicture : Image
         InputTransparent = true;
     }
 
-    private async void Render(string? text)
+    private string? BundledUrl() => FileUrl is { Length: > 0 } f && f.StartsWith("/frames/", StringComparison.Ordinal) ? f : null;
+
+    private async void Render()
     {
         Source = null;
+        string? bundled = BundledUrl();
+        var text = bundled ?? Svg;
+        var wanted = text;
         if (string.IsNullOrWhiteSpace(text)) return;
         int size = RenderSize;
         var key = size + ":" + text;
@@ -43,6 +53,13 @@ public class SvgPicture : Image
             lock (Cache) Cache.TryGetValue(key, out png);
             if (png is null)
             {
+                // a file inside the app (the award frames): its svg text
+                if (bundled is not null)
+                {
+                    var fileText = await FrameFiles.LoadAsync(bundled.TrimStart('/'));
+                    if (fileText is null) return;
+                    text = fileText;
+                }
                 // the address of a picture file (/pics/{name}.webp): the file comes from the disk (downloaded the first time), not from svg text
                 string? file = null;
                 if (text.StartsWith(Jumbo.Shared.PictureFiles.UrlPrefix, StringComparison.Ordinal))
@@ -60,7 +77,7 @@ public class SvgPicture : Image
                     Cache[key] = png;
                 }
             }
-            if (Svg == text) Source = ImageSource.FromStream(() => new MemoryStream(png));     // the text may have changed while we drew
+            if ((BundledUrl() ?? Svg) == wanted) Source = ImageSource.FromStream(() => new MemoryStream(png));     // the text may have changed while we drew
         }
         catch { /* a picture is decoration: leave it empty */ }
     }

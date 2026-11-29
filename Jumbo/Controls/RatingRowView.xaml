@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pageModels="clr-namespace:Jumbo.PageModels"
+             xmlns:ctl="clr-namespace:Jumbo.Controls"
+             x:Class="Jumbo.Controls.RatingRowView"
+             x:DataType="pageModels:RatingRow">
+
+    <!-- A line of the list below the podium: the place, the avatar in its frame, the name (and the badge), the team, the words of the period.
+         The own line is marked. The BindingContext is a RatingRow. -->
+    <Border Style="{StaticResource CardStyle}" StrokeShape="RoundRectangle 18" Padding="10,8">
+        <Border.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsMe}" Value="True">
+                <Setter Property="BackgroundColor" Value="{DynamicResource PrimarySoft}" />
+                <Setter Property="Stroke" Value="{DynamicResource PrimaryEdgeSoft}" />
+            </DataTrigger>
+        </Border.Triggers>
+        <Grid ColumnDefinitions="32,50,*,Auto" ColumnSpacing="8">
+            <!-- the place in a round badge -->
+            <Grid WidthRequest="30" HeightRequest="30" VerticalOptions="Center" HorizontalOptions="Center">
+                <Border StrokeShape="RoundRectangle 15" StrokeThickness="0" BackgroundColor="{DynamicResource PrimarySoft}" />
+                <Label Text="{Binding PlaceText}" FontFamily="NunitoBlack" FontSize="14" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{DynamicResource PrimaryText}" />
+            </Grid>
+
+            <Grid Grid.Column="1" WidthRequest="50" HeightRequest="50" VerticalOptions="Center">
+                <ctl:FramedAvatar Avatar="{Binding AvatarSvg}" Initial="{Binding Initial}" Size="44" Book="{Binding Book}" Plan="{Binding Plan}" FrameKey="{Binding FrameKey}"
+                                  HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding HasName}" SemanticProperties.Description="{Binding HintText}" />
+                <Label Text="🐘" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsHidden}" />
+            </Grid>
+
+            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="0">
+                <HorizontalStackLayout Spacing="5">
+                    <Label Text="{Binding Name}" FontFamily="NunitoExtraBold" FontSize="15" LineBreakMode="TailTruncation" MaxLines="1" VerticalOptions="Center" />
+                    <ctl:SvgPicture Svg="{Binding BadgeSvg}" RenderSize="64" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" IsVisible="{Binding HasBadge}" />
+                </HorizontalStackLayout>
+                <Label Text="{Binding Team}" FontSize="12" LineBreakMode="TailTruncation" MaxLines="1" IsVisible="{Binding HasTeam}"
+                       TextColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+            </VerticalStackLayout>
+
+            <Label Grid.Column="3" VerticalOptions="Center" HorizontalTextAlignment="End">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="{Binding PointsNumber}" FontFamily="NunitoBlack" FontSize="16" TextColor="{DynamicResource PrimaryText}" />
+                        <Span Text="{Binding WordsLabel, StringFormat=' {0}'}" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+        </Grid>
+    </Border>
+</ContentView>

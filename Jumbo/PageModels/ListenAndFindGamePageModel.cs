@@ -18,6 +18,7 @@ public partial class ListenAndFindGamePageModel : ObservableObject
     private readonly LpApiClient _apiClient;
     private readonly ModalErrorHandler _errorHandler;
     private readonly BookGateService _gate;
+    private readonly GameProgressService _progress;
 
     public LivesService LivesService { get; }
 
@@ -77,9 +78,11 @@ public partial class ListenAndFindGamePageModel : ObservableObject
         LpApiClient apiClient,
         LivesService livesService,
         ModalErrorHandler errorHandler,
-        BookGateService gate)
+        BookGateService gate,
+        GameProgressService progress)
     {
         _apiClient = apiClient;
+        _progress = progress;
         LivesService = livesService;
         _errorHandler = errorHandler;
         LivesService.PropertyChanged += (_, e) =>
@@ -143,6 +146,9 @@ public partial class ListenAndFindGamePageModel : ObservableObject
                 return;
             }
 
+            // A game the learner left half way (not in the check that opens a book): "Continue" / "Start over".
+            if (GateBook == 0 && await TryResumeAsync(allSubjectWords, studyLangId, transLangId)) return;
+
             var userWords = await userWordsTask;
             var repLookup = userWords.ToDictionary(uw => uw.WordId, uw => uw.RepeatingCount);
             var enWords = allSubjectWords
@@ -152,19 +158,7 @@ public partial class ListenAndFindGamePageModel : ObservableObject
                 .ToList();
 
             await _apiClient.PrefetchWordsAsync(enWords, transLangId);        // all pictures and translations at once
-            foreach (var enWord in enWords)
-            {
-                var ruWord = await _apiClient.GetWordBySvgAndLanguageAsync(enWord.SvgImageId, transLangId);
-                var svg = await _apiClient.GetPictureSourceAsync(enWord.SvgImageId);
-                _allWords.Add(new WordData(
-                    enWord.WordId,
-                    enWord.SvgImageId,
-                    enWord.WordName,
-                    ruWord?.WordName ?? enWord.WordName,
-                    SvgHtmlWrapper.Wrap(svg),
-                    enWord.WordNumber,
-                    enWord.Level ?? string.Empty));
-            }
+            foreach (var enWord in enWords) _allWords.Add(await BuildWordAsync(enWord, transLangId));
 
             var pool = _allWords.OrderBy(_ => Random.Shared.Next()).ToList();
             for (int i = 0; i < TotalSteps; i++)
@@ -178,6 +172,62 @@ public partial class ListenAndFindGamePageModel : ObservableObject
             _errorHandler.HandleError(ex);
             IsBusy = false;
         }
+    }
+
+    private async Task<WordData> BuildWordAsync(Jumbo.Shared.Entities.Word enWord, int transLangId)
+    {
+        var ruWord = await _apiClient.GetWordBySvgAndLanguageAsync(enWord.SvgImageId, transLangId);
+        var svg = await _apiClient.GetPictureSourceAsync(enWord.SvgImageId);
+        return new WordData(enWord.WordId, enWord.SvgImageId, enWord.WordName, ruWord?.WordName ?? enWord.WordName,
+            SvgHtmlWrapper.Wrap(svg), enWord.WordNumber, enWord.Level ?? string.Empty);
+    }
+
+    // The saved game of this topic, if there is one that still fits: offered ("Continue" / "Start over"). true = the game was resumed.
+    private async Task<bool> TryResumeAsync(List<Jumbo.Shared.Entities.Word> topicWords, int studyLangId, int transLangId)
+    {
+        var saved = await _progress.LoadAsync(Jumbo.Shared.GameProgressRules.Listen, SubjectId);
+        if (saved is null) return false;
+
+        // the words must still be the topic's words in the language that is studied, else the saved game is stale: start a new one
+        var state = Jumbo.Shared.GameStates.Read<Jumbo.Shared.ListenState>(saved.State);
+        var all = topicWords.GroupBy(w => w.WordId).ToDictionary(g => g.Key, g => g.First());
+        if (state is null || state.Lang != studyLangId || state.Words.Count == 0 || state.Words.Distinct().Count() != state.Words.Count
+            || state.Words.Any(id => !all.ContainsKey(id)) || state.Steps.Count != TotalSteps || state.Steps.Any(id => !state.Words.Contains(id))
+            || state.Step < 0 || state.Step >= TotalSteps)
+        {
+            await _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Listen, SubjectId);
+            return false;
+        }
+
+        if (!await _progress.AskAsync(saved))
+        {
+            await _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Listen, SubjectId);
+            return false;
+        }
+
+        // "Continue": the same words and steps, the step the learner was at. The lives and LP that mistakes cost were taken by the server when
+        // they were made: nothing is charged again.
+        var words = state.Words.Select(id => all[id]).ToList();
+        await _apiClient.PrefetchWordsAsync(words, transLangId);
+        foreach (var w in words) _allWords.Add(await BuildWordAsync(w, transLangId));
+        foreach (var id in state.Steps) _stepTargets.Add(_allWords.First(w => w.WordId == id));
+        Step = state.Step;
+        IsBusy = false;
+        await LoadStepAsync(Step);
+        return true;
+    }
+
+    // After every right answer: the step the learner is at now (best effort, never in the check that opens a book).
+    private void SaveProgress()
+    {
+        if (GateBook > 0 || IsGameWon || IsGameOver || _stepTargets.Count == 0) return;
+        _progress.Save(Jumbo.Shared.GameProgressRules.Listen, SubjectId, new Jumbo.Shared.ListenState
+        {
+            Lang = UserLanguagePrefs.StudyLangId,
+            Words = _allWords.Select(w => w.WordId).ToList(),
+            Steps = _stepTargets.Select(w => w.WordId).ToList(),
+            Step = Step
+        }, Step, TotalSteps);
     }
 
     private async Task LoadStepAsync(int stepIndex)
@@ -270,6 +320,7 @@ public partial class ListenAndFindGamePageModel : ObservableObject
             }
             else
             {
+                SaveProgress();         // a learner who leaves now goes on from the next step
                 AllCards.Clear();
                 await LoadStepAsync(_currentStepIndex + 1);
             }
@@ -286,6 +337,7 @@ public partial class ListenAndFindGamePageModel : ObservableObject
             if (!canPlay)
             {
                 IsGameOver = true;
+                if (GateBook == 0) _ = _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Listen, SubjectId);        // the game is lost: a new one starts next time
             }
             else
             {

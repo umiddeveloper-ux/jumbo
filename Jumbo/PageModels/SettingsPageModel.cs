@@ -30,12 +30,17 @@ public partial class SettingsPageModel : ObservableObject
     [ObservableProperty]
     private string? _headerAvatar;
 
+    // the book the learner is in: the frame of the avatar (as on the website)
+    [ObservableProperty]
+    private int _headerBook;
+
     public string VersionText => LocalizationManager.Format("Settings_Version", AppInfo.Current.VersionString);
 
     private void ShowHeader()
     {
         HeaderName = (FirstName + " " + LastName).Trim();
         HeaderAvatar = _livesService.AvatarSvg ?? _currentUser?.AvatarSvg;
+        HeaderBook = _livesService.CurrentBook;
     }
 
     /// <summary>Opens a screen of a section (the route is the parameter).</summary>
@@ -409,6 +414,7 @@ public partial class SettingsPageModel : ObservableObject
         _livesService.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(LivesService.Plan)) MainThread.BeginInvokeOnMainThread(ShowPlan);
+            if (e.PropertyName is nameof(LivesService.CurrentBook)) MainThread.BeginInvokeOnMainThread(() => HeaderBook = _livesService.CurrentBook);
         };
     }
 

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pageModels="clr-namespace:Jumbo.PageModels"
+             xmlns:ctl="clr-namespace:Jumbo.Controls"
+             x:Class="Jumbo.Controls.PodiumSlotView"
+             x:DataType="pageModels:RatingRow">
+
+    <!-- One place of the podium: crown (the 1st), the avatar in its frame, the name, the team, the words and the step with the place.
+         The BindingContext is a RatingRow. -->
+    <VerticalStackLayout Spacing="2" VerticalOptions="End" HorizontalOptions="Fill">
+        <Label Text="👑" FontSize="24" HorizontalOptions="Center" IsVisible="{Binding IsFirst}" Margin="0,0,0,-6" />
+
+        <Grid HorizontalOptions="Center" HeightRequest="{Binding AvatarSize, Converter={x:Static ctl:PodiumSlotView.BoxHeight}}" WidthRequest="{Binding AvatarSize, Converter={x:Static ctl:PodiumSlotView.BoxHeight}}">
+            <ctl:FramedAvatar Avatar="{Binding AvatarSvg}" Initial="{Binding Initial}" Size="{Binding AvatarSize}" Book="{Binding Book}"
+                              Plan="{Binding Plan}" FrameKey="{Binding FrameKey}" HorizontalOptions="Center" VerticalOptions="Center"
+                              IsVisible="{Binding HasName}" SemanticProperties.Description="{Binding HintText}" />
+            <Label Text="🐘" FontSize="38" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding IsHidden}" />
+        </Grid>
+
+        <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+            <Label Text="{Binding Name}" FontFamily="NunitoExtraBold" FontSize="14" LineBreakMode="TailTruncation" MaxLines="1" MaximumWidthRequest="104" VerticalOptions="Center" />
+            <ctl:SvgPicture Svg="{Binding BadgeSvg}" RenderSize="64" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" IsVisible="{Binding HasBadge}" />
+        </HorizontalStackLayout>
+        <Label Text="{Binding Team}" FontSize="11" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" MaxLines="1" IsVisible="{Binding HasTeam}"
+               TextColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+        <Label HorizontalTextAlignment="Center" Margin="0,0,0,4">
+            <Label.FormattedText>
+                <FormattedString>
+                    <Span Text="{Binding PointsNumber}" FontFamily="NunitoBlack" FontSize="15" TextColor="{DynamicResource PrimaryText}" />
+                    <Span Text="{Binding WordsLabel, StringFormat=' {0}'}" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
+                </FormattedString>
+            </Label.FormattedText>
+        </Label>
+
+        <!-- the step: a coloured block (a BoxView with round top corners: a Border clip kept the height it had when it was made) with the place on it -->
+        <Grid HeightRequest="{Binding StepHeight}" HorizontalOptions="Fill">
+            <BoxView Color="{Binding MedalColor}" CornerRadius="14,14,0,0" />
+            <Label Text="{Binding PlaceText}" FontFamily="NunitoBlack" FontSize="26" TextColor="{Binding StepTextColor}" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Grid>
+    
+</VerticalStackLayout>
+</ContentView>

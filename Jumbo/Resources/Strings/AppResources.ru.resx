@@ -1904,4 +1904,10 @@
   <data name="GR_WinReward" xml:space="preserve">
     <value>+{0} JO за победу</value>
   </data>
+  <data name="Rating_PeriodLabel" xml:space="preserve">
+    <value>Период</value>
+  </data>
+  <data name="Rating_ScopeLabel" xml:space="preserve">
+    <value>Показать рейтинг</value>
+  </data>
 </root>

@@ -140,6 +140,8 @@ namespace Jumbo
             builder.Services.AddTransient<BookZeroPageModel>();
             builder.Services.AddSingleton<AwardWatcher>();
             builder.Services.AddSingleton<AdService>();
+            builder.Services.AddSingleton<WelcomeService>();
+            builder.Services.AddSingleton<GameProgressService>();
             builder.Services.AddTransient<BookZeroGamePageModel>();
 
             #endregion PageModels

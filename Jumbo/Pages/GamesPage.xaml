@@ -141,6 +141,8 @@
                                         <Label Text="{Binding Number}" HeightRequest="56" WidthRequest="56" FontFamily="NunitoBlack" FontSize="34" TextColor="{DynamicResource PrimaryText}" HorizontalOptions="Center" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
                                         <Label Text="{Binding Name}" FontFamily="NunitoExtraBold" FontSize="12" HorizontalTextAlignment="Center" MaxLines="2" LineBreakMode="TailTruncation" />
                                         <Label Text="✓" TextColor="{DynamicResource SuccessText}" FontFamily="NunitoBlack" FontSize="14" HorizontalOptions="Center" IsVisible="{Binding Won}" />
+                                        <!-- this game was left half way in this topic: where the learner stopped -->
+                                        <Label Text="{Binding Left, StringFormat='▶ {0}'}" TextColor="{DynamicResource PrimaryText}" FontFamily="NunitoBlack" FontSize="13" HorizontalOptions="Center" IsVisible="{Binding HasLeft}" />
                                     </VerticalStackLayout>
                                 </Border>
                             </DataTemplate>

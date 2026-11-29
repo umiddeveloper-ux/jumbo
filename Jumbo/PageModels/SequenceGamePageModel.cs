@@ -16,6 +16,7 @@ public partial class SequenceGamePageModel : ObservableObject
     private readonly LpApiClient _apiClient;
     private readonly ModalErrorHandler _errorHandler;
     private readonly BookGateService _gate;
+    private readonly GameProgressService _progress;
 
     public LivesService LivesService { get; }
 
@@ -71,9 +72,11 @@ public partial class SequenceGamePageModel : ObservableObject
         LpApiClient apiClient,
         LivesService livesService,
         ModalErrorHandler errorHandler,
-        BookGateService gate)
+        BookGateService gate,
+        GameProgressService progress)
     {
         _apiClient = apiClient;
+        _progress = progress;
         LivesService = livesService;
         _errorHandler = errorHandler;
         LivesService.PropertyChanged += (_, e) =>
@@ -128,6 +131,9 @@ public partial class SequenceGamePageModel : ObservableObject
                 return;
             }
 
+            // A game the learner left half way (not in the check that opens a book): "Continue" / "Start over".
+            if (GateBook == 0 && await TryResumeAsync(allSubjectWords, studyLangId, transLangId)) return;
+
             var userWords = await userWordsTask;
             var repLookup = userWords.ToDictionary(uw => uw.WordId, uw => uw.RepeatingCount);
             var enWords = allSubjectWords
@@ -138,22 +144,7 @@ public partial class SequenceGamePageModel : ObservableObject
 
             await _apiClient.PrefetchWordsAsync(enWords, transLangId);        // all pictures and translations at once
             var allCards = new List<SequenceCardViewModel>();
-            foreach (var enWord in enWords)
-            {
-                var ruWord = await _apiClient.GetWordBySvgAndLanguageAsync(enWord.SvgImageId, transLangId);
-                var svg = await _apiClient.GetPictureSourceAsync(enWord.SvgImageId);
-
-                allCards.Add(new SequenceCardViewModel
-                {
-                    WordId = enWord.WordId,
-                    SvgImageId = enWord.SvgImageId,
-                    EnglishWord = enWord.WordName,
-                    TranslationWord = ruWord?.WordName ?? enWord.WordName,
-                    SvgHtml = SvgHtmlWrapper.Wrap(svg),
-                    Number = enWord.WordNumber,
-                    Level = enWord.Level ?? string.Empty
-                });
-            }
+            foreach (var enWord in enWords) allCards.Add(await BuildCardAsync(enWord, transLangId));
 
             var shuffled = allCards.OrderBy(_ => Random.Shared.Next()).ToList();
             _rounds.Clear();
@@ -182,6 +173,76 @@ public partial class SequenceGamePageModel : ObservableObject
             _errorHandler.HandleError(ex);
             IsBusy = false;
         }
+    }
+
+    private async Task<SequenceCardViewModel> BuildCardAsync(Jumbo.Shared.Entities.Word enWord, int transLangId)
+    {
+        var ruWord = await _apiClient.GetWordBySvgAndLanguageAsync(enWord.SvgImageId, transLangId);
+        var svg = await _apiClient.GetPictureSourceAsync(enWord.SvgImageId);
+        return new SequenceCardViewModel
+        {
+            WordId = enWord.WordId,
+            SvgImageId = enWord.SvgImageId,
+            EnglishWord = enWord.WordName,
+            TranslationWord = ruWord?.WordName ?? enWord.WordName,
+            SvgHtml = SvgHtmlWrapper.Wrap(svg),
+            Number = enWord.WordNumber,
+            Level = enWord.Level ?? string.Empty
+        };
+    }
+
+    // The saved game of this topic, if there is one that still fits: offered ("Continue" / "Start over"). true = the game was resumed.
+    private async Task<bool> TryResumeAsync(List<Jumbo.Shared.Entities.Word> topicWords, int studyLangId, int transLangId)
+    {
+        var saved = await _progress.LoadAsync(Jumbo.Shared.GameProgressRules.Sequence, SubjectId);
+        if (saved is null) return false;
+
+        // the words must still be the topic's words in the language that is studied, else the saved game is stale: start a new one
+        var state = Jumbo.Shared.GameStates.Read<Jumbo.Shared.SequenceState>(saved.State);
+        var all = topicWords.GroupBy(w => w.WordId).ToDictionary(g => g.Key, g => g.First());
+        var ids = state is null ? [] : state.Rounds.SelectMany(r => r).ToList();
+        if (state is null || state.Lang != studyLangId || state.Rounds.Count is < 1 or > 4 || state.Rounds.Any(r => r.Count is < 2 or > 4)
+            || ids.Distinct().Count() != ids.Count || ids.Any(id => !all.ContainsKey(id)) || state.Round < 0 || state.Round >= state.Rounds.Count)
+        {
+            await _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Sequence, SubjectId);
+            return false;
+        }
+
+        if (!await _progress.AskAsync(saved))
+        {
+            await _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Sequence, SubjectId);
+            return false;
+        }
+
+        // "Continue": the same rounds, from the round the learner was at (it starts again with the countdown). The lives and LP that mistakes
+        // cost were taken by the server when they were made: nothing is charged again.
+        await _apiClient.PrefetchWordsAsync(ids.Select(id => all[id]).ToList(), transLangId);
+        _rounds.Clear();
+        foreach (var roundIds in state.Rounds)
+        {
+            var round = new List<SequenceCardViewModel>();
+            foreach (var id in roundIds) round.Add(await BuildCardAsync(all[id], transLangId));
+            for (int j = 0; j < round.Count; j++) round[j].CorrectOrder = j + 1;
+            _rounds.Add(round);
+        }
+        TotalRounds = _rounds.Count;
+        _currentRoundIndex = state.Round;
+        CurrentRound = _currentRoundIndex + 1;
+        IsBusy = false;
+        await RunRoundSequenceAsync();
+        return true;
+    }
+
+    // After every round that is right: the round the learner is at now (best effort, never in the check that opens a book).
+    private void SaveProgress()
+    {
+        if (GateBook > 0 || IsGameWon || IsGameOver || _rounds.Count == 0) return;
+        _progress.Save(Jumbo.Shared.GameProgressRules.Sequence, SubjectId, new Jumbo.Shared.SequenceState
+        {
+            Lang = UserLanguagePrefs.StudyLangId,
+            Rounds = _rounds.Select(r => r.Select(c => c.WordId).ToList()).ToList(),
+            Round = _currentRoundIndex
+        }, _currentRoundIndex, _rounds.Count);
     }
 
     private async Task RunRoundSequenceAsync()
@@ -287,6 +348,7 @@ public partial class SequenceGamePageModel : ObservableObject
             else
             {
                 CurrentRound = _currentRoundIndex + 1;
+                SaveProgress();         // a learner who leaves now goes on from the next round
                 await RunRoundSequenceAsync();
             }
         }
@@ -305,6 +367,7 @@ public partial class SequenceGamePageModel : ObservableObject
             {
                 IsTopAreaVisible = false;
                 IsGameOver = true;
+                if (GateBook == 0) _ = _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Sequence, SubjectId);        // the game is lost: a new one starts next time
             }
             else
             {

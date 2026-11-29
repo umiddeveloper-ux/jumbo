@@ -40,6 +40,7 @@ public partial class PhraseGamePageModel : ObservableObject
 
     private readonly LpApiClient _apiClient;
     private readonly ModalErrorHandler _errorHandler;
+    private readonly GameProgressService _progressService;
     private CancellationTokenSource? _ttsCts;
 
     public LivesService LivesService { get; }
@@ -85,9 +86,10 @@ public partial class PhraseGamePageModel : ObservableObject
         else if (_wasLocked) { _wasLocked = false; _ = LoadGameAsync(); }     // the block is over: the game starts
     }
 
-    public PhraseGamePageModel(LpApiClient apiClient, LivesService livesService, ModalErrorHandler errorHandler)
+    public PhraseGamePageModel(LpApiClient apiClient, LivesService livesService, ModalErrorHandler errorHandler, GameProgressService progressService)
     {
         _apiClient = apiClient;
+        _progressService = progressService;
         LivesService = livesService;
         _errorHandler = errorHandler;
         LivesService.PropertyChanged += (_, e) =>
@@ -124,14 +126,11 @@ public partial class PhraseGamePageModel : ObservableObject
                 .OrderBy(_ => Random.Shared.Next()).Take(MaxRounds).ToList();
             if (withExample.Count == 0) { HasNoData = true; return; }
 
+            // A game the learner left half way: "Continue" / "Start over".
+            if (await TryResumeAsync(words, studyLangId, transLangId)) return;
+
             await _apiClient.PrefetchWordsAsync(withExample, transLangId);        // all pictures and translations at once
-            foreach (var w in withExample)
-            {
-                var trans = await _apiClient.GetWordBySvgAndLanguageAsync(w.SvgImageId, transLangId);
-                var svg = await _apiClient.GetPictureSourceAsync(w.SvgImageId);
-                _rounds.Add(new Round(w.WordId, SvgHtmlWrapper.Wrap(svg), w.WordName, trans?.WordName ?? string.Empty,
-                    w.Example!.Trim(), string.IsNullOrWhiteSpace(trans?.Example) ? w.Example.Trim() : trans!.Example!.Trim(), w.WordNumber, w.Level ?? string.Empty));
-            }
+            foreach (var w in withExample) _rounds.Add(await BuildRoundAsync(w, transLangId));
 
             IsPlaying = true;
             await StartRoundAsync(0);
@@ -144,6 +143,63 @@ public partial class PhraseGamePageModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    // Only words that have an example sentence (in the language being studied) can make a round.
+    private static bool HasExample(Jumbo.Shared.Entities.Word w) =>
+        !string.IsNullOrWhiteSpace(w.Example) && w.Example!.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 2;
+
+    private async Task<Round> BuildRoundAsync(Jumbo.Shared.Entities.Word w, int transLangId)
+    {
+        var trans = await _apiClient.GetWordBySvgAndLanguageAsync(w.SvgImageId, transLangId);
+        var svg = await _apiClient.GetPictureSourceAsync(w.SvgImageId);
+        return new Round(w.WordId, SvgHtmlWrapper.Wrap(svg), w.WordName, trans?.WordName ?? string.Empty,
+            w.Example!.Trim(), string.IsNullOrWhiteSpace(trans?.Example) ? w.Example.Trim() : trans!.Example!.Trim(), w.WordNumber, w.Level ?? string.Empty);
+    }
+
+    // The saved game of this topic, if there is one that still fits: offered ("Continue" / "Start over"). true = the game was resumed.
+    // The words must still be the topic's words (with their example sentences) in the language that is studied, else the saved game is stale.
+    private async Task<bool> TryResumeAsync(List<Jumbo.Shared.Entities.Word> topicWords, int studyLangId, int transLangId)
+    {
+        var saved = await _progressService.LoadAsync(Jumbo.Shared.GameProgressRules.Phrase, SubjectId);
+        if (saved is null) return false;
+
+        var state = Jumbo.Shared.GameStates.Read<Jumbo.Shared.PhraseState>(saved.State);
+        var all = topicWords.GroupBy(w => w.WordId).ToDictionary(g => g.Key, g => g.First());
+        if (state is null || state.Lang != studyLangId || state.Rounds.Count is < 1 or > MaxRounds || state.Rounds.Distinct().Count() != state.Rounds.Count
+            || state.Rounds.Any(id => !all.TryGetValue(id, out var w) || !HasExample(w)) || state.Step < 0 || state.Step >= state.Rounds.Count)
+        {
+            await _progressService.DeleteAsync(Jumbo.Shared.GameProgressRules.Phrase, SubjectId);
+            return false;
+        }
+
+        if (!await _progressService.AskAsync(saved))
+        {
+            await _progressService.DeleteAsync(Jumbo.Shared.GameProgressRules.Phrase, SubjectId);
+            return false;
+        }
+
+        // "Continue": the same phrases, from the round the learner was at. The lives and LP that mistakes cost were taken by the server when they
+        // were made: nothing is charged again.
+        var words = state.Rounds.Select(id => all[id]).ToList();
+        await _apiClient.PrefetchWordsAsync(words, transLangId);
+        foreach (var w in words) _rounds.Add(await BuildRoundAsync(w, transLangId));
+        _stepIndex = state.Step;
+        IsPlaying = true;
+        await StartRoundAsync(_stepIndex);
+        return true;
+    }
+
+    // After every right phrase: the round the learner is at now (best effort).
+    private void SaveProgress()
+    {
+        if (IsGameWon || IsGameOver || _rounds.Count == 0) return;
+        _progressService.Save(Jumbo.Shared.GameProgressRules.Phrase, SubjectId, new Jumbo.Shared.PhraseState
+        {
+            Lang = UserLanguagePrefs.StudyLangId,
+            Rounds = _rounds.Select(r => r.WordId).ToList(),
+            Step = _stepIndex
+        }, _stepIndex, _rounds.Count);
     }
 
     private async Task StartRoundAsync(int index)
@@ -244,6 +300,7 @@ public partial class PhraseGamePageModel : ObservableObject
             }
             else
             {
+                SaveProgress();         // a learner who leaves now goes on from the next phrase
                 await StartRoundAsync(_stepIndex);
             }
         }
@@ -252,7 +309,12 @@ public partial class PhraseGamePageModel : ObservableObject
             Coach.Oops();
             bool canPlay = await LivesService.TakeDamageAsync();
             await Task.Delay(500);
-            if (!canPlay) { IsGameOver = true; IsPlaying = false; return; }
+            if (!canPlay)
+            {
+                IsGameOver = true; IsPlaying = false;
+                _ = _progressService.DeleteAsync(Jumbo.Shared.GameProgressRules.Phrase, SubjectId);        // the game is lost: a new one starts next time
+                return;
+            }
             IsInteractive = true;          // the red / green marks stay until the next move
             RebuildSlots();
         }

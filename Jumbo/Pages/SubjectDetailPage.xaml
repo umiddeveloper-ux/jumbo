@@ -74,7 +74,7 @@
                                 </Border.GestureRecognizers>
 
                                 <Grid>
-                                    <Grid ColumnDefinitions="50,*,34" Padding="14,12" ColumnSpacing="8">
+                                    <Grid ColumnDefinitions="50,*,Auto" Padding="14,12" ColumnSpacing="8">
                                         <Image Source="{Binding SvgIcon}" WidthRequest="44" HeightRequest="44" Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center" />
                                         <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
                                             <Label Text="{Binding Name}" FontFamily="NunitoExtraBold" FontSize="17" />
@@ -86,6 +86,13 @@
                                                 BackgroundColor="{DynamicResource Success}" StrokeThickness="0"
                                                 HorizontalOptions="End" VerticalOptions="End" IsVisible="{Binding IsPassed}">
                                             <Label Text="✓" TextColor="White" FontAttributes="Bold" HorizontalOptions="Center" VerticalOptions="Center" FontSize="13" />
+                                        </Border>
+                                        <!-- a game left half way: where the learner stopped (the game offers to continue) -->
+                                        <Border Grid.Column="2" HeightRequest="26" Padding="8,0" StrokeShape="RoundRectangle 13" StrokeThickness="0" InputTransparent="True"
+                                                BackgroundColor="{DynamicResource Primary}" HorizontalOptions="End" VerticalOptions="End" IsVisible="{Binding ShowLeft}"
+                                                SemanticProperties.Description="{Binding LeftDescription}">
+                                            <Label Text="{Binding Left, StringFormat='▶ {0}'}" TextColor="{DynamicResource OnPrimary}" FontFamily="NunitoBlack" FontSize="12"
+                                                   HorizontalOptions="Center" VerticalOptions="Center" LineBreakMode="NoWrap" />
                                         </Border>
                                     </Grid>
 

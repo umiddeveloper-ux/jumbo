@@ -16,6 +16,7 @@ public partial class FindMeGamePageModel : ObservableObject
     private readonly LpApiClient _apiClient;
     private readonly ModalErrorHandler _errorHandler;
     private readonly BookGateService _gate;
+    private readonly GameProgressService _progress;
 
     public LivesService LivesService { get; }
 
@@ -32,6 +33,8 @@ public partial class FindMeGamePageModel : ObservableObject
     private Queue<GameCardViewModel> _unseen = new();       // words that have not come on the screen yet
     private GameCardViewModel? _target;
     private int _foundCount;
+    private List<int> _allWordIds = [];                     // all the words of the game, also the found ones (they are put in the learner's words at the win)
+    private int _totalWords;
     private int _currentWordIndex = -1;
     private int _currentUserId;
 
@@ -74,9 +77,11 @@ public partial class FindMeGamePageModel : ObservableObject
         LpApiClient apiClient,
         LivesService livesService,
         ModalErrorHandler errorHandler,
-        BookGateService gate)
+        BookGateService gate,
+        GameProgressService progress)
     {
         _apiClient = apiClient;
+        _progress = progress;
         LivesService = livesService;
         Coach.PropertyChanged += (_, _) => OnPropertyChanged(nameof(BannerText));      // the banner shows the coach's phrase for a moment
         _errorHandler = errorHandler;
@@ -145,6 +150,9 @@ public partial class FindMeGamePageModel : ObservableObject
                 return;
             }
 
+            // A game the learner left half way (not in the check that opens a book): "Continue" / "Start over".
+            if (GateBook == 0 && await TryResumeAsync(allSubjectWords, studyLangId, transLangId)) return;
+
             var userWords = await userWordsTask;
             var repLookup = userWords.ToDictionary(uw => uw.WordId, uw => uw.RepeatingCount);
             var enWords = allSubjectWords
@@ -155,23 +163,10 @@ public partial class FindMeGamePageModel : ObservableObject
 
             await _apiClient.PrefetchWordsAsync(enWords, transLangId);        // all pictures and translations at once
             var cards = new List<GameCardViewModel>();
-            foreach (var enWord in enWords)
-            {
-                var ruWord = await _apiClient.GetWordBySvgAndLanguageAsync(enWord.SvgImageId, transLangId);
-                var rawSvg = await _apiClient.GetPictureSourceAsync(enWord.SvgImageId);
+            foreach (var enWord in enWords) cards.Add(await BuildCardAsync(enWord, transLangId));
 
-                cards.Add(new GameCardViewModel
-                {
-                    WordId = enWord.WordId,
-                    SvgImageId = enWord.SvgImageId,
-                    EnglishWord = enWord.WordName,
-                    TranslationWord = ruWord?.WordName ?? enWord.WordName,
-                    SvgHtml = SvgHtmlWrapper.Wrap(rawSvg),
-                    Number = enWord.WordNumber,
-                    Level = enWord.Level ?? string.Empty
-                });
-            }
-
+            _allWordIds = cards.Select(c => c.WordId).ToList();
+            _totalWords = cards.Count;
             _wordSequence = cards.OrderBy(_ => Random.Shared.Next()).ToList();
             foreach (var card in _wordSequence.Take(SlotCount))
                 Cards.Add(card);
@@ -199,6 +194,83 @@ public partial class FindMeGamePageModel : ObservableObject
         }
     }
 
+    private async Task<GameCardViewModel> BuildCardAsync(Jumbo.Shared.Entities.Word enWord, int transLangId)
+    {
+        var ruWord = await _apiClient.GetWordBySvgAndLanguageAsync(enWord.SvgImageId, transLangId);
+        var rawSvg = await _apiClient.GetPictureSourceAsync(enWord.SvgImageId);
+        return new GameCardViewModel
+        {
+            WordId = enWord.WordId,
+            SvgImageId = enWord.SvgImageId,
+            EnglishWord = enWord.WordName,
+            TranslationWord = ruWord?.WordName ?? enWord.WordName,
+            SvgHtml = SvgHtmlWrapper.Wrap(rawSvg),
+            Number = enWord.WordNumber,
+            Level = enWord.Level ?? string.Empty
+        };
+    }
+
+    // The saved game of this topic, if there is one that still fits: offered ("Continue" / "Start over"). true = the game was resumed.
+    // The words must still be the topic's words in the language that is studied, else the saved game is stale and a new one starts.
+    private async Task<bool> TryResumeAsync(List<Jumbo.Shared.Entities.Word> topicWords, int studyLangId, int transLangId)
+    {
+        var saved = await _progress.LoadAsync(Jumbo.Shared.GameProgressRules.FindMe, SubjectId);
+        if (saved is null) return false;
+
+        var state = Jumbo.Shared.GameStates.Read<Jumbo.Shared.FindMeState>(saved.State);
+        var all = topicWords.GroupBy(w => w.WordId).ToDictionary(g => g.Key, g => g.First());
+        var ids = state is null ? [] : state.Shown.Concat(state.Unseen).ToList();
+        if (state is null || state.Lang != studyLangId || ids.Count == 0 || ids.Distinct().Count() != ids.Count || ids.Any(id => !all.ContainsKey(id))
+            || state.Words.Count < ids.Count || state.Words.Count > 15 || state.Words.Distinct().Count() != state.Words.Count || state.Words.Any(id => !all.ContainsKey(id))
+            || ids.Any(id => !state.Words.Contains(id)) || state.Matched.Any(id => !state.Shown.Contains(id)))
+        {
+            await _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.FindMe, SubjectId);
+            return false;
+        }
+
+        if (!await _progress.AskAsync(saved))
+        {
+            await _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.FindMe, SubjectId);
+            return false;
+        }
+
+        // "Continue": the same cards, in the same places, the same word asked, the found words counted. Nothing is charged again: the lives and LP
+        // that the mistakes cost were taken by the server when they were made.
+        var shownWords = state.Shown.Select(id => all[id]).ToList();
+        var unseenWords = state.Unseen.Select(id => all[id]).ToList();
+        await _apiClient.PrefetchWordsAsync(shownWords.Concat(unseenWords).ToList(), transLangId);
+        foreach (var w in shownWords) Cards.Add(await BuildCardAsync(w, transLangId));
+        _unseen = new Queue<GameCardViewModel>();
+        foreach (var w in unseenWords) _unseen.Enqueue(await BuildCardAsync(w, transLangId));
+        foreach (var c in Cards.Where(c => state.Matched.Contains(c.WordId))) c.IsMatched = true;
+
+        _wordSequence = Cards.Concat(_unseen).ToList();
+        _allWordIds = state.Words.ToList();
+        _totalWords = _allWordIds.Count;
+        _foundCount = Math.Clamp(state.Found, 0, _totalWords - 1);
+        _target = Cards.FirstOrDefault(c => c.WordId == state.Target && !c.IsMatched);
+        if (_target is not null) CurrentWord = _target.EnglishWord;
+        else PickTarget();
+        IsPlaying = true;
+        return true;
+    }
+
+    // After every found word: where the learner is now (best effort, never in the check that opens a book).
+    private void SaveProgress()
+    {
+        if (GateBook > 0 || IsGameWon || IsGameOver || _totalWords == 0) return;
+        _progress.Save(Jumbo.Shared.GameProgressRules.FindMe, SubjectId, new Jumbo.Shared.FindMeState
+        {
+            Lang = UserLanguagePrefs.StudyLangId,
+            Shown = Cards.Select(c => c.WordId).ToList(),
+            Unseen = _unseen.Select(c => c.WordId).ToList(),
+            Matched = Cards.Where(c => c.IsMatched).Select(c => c.WordId).ToList(),
+            Target = _target?.WordId ?? 0,
+            Found = _foundCount,
+            Words = _allWordIds
+        }, _foundCount, _totalWords);
+    }
+
     // The next word to find: any card still on the screen that is not a tick yet.
     private void PickTarget()
     {
@@ -224,7 +296,7 @@ public partial class FindMeGamePageModel : ObservableObject
             if (_unseen.Count > 0 && at >= 0) Cards[at] = _unseen.Dequeue();
             else card.IsMatched = true;
 
-            if (_foundCount >= _wordSequence.Count)
+            if (_foundCount >= _totalWords)
             {
                 IsGameWon = true;
                 IsPlaying = false;
@@ -232,7 +304,7 @@ public partial class FindMeGamePageModel : ObservableObject
                 if (GateBook > 0) _gate.Pass(GateBook, 1);
                 else
                 {
-                    await _apiClient.EnsureWordsExistAsync(_wordSequence.Select(c => c.WordId).ToList());
+                    await _apiClient.EnsureWordsExistAsync(_allWordIds);
                     LivesService.Apply(await _apiClient.MarkGameWonAsync(SubjectId, "FindMe"));      // the server gives the LP (LpReward is only what is shown)
                     _topicDone = await _apiClient.GetBookIfTopicDoneAsync(SubjectId) is not null;      // all three games won: "Continue" goes to the snake
                 }
@@ -240,6 +312,7 @@ public partial class FindMeGamePageModel : ObservableObject
             else
             {
                 PickTarget();
+                SaveProgress();         // a learner who leaves now goes on from here next time
             }
         }
         else
@@ -255,6 +328,7 @@ public partial class FindMeGamePageModel : ObservableObject
             {
                 IsGameOver = true;
                 IsPlaying = false;
+                if (GateBook == 0) _ = _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.FindMe, SubjectId);        // the game is lost: a new one starts next time
             }
         }
     }

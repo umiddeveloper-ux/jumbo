@@ -38,6 +38,9 @@ public partial class GameTopicCard : ObservableObject
     public int Number { get; init; }          // the number of the topic in its book (shown in the tile instead of a picture)
     public string Name { get; init; } = string.Empty;
     [ObservableProperty] private bool _won;
+    // "4/15": this game was left half way in this topic (the game offers to continue); empty otherwise
+    public string Left { get; init; } = string.Empty;
+    public bool HasLeft => !Won && Left.Length > 0;
 }
 
 /// <summary>
@@ -47,6 +50,8 @@ public partial class GamesPageModel : ObservableObject
 {
     private readonly LpApiClient _apiClient;
     private readonly ModalErrorHandler _errorHandler;
+    private readonly Jumbo.Services.GameProgressService _gameProgress;
+    private List<Jumbo.Shared.Dtos.GameProgressSummaryDto> _unfinished = [];
 
     private readonly Dictionary<int, List<Subject>> _subjectsByBook = new();
     private Dictionary<int, UserSubjectProgress> _progress = new();
@@ -67,9 +72,10 @@ public partial class GamesPageModel : ObservableObject
 
     private GameKind? _game;
 
-    public GamesPageModel(LpApiClient apiClient, ModalErrorHandler errorHandler)
+    public GamesPageModel(LpApiClient apiClient, ModalErrorHandler errorHandler, Jumbo.Services.GameProgressService gameProgress)
     {
         _apiClient = apiClient;
+        _gameProgress = gameProgress;
         _errorHandler = errorHandler;
         LocalizationManager.Instance.PropertyChanged += (_, _) => MainThread.BeginInvokeOnMainThread(RebuildTexts);
     }
@@ -99,6 +105,7 @@ public partial class GamesPageModel : ObservableObject
             foreach (var b in _books)
                 _subjectsByBook[b] = (await _apiClient.GetSubjectsByBookAsync(b)).OrderBy(s => s.SequenceNumber).ToList();
             _progress = (await _apiClient.GetUserSubjectProgressAsync()).ToDictionary(p => p.SubjectId);
+            _unfinished = await _gameProgress.UnfinishedAsync();
 
             if (!_loaded)
             {
@@ -147,6 +154,7 @@ public partial class GamesPageModel : ObservableObject
         Topics = new ObservableCollection<GameTopicCard>(subs.Select(s => new GameTopicCard
         {
             Id = s.SubjectId, Number = s.SequenceNumber, Name = LocalizationManager.Topic(s), Won = Won(_game?.Key, s.SubjectId),
+            Left = _game is null ? string.Empty : _unfinished.FirstOrDefault(u => u.SubjectId == s.SubjectId && u.Game == _game.Key) is { } l2 ? $"{l2.Done}/{l2.Total}" : string.Empty,
         }));
     }
 

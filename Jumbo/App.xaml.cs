@@ -11,6 +11,12 @@ namespace Jumbo
             ThemeService.Apply();
             ThemePalette.Init();        // the brand orange / the colour of the level of the book (light and dark) into the resources
 #if DEBUG
+            // screenshots / bisecting: JUMBO_EXLOG=path writes every first-chance and unhandled exception there
+            if (Environment.GetEnvironmentVariable("JUMBO_EXLOG") is { Length: > 0 } exLog)
+            {
+                AppDomain.CurrentDomain.FirstChanceException += (_, e) => { try { File.AppendAllText(exLog, "FIRST: " + e.Exception.GetType().Name + ": " + e.Exception.Message + "\n" + e.Exception.StackTrace + "\n\n"); } catch { } };
+                AppDomain.CurrentDomain.UnhandledException += (_, e) => { try { File.AppendAllText(exLog, "UNHANDLED: " + e.ExceptionObject + "\n\n"); } catch { } };
+            }
             ResetAppData();
 #endif
         }
@@ -20,7 +26,8 @@ namespace Jumbo
             var livesService = IPlatformApplication.Current!.Services.GetRequiredService<LivesService>();
             var awardWatcher = IPlatformApplication.Current.Services.GetRequiredService<AwardWatcher>();
             var adService = IPlatformApplication.Current.Services.GetRequiredService<AdService>();
-            var window = new Window(new AppShell(livesService, awardWatcher, adService));
+            var welcomeService = IPlatformApplication.Current.Services.GetRequiredService<WelcomeService>();
+            var window = new Window(new AppShell(livesService, awardWatcher, adService, welcomeService));
 #if WINDOWS
             // Handy for checking the phone layout on a PC: set JUMBO_PHONE=1 to open a phone-sized window.
             if (Environment.GetEnvironmentVariable("JUMBO_PHONE") == "1")

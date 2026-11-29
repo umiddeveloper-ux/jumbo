@@ -20,6 +20,11 @@ public class AvatarView : Border
     public static readonly BindableProperty OnBarProperty = BindableProperty.Create(
         nameof(OnBar), typeof(bool), typeof(AvatarView), false, propertyChanged: (b, _, _) => ((AvatarView)b).Refresh());
 
+    // Circle: a round picture (inside a book frame) instead of the rounded square
+    public static readonly BindableProperty CircleProperty = BindableProperty.Create(
+        nameof(Circle), typeof(bool), typeof(AvatarView), false, propertyChanged: (b, _, _) => ((AvatarView)b).Resize(((AvatarView)b).Size));
+
+    public bool Circle { get => (bool)GetValue(CircleProperty); set => SetValue(CircleProperty, value); }
     public bool OnBar { get => (bool)GetValue(OnBarProperty); set => SetValue(OnBarProperty, value); }
     public string? Avatar { get => (string?)GetValue(AvatarProperty); set => SetValue(AvatarProperty, value); }
     public string Initial { get => (string)GetValue(InitialProperty); set => SetValue(InitialProperty, value); }
@@ -43,7 +48,7 @@ public class AvatarView : Border
     private void Resize(double size)
     {
         WidthRequest = HeightRequest = size;
-        StrokeShape = new RoundRectangle { CornerRadius = size * 0.24 };
+        StrokeShape = new RoundRectangle { CornerRadius = Circle ? size / 2 : size * 0.24 };
         _letter.FontSize = size * 0.5;
     }
 
@@ -72,7 +77,7 @@ public class AvatarView : Border
         BackgroundColor = _letter.IsVisible ? (Color)res["Primary"] : Colors.Transparent;
         _letter.TextColor = (Color)res["OnPrimary"];
         // a letter avatar has a thin white ring where it could melt into its background (the orange of the brand)
-        Stroke = _letter.IsVisible ? Colors.White : null;
+        Stroke = _letter.IsVisible ? new SolidColorBrush(Colors.White) : null;      // (a bare "cond ? Colors.White : null" made a brush of a null colour: a crash on Windows when the avatar changed)
         StrokeThickness = _letter.IsVisible ? 2 : 0;
     }
 

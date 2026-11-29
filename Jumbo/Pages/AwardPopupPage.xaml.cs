@@ -21,6 +21,15 @@ public partial class AwardPopupPage : ContentPage
         BonusLabel.Text = $"+{award.LpBonus} JO";
         BonusLabel.IsVisible = award.LpBonus > 0;
         MedalPicture.Source = new HtmlWebViewSource { Html = SvgHtmlWrapper.Wrap(award.SvgImage).Replace("background:transparent", "background:#FFF0B3") };
+        if (award.ImageUrl is { Length: > 0 } url && url.StartsWith("/frames/", StringComparison.Ordinal)) _ = ShowFrameAsync(url);
+    }
+
+    // "Book N: completed": the frame of the book with its number (a file of the site that is also inside the app), instead of the stored picture
+    private async Task ShowFrameAsync(string url)
+    {
+        var svg = await Jumbo.Controls.FrameFiles.LoadAsync(url.TrimStart('/'));
+        if (svg is null) return;
+        MedalPicture.Source = new HtmlWebViewSource { Html = SvgHtmlWrapper.Wrap(svg).Replace("background:transparent", "background:#FFF0B3") };
     }
 
     protected override async void OnAppearing()

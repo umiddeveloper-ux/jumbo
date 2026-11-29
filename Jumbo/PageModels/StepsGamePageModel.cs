@@ -16,6 +16,7 @@ public partial class StepsGamePageModel : ObservableObject
 
     private readonly LpApiClient _apiClient;
     private readonly ModalErrorHandler _errorHandler;
+    private readonly GameProgressService _progress;
 
     public LivesService LivesService { get; }
 
@@ -79,9 +80,11 @@ public partial class StepsGamePageModel : ObservableObject
     public StepsGamePageModel(
         LpApiClient apiClient,
         LivesService livesService,
-        ModalErrorHandler errorHandler)
+        ModalErrorHandler errorHandler,
+        GameProgressService progress)
     {
         _apiClient = apiClient;
+        _progress = progress;
         LivesService = livesService;
         _errorHandler = errorHandler;
         LivesService.PropertyChanged += (_, e) =>
@@ -125,6 +128,9 @@ public partial class StepsGamePageModel : ObservableObject
                 return;
             }
 
+            // A game the learner left half way: "Continue" / "Start over".
+            if (await TryResumeAsync(allSubjectWords, studyLangId, transLangId)) return;
+
             var userWords = await userWordsTask;
             var repLookup = userWords.ToDictionary(uw => uw.WordId, uw => uw.RepeatingCount);
             var enWords = allSubjectWords
@@ -136,19 +142,7 @@ public partial class StepsGamePageModel : ObservableObject
             // Собираем слова
             await _apiClient.PrefetchWordsAsync(enWords, transLangId);        // all pictures and translations at once
             _gameWords.Clear();
-            foreach (var enWord in enWords)
-            {
-                var ruWord = await _apiClient.GetWordBySvgAndLanguageAsync(enWord.SvgImageId, transLangId);
-                var svg = await _apiClient.GetPictureSourceAsync(enWord.SvgImageId);
-                _gameWords.Add(new WordData(
-                    enWord.WordId,
-                    enWord.SvgImageId,
-                    enWord.WordName,
-                    ruWord?.WordName ?? enWord.WordName,
-                    SvgHtmlWrapper.Wrap(svg),
-                    enWord.WordNumber,
-                    enWord.Level ?? string.Empty));
-            }
+            foreach (var enWord in enWords) _gameWords.Add(await BuildWordAsync(enWord, transLangId));
             _gameWords = [.. _gameWords.OrderBy(_ => Random.Shared.Next())];
 
             TotalSteps = _gameWords.Count;
@@ -174,6 +168,70 @@ public partial class StepsGamePageModel : ObservableObject
             _errorHandler.HandleError(ex);
             IsBusy = false;
         }
+    }
+
+    private async Task<WordData> BuildWordAsync(Jumbo.Shared.Entities.Word enWord, int transLangId)
+    {
+        var ruWord = await _apiClient.GetWordBySvgAndLanguageAsync(enWord.SvgImageId, transLangId);
+        var svg = await _apiClient.GetPictureSourceAsync(enWord.SvgImageId);
+        return new WordData(enWord.WordId, enWord.SvgImageId, enWord.WordName, ruWord?.WordName ?? enWord.WordName,
+            SvgHtmlWrapper.Wrap(svg), enWord.WordNumber, enWord.Level ?? string.Empty);
+    }
+
+    // The saved game of this topic, if there is one that still fits: offered ("Continue" / "Start over"). true = the game was resumed.
+    private async Task<bool> TryResumeAsync(List<Jumbo.Shared.Entities.Word> topicWords, int studyLangId, int transLangId)
+    {
+        var saved = await _progress.LoadAsync(Jumbo.Shared.GameProgressRules.Steps, SubjectId);
+        if (saved is null) return false;
+
+        // the words must still be the topic's words in the language that is studied, else the saved game is stale: start a new one
+        var state = Jumbo.Shared.GameStates.Read<Jumbo.Shared.StepsState>(saved.State);
+        var all = topicWords.GroupBy(w => w.WordId).ToDictionary(g => g.Key, g => g.First());
+        if (state is null || state.Lang != studyLangId || state.Words.Count is < 4 or > MaxSteps || state.Words.Distinct().Count() != state.Words.Count
+            || state.Words.Any(id => !all.ContainsKey(id)) || state.Question < 0 || state.Question >= state.Words.Count)
+        {
+            await _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Steps, SubjectId);
+            return false;
+        }
+
+        if (!await _progress.AskAsync(saved))
+        {
+            await _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Steps, SubjectId);
+            return false;
+        }
+
+        // "Continue": the same words in the same order, the step the learner was at, the helps that were left. A mistake ends this game, so a game
+        // that is saved has none; what the earlier steps cost was taken by the server then and is never charged again.
+        var words = state.Words.Select(id => all[id]).ToList();
+        await _apiClient.PrefetchWordsAsync(words, transLangId);
+        _gameWords.Clear();
+        foreach (var w in words) _gameWords.Add(await BuildWordAsync(w, transLangId));
+        TotalSteps = _gameWords.Count;
+        Steps.Clear();
+        for (int i = TotalSteps; i >= 1; i--)
+            Steps.Add(new StepItemViewModel { StepNumber = i, IsMilestone = i % 5 == 0 || i == TotalSteps });
+        CanUseFiftyFifty = state.FiftyFifty;
+        CanUseAudienceHelp = state.Audience;
+        _questionIndex = state.Question;
+        CurrentStep = _questionIndex + 1;
+        UpdateStepHighlighting();
+        IsBusy = false;
+        await LoadQuestionAsync();
+        return true;
+    }
+
+    // After every right answer, and when a help is used: the step the learner is at now (best effort).
+    private void SaveProgress()
+    {
+        if (IsGameWon || IsGameOver || _gameWords.Count == 0 || _questionIndex <= 0) return;
+        _progress.Save(Jumbo.Shared.GameProgressRules.Steps, SubjectId, new Jumbo.Shared.StepsState
+        {
+            Lang = UserLanguagePrefs.StudyLangId,
+            Words = _gameWords.Select(w => w.WordId).ToList(),
+            Question = _questionIndex,
+            FiftyFifty = CanUseFiftyFifty,
+            Audience = CanUseAudienceHelp
+        }, _questionIndex, _gameWords.Count);
     }
 
     // ── Загрузка вопроса ──────────────────────────────────────────
@@ -247,12 +305,14 @@ public partial class StepsGamePageModel : ObservableObject
 
             CurrentStep++;
             UpdateStepHighlighting();
+            SaveProgress();         // a learner who leaves now goes on from the next step
             await LoadQuestionAsync();
         }
         else
         {
             Coach.Oops();
             answer.State = StepAnswerState.Wrong;
+            _ = _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Steps, SubjectId);        // a mistake ends the game: a new one starts next time
             await LivesService.TakeDamageAsync();
 
             var correct = Answers.FirstOrDefault(a => a.IsTarget);
@@ -281,6 +341,7 @@ public partial class StepsGamePageModel : ObservableObject
 
         foreach (var a in wrong)
             a.IsVisible = false;
+        SaveProgress();         // the help is used: it does not come back when the game is resumed
     }
 
     // ── Подсказка: помощь зала ────────────────────────────────────
@@ -310,6 +371,7 @@ public partial class StepsGamePageModel : ObservableObject
         }
 
         ShowAudienceHelp = true;
+        SaveProgress();         // the help is used: it does not come back when the game is resumed
     }
 
     [RelayCommand]

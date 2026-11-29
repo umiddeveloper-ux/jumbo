@@ -11,6 +11,8 @@ public partial class SubjectDetailPageModel : ObservableObject
 {
     private readonly LpApiClient _apiClient;
     private readonly ModalErrorHandler _errorHandler;
+    private readonly Jumbo.Services.GameProgressService _gameProgress;
+    private List<Jumbo.Shared.Dtos.GameProgressSummaryDto> _left = [];        // the games of this topic that were left half way
     private bool _isNavigatedTo;
     private bool _dataLoaded;
 
@@ -45,9 +47,10 @@ public partial class SubjectDetailPageModel : ObservableObject
     // the accessibility name of the icon with the words of the topic
     public string WordsTitle => LocalizationManager.Get("Game_WordsTitle");
 
-    public SubjectDetailPageModel(LpApiClient apiClient, ModalErrorHandler errorHandler)
+    public SubjectDetailPageModel(LpApiClient apiClient, ModalErrorHandler errorHandler, Jumbo.Services.GameProgressService gameProgress)
     {
         _apiClient = apiClient;
+        _gameProgress = gameProgress;
         _errorHandler = errorHandler;
     }
 
@@ -64,6 +67,7 @@ public partial class SubjectDetailPageModel : ObservableObject
 
             var subjectTask = _apiClient.GetSubjectByIdAsync(SubjectId);
             var progressTask = _apiClient.GetUserSubjectProgressAsync(SubjectId);        // at the same time
+            var leftTask = _gameProgress.UnfinishedAsync();
             var subject = await subjectTask;
             if (subject != null)
             {
@@ -77,6 +81,7 @@ public partial class SubjectDetailPageModel : ObservableObject
 
             var progress = await progressTask;
             lock (LastProgress) LastProgress[ProgressKey] = progress;
+            _left = (await leftTask).Where(u => u.SubjectId == SubjectId).ToList();
             ShowLessons(progress);
         }
         catch (Exception ex)
@@ -98,11 +103,14 @@ public partial class SubjectDetailPageModel : ObservableObject
         Parts = progress?.PartsDone ?? 0;
         Lessons = new ObservableCollection<LessonItemViewModel>(
         [
-            new() { Type = "FindMe",       Name = LocalizationManager.Get("Game_FindMeTitle"), Desc = LocalizationManager.Get("Game_FindMeDesc"), SvgIcon = "lesson_findme.png", IsPassed = progress?.FindMeWon  ?? false },
-            new() { Type = "ListenAndFind",Name = LocalizationManager.Get("Game_ListenTitle"), Desc = LocalizationManager.Get("Game_ListenDesc"), SvgIcon = "lesson_listen.png", IsPassed = progress?.ListenWon   ?? false },
-            new() { Type = "Phrase",       Name = LocalizationManager.Get("Game_PhraseTitle"), Desc = LocalizationManager.Get("Game_PhraseDesc"), SvgIcon = "lesson_phrase.png", IsPassed = progress?.PhraseWon   ?? false }
+            new() { Type = "FindMe",       Name = LocalizationManager.Get("Game_FindMeTitle"), Desc = LocalizationManager.Get("Game_FindMeDesc"), SvgIcon = "lesson_findme.png", IsPassed = progress?.FindMeWon  ?? false, Left = LeftOf("findme") },
+            new() { Type = "ListenAndFind",Name = LocalizationManager.Get("Game_ListenTitle"), Desc = LocalizationManager.Get("Game_ListenDesc"), SvgIcon = "lesson_listen.png", IsPassed = progress?.ListenWon   ?? false, Left = LeftOf("listen") },
+            new() { Type = "Phrase",       Name = LocalizationManager.Get("Game_PhraseTitle"), Desc = LocalizationManager.Get("Game_PhraseDesc"), SvgIcon = "lesson_phrase.png", IsPassed = progress?.PhraseWon   ?? false, Left = LeftOf("phrase") }
         ]);
     }
+
+    // "4/15" when this game was left half way (the chip on the tile), else empty
+    private string LeftOf(string game) => _left.FirstOrDefault(u => u.Game == game) is { } l ? $"{l.Done}/{l.Total}" : string.Empty;
 
     // A topic opens only after the topic before it is passed: otherwise the learner is told so and sent back (or to the topic to pass).
     private async Task<bool> RedirectIfLockedAsync(Shared.Entities.Subject subject)
@@ -218,5 +226,11 @@ public partial class LessonItemViewModel : ObservableObject
     public string RewardDescription => LocalizationManager.Format("GR_WinReward", Reward);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowLeft))]
     private bool _isPassed;
+
+    // a game left half way: where the learner stopped (the game offers to continue); a passed game shows its check mark instead
+    public string Left { get; set; } = string.Empty;
+    public bool ShowLeft => !IsPassed && Left.Length > 0;
+    public string LeftDescription => LocalizationManager.Format("GP_Badge", Left.Split('/')[0], Left.Contains('/') ? Left.Split('/')[1] : string.Empty);
 }
