@@ -11,6 +11,11 @@ namespace Jumbo.Services;
 /// </summary>
 public class AdService(LpApiClient api)
 {
+    // Google Play: the app contains NO ads (the Play Console form says "Contains ads: No"; the audience includes children, Families Policy).
+    // So the app never asks the server for an ad and never shows the window. The ads stay on the site only. To bring them back in the app,
+    // the form, the audience rules and the payment rules (no link to a price page) must be rechecked first.
+    private static readonly bool Enabled = false;
+
     private static readonly TimeSpan Every = TimeSpan.FromMinutes(3);
     private static readonly TimeSpan MinAsk = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan SettleAfterStart = TimeSpan.FromSeconds(12);
@@ -24,6 +29,7 @@ public class AdService(LpApiClient api)
     /// <summary>Check a little later (several triggers in a row make one request).</summary>
     public void CheckSoon(int delayMs = 2500)
     {
+        if (!Enabled) return;
         _debounce?.Cancel();
         _debounce = new CancellationTokenSource();
         var token = _debounce.Token;
@@ -55,6 +61,7 @@ public class AdService(LpApiClient api)
 
     public async Task CheckAsync()
     {
+        if (!Enabled) return;
         EnsureTimer();
         if (_showing || !UserSession.IsRegistered) return;
 
