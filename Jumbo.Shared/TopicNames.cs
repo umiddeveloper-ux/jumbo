@@ -24,6 +24,14 @@ public static class TopicNames
     public static string Localize(string languageCode, int bookNumber, int sequenceNumber, string english) =>
         Localize(languageCode == "tr" ? TurkishLanguageId : 0, bookNumber, sequenceNumber, english);
 
+    // The name of a topic for a learner: Turkish when the interface is Turkish OR the learner studies Turkish (the Turkish course has Turkish
+    // topic titles; before, only a Turkish interface got them and a learner of Turkish with a Russian or Uzbek interface read English titles).
+    public static string ForLearner(int appLanguageId, int studyLanguageId, int bookNumber, int sequenceNumber, string english) =>
+        Localize(studyLanguageId == TurkishLanguageId ? TurkishLanguageId : appLanguageId, bookNumber, sequenceNumber, english);
+
+    public static string ForLearner(string appLanguageCode, int studyLanguageId, int bookNumber, int sequenceNumber, string english) =>
+        Localize(studyLanguageId == TurkishLanguageId ? TurkishLanguageId : (appLanguageCode == "tr" ? TurkishLanguageId : 0), bookNumber, sequenceNumber, english);
+
     // The name to show for a topic of the given book/sequence number in the given language (the English name when there is no translation).
     public static string Localize(int languageId, int bookNumber, int sequenceNumber, string english)
     {
