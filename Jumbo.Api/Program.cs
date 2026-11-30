@@ -24,6 +24,8 @@ builder.Services.AddScoped<RatingService>();
 builder.Services.AddScoped<AwardService>();
 builder.Services.AddScoped<ClassStatsService>();
 builder.Services.AddScoped<LearningSummaryService>();   // the numbers of the welcome-back dialog
+builder.Services.AddScoped<AdvisorService>();           // the adviser of the Gold version: the facts about a learner (Jumbo.Shared.AdvisorRules decides)
+builder.Services.AddSingleton<AdvisorIntentModel>();    // ML.NET: what the learner typed to the adviser (trained in memory, nothing leaves the server)
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<ExamReportService>();
 builder.Services.AddMemoryCache();

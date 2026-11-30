@@ -38,6 +38,6 @@ public static class Plans
     /// <summary>No lives and no LP are lost on mistakes.</summary>
     public static bool NoLimits(string? plan) => Rank(plan) >= 1;
 
-    /// <summary>The adviser (not built yet; the version is sold with the promise).</summary>
+    /// <summary>The adviser (api/advisor: rules + ML.NET intents on the server; the screens of the site and the app come next).</summary>
     public static bool Advisor(string? plan) => Rank(plan) >= 2;
 }
