@@ -16,10 +16,10 @@ public partial class SubjectDetailPage : ContentPage
 		_ = FirstStepAsync();
 	}
 
-	// A learner who has learned nothing yet: the spotlight on the first game of the topic ("tap a game to start"). Three times at most.
+	// A learner who has learned nothing yet: the spotlight on the first game of the topic ("tap a game to start"). Once: it does not come back.
 	private async Task FirstStepAsync()
 	{
-		if (!CoachMarks.ShouldShow("topic", CoachMarks.GameTimes) || !await FirstSteps.IsNewLearnerAsync()) return;
+		if (!CoachMarks.ShouldShow("topic", CoachMarks.Once) || !await FirstSteps.IsNewLearnerAsync()) return;
 		await CoachMarks.RunAsync(this, "topic", false, () => LessonsList.Children.Count > 0,
 			new CoachStep(() => LessonsList.Children.FirstOrDefault() as VisualElement, "Hint_TopicGame", Interactive: true));
 	}

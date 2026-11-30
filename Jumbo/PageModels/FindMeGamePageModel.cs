@@ -55,6 +55,9 @@ public partial class FindMeGamePageModel : ObservableObject
 
     public ObservableCollection<GameCardViewModel> Cards { get; } = [];
 
+    /// <summary>Where the card that matches the word stands in the list (the spotlight hint lights only that card), or -1.</summary>
+    public int HintIndex => _target is null ? -1 : Cards.IndexOf(_target);
+
     // No lives and no LP: the 5-hour block (the lock panel with the clock). In the check that opens a book only the lives count.
     public bool IsLocked => LivesService.IsBlocked || (GateBook > 0 && LivesService.Lives <= 0);
     private bool _wasLocked;

@@ -97,7 +97,7 @@ else
         @foreach (var card in _cards)
         {
             var c = card;
-            <div class="game-card pc @GetCardClass(c)"
+            <div class="game-card pc @GetCardClass(c)" data-hint="@(c.IsTarget ? "1" : null)"
                  @onclick="() => SelectCard(c)">
                 <PrintedCardFace Level="@c.Level" Number="@c.Number" Svg="@c.SvgHtml" Word="@c.TranslationWord" />
             </div>
@@ -106,7 +106,7 @@ else
 }
 
 @code {
-    private static readonly CoachStep[] ListenHint = [new(".listen-controls .listen-speak-btn", "Hint_ListenSpeaker"), new(".game-cards-grid2", "Hint_ListenCards")];
+    private static readonly CoachStep[] ListenHint = [new(".listen-controls .listen-speak-btn", "Hint_ListenSpeaker"), new(".game-cards-grid2 [data-hint]", "Hint_ListenCards")];
 
     // No lives (and no LP): the 5-hour block. In the check that opens a book only the lives count.
     private bool Blocked => Lives.IsBlocked || (Gate > 0 && Lives.Lives <= 0);

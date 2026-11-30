@@ -56,6 +56,9 @@ public partial class ListenAndFindGamePageModel : ObservableObject
 
     public ObservableCollection<ListenCardViewModel> AllCards { get; } = [];
 
+    /// <summary>Where the card of the word that was said stands in the list (the spotlight hint lights only that card), or -1.</summary>
+    public int HintIndex { get { for (int i = 0; i < AllCards.Count; i++) if (AllCards[i].IsTarget) return i; return -1; } }
+
     // No lives and no LP: the 5-hour block (the lock panel with the clock). In the check that opens a book only the lives count.
     public bool IsLocked => LivesService.IsBlocked || (GateBook > 0 && LivesService.Lives <= 0);
     private bool _wasLocked;

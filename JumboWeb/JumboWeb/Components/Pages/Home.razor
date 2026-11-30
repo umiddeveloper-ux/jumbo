@@ -138,7 +138,7 @@ else
     <MyStats />
 
     @* The first start (a learner who has learned nothing yet): a spotlight on Book 1 *@
-    <CoachHint Id="home" Newcomer="true" Active="@(_unlockedBooks.Contains(1))" Steps="HomeHint" />
+    <CoachHint Id="home" Max="1" Newcomer="true" Active="@(_unlockedBooks.Contains(1))" Steps="HomeHint" />
 }
 
 @code {

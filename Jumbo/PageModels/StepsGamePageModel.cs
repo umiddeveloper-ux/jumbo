@@ -63,6 +63,9 @@ public partial class StepsGamePageModel : ObservableObject
 
     // ── Коллекции ─────────────────────────────────────────────────
     public ObservableCollection<StepAnswerViewModel> Answers { get; } = [];
+
+    /// <summary>Where the right answer stands in the list (the spotlight hint lights only it), or -1.</summary>
+    public int HintIndex { get { for (int i = 0; i < Answers.Count; i++) if (Answers[i].IsTarget) return i; return -1; } }
     public ObservableCollection<StepItemViewModel> Steps { get; } = [];
     public ObservableCollection<AudienceResultViewModel> AudienceResults { get; } = [];
 

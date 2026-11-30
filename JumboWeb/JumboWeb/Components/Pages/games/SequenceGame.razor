@@ -94,7 +94,7 @@ else
             @foreach (var card in _cards)
             {
                 var c = card;
-                <div class="game-card pc seq-card @GetCardClass(c)"
+                <div class="game-card pc seq-card @GetCardClass(c)" data-hint="@(ReferenceEquals(c, NextCard) ? "1" : null)"
                      @onclick="() => SelectCard(c)">
                     @if (c.SelectedOrder > 0)
                     {
@@ -108,7 +108,10 @@ else
 }
 
 @code {
-    private static readonly CoachStep[] SeqHint = [new(".seq-top-area", "Hint_SeqWatch", Until: ".game-cards-grid2"), new(".game-cards-grid2", "Hint_SeqCards", Wait: true)];
+    private static readonly CoachStep[] SeqHint = [new(".seq-top-area", "Hint_SeqWatch", Until: ".game-cards-grid2"), new(".game-cards-grid2 [data-hint]", "Hint_SeqCards", Wait: true)];
+
+    // The card to tap next: the first one not chosen yet in the right order (only it is lit by the spotlight hint).
+    private SeqCard? NextCard => _cards.Where(x => x.SelectedOrder == 0).OrderBy(x => x.CorrectOrder).FirstOrDefault();
 
     // No lives (and no LP): the 5-hour block. In the check that opens a book only the lives count.
     private bool Blocked => Lives.IsBlocked || (Gate > 0 && Lives.Lives <= 0);

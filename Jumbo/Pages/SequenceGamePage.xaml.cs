@@ -28,6 +28,6 @@ public partial class SequenceGamePage : ContentPage, IHasHints
         _hinted = true;
         _ = CoachMarks.RunRoundsAsync(this, "sequence", force, () => !_model.IsBusy && _model.IsTopAreaVisible && !_model.IsGameWon && !_model.IsGameOver, () => _model.CurrentRound,
             new CoachStep(() => ShowBox, "Hint_SeqWatch"),
-            new CoachStep(() => CardsList, "Hint_SeqCards", Interactive: true, Ready: () => _model.IsSelecting));
+            new CoachStep(() => CardsList, "Hint_SeqCards", Interactive: true, Ready: () => _model.IsSelecting, Pick: () => _model.HintIndex));
     }
 }

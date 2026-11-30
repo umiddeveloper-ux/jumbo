@@ -17,7 +17,7 @@ namespace Jumbo.Services;
 /// the element is something to TAP (a tap inside the light hole reaches the element itself and ends the hints) or only to LOOK at (a tap inside the
 /// hole goes to the next step). <see cref="Ready"/> holds the step back until the page is in the right state (e.g. the cards have appeared).
 /// </summary>
-public record CoachStep(Func<VisualElement?> Target, string Text, bool Interactive = false, Func<bool>? Ready = null, Func<Microsoft.Maui.Graphics.Rect?>? Region = null, int ChildIndex = -1);
+public record CoachStep(Func<VisualElement?> Target, string Text, bool Interactive = false, Func<bool>? Ready = null, Func<Microsoft.Maui.Graphics.Rect?>? Region = null, int ChildIndex = -1, Func<int>? Pick = null);
 
 /// <summary>
 /// The spotlight hints (coach marks): the screen gets a dark layer, only the element to tap stays light (a rounded hole with a ring) and a bubble with
@@ -27,7 +27,8 @@ public record CoachStep(Func<VisualElement?> Target, string Text, bool Interacti
 /// </summary>
 public static class CoachMarks
 {
-    public const int GameTimes = 3;
+    public const int GameTimes = 3;                 // a game shows its hints for its first three questions
+    public const int Once = 1;                      // the first steps (home, book, topic) point out the way once, they do not come back when the learner returns to the page
 
     private static bool _running;
 
@@ -37,7 +38,7 @@ public static class CoachMarks
 
     /// <summary>The hints of a page (id = the game or the page). They wait until <paramref name="ready"/> is true (the game has started), then run;
     /// <paramref name="force"/> (the "?" button) shows them again whatever the counter says. Nothing happens when another hint is on the screen.</summary>
-    public static Task RunAsync(ContentPage page, string id, bool force, Func<bool> ready, params CoachStep[] steps) => RunCoreAsync(page, id, force, ready, null, steps);
+    public static Task RunAsync(ContentPage page, string id, bool force, Func<bool> ready, params CoachStep[] steps) => RunCoreAsync(page, id, force, ready, null, Once, steps);
 
     /// <summary>
     /// The hints of a GAME: they are shown for the first three QUESTIONS of the game (counted on the device, so a learner who leaves after one question
@@ -54,24 +55,24 @@ public static class CoachMarks
         page.Appearing += OnAppearing;
         try
         {
-            await RunCoreAsync(page, id, force, ready, () => last = round(), steps);
+            await RunCoreAsync(page, id, force, ready, () => last = round(), GameTimes, steps);
             while (!force && ShouldShow(id, GameTimes))
             {
                 // wait for the next question while the page is on the screen (at most 5 minutes without one: the learner is not playing)
                 int i = 0;
                 for (; i < 1000 && page.Window is not null && (!visible || Equals(round(), last)); i++) await Task.Delay(300);
                 if (i >= 1000 || page.Window is null) return;
-                if (!await RunCoreAsync(page, id, false, ready, () => last = round(), steps)) return;
+                if (!await RunCoreAsync(page, id, false, ready, () => last = round(), GameTimes, steps)) return;
             }
         }
         finally { page.Disappearing -= OnDisappearing; page.Appearing -= OnAppearing; }
     }
 
     // true when the hints were shown (the first step was on the screen)
-    private static async Task<bool> RunCoreAsync(ContentPage page, string id, bool force, Func<bool> ready, Action? onShown, CoachStep[] steps)
+    private static async Task<bool> RunCoreAsync(ContentPage page, string id, bool force, Func<bool> ready, Action? onShown, int max, CoachStep[] steps)
     {
 #if ANDROID
-        if (!force && !ShouldShow(id, GameTimes)) return false;
+        if (!force && !ShouldShow(id, max)) return false;
         if (_running)
         {
             // the hint of the page we come from may still be on the screen (the new page appears before the old one disappears): end it first
@@ -193,7 +194,9 @@ public static class CoachMarks
             if (_ended) return;
             var step = _steps[_index];
             var native = step.Ready?.Invoke() == false ? null : (step.Target()?.Handler?.PlatformView as Android.Views.View);
-            if (native is ViewGroup group && step.ChildIndex >= 0) native = group.ChildCount > step.ChildIndex ? group.GetChildAt(step.ChildIndex) : null;
+            int child = step.Pick?.Invoke() ?? -1;        // the element to light inside the target (e.g. the right card of the list), or all of it
+            if (child < 0) child = step.ChildIndex;
+            if (native is ViewGroup group && child >= 0) native = group.ChildCount > child ? group.GetChildAt(child) : null;
             if (native is not null && native.IsShown && native.Width > 0 && native.Height > 0)
             {
                 _target = native;

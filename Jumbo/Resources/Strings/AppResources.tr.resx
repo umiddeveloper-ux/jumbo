@@ -1917,13 +1917,13 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Hint_BookTopic" xml:space="preserve"><value>İlk konuya dokun</value></data>
   <data name="Hint_TopicGame" xml:space="preserve"><value>Başlamak için bir oyuna dokun</value></data>
   <data name="Hint_FindMeWord" xml:space="preserve"><value>Kelimeyi oku</value></data>
-  <data name="Hint_FindMeCards" xml:space="preserve"><value>Kelimeye uyan resme dokun</value></data>
+  <data name="Hint_FindMeCards" xml:space="preserve"><value>Bu resim kelimeye uyuyor. Ona dokun</value></data>
   <data name="Hint_ListenSpeaker" xml:space="preserve"><value>Kelime okunur. Tekrar duymak için dokun</value></data>
-  <data name="Hint_ListenCards" xml:space="preserve"><value>Duyduğun resme dokun</value></data>
-  <data name="Hint_PhraseWords" xml:space="preserve"><value>Cümleyi kurmak için kelimelere sırayla dokun</value></data>
+  <data name="Hint_ListenCards" xml:space="preserve"><value>Duyduğun resim bu. Ona dokun</value></data>
+  <data name="Hint_PhraseWords" xml:space="preserve"><value>Kelimelere sırayla dokun. Bununla başla</value></data>
   <data name="Hint_PhraseCheck" xml:space="preserve"><value>Sonra «Sonraki»’ye dokun</value></data>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>Kelimelerin sırasını izle ve hatırla</value></data>
-  <data name="Hint_SeqCards" xml:space="preserve"><value>Şimdi resimlere aynı sırayla dokun</value></data>
-  <data name="Hint_StepsAnswers" xml:space="preserve"><value>Resme uyan kelimeyi seç</value></data>
+  <data name="Hint_SeqCards" xml:space="preserve"><value>Önce bu resme dokun, sonra diğerlerine aynı sırayla</value></data>
+  <data name="Hint_StepsAnswers" xml:space="preserve"><value>Doğru cevap bu. Ona dokun</value></data>
   <data name="Hint_StepsHelp" xml:space="preserve"><value>Yardımlar: 50/50 iki yanlış cevabı kaldırır, 👥 seyircilerin oyunu gösterir</value></data>
 </root>

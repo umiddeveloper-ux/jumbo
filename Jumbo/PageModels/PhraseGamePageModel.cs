@@ -76,6 +76,9 @@ public partial class PhraseGamePageModel : ObservableObject
     public ObservableCollection<PhraseSlot> Slots { get; } = [];
     public ObservableCollection<PhraseTile> Bank { get; } = [];
 
+    /// <summary>Where the word that comes next in the phrase stands in the bank (the spotlight hint lights only it), or -1.</summary>
+    public int HintIndex { get { if (_placed.Count >= _target.Count) return -1; var next = _target[_placed.Count]; for (int i = 0; i < Bank.Count; i++) if (Bank[i].Text == next) return i; return -1; } }
+
     // No lives and no LP: the 5-hour block (the lock panel with the clock).
     public bool IsLocked => LivesService.IsBlocked;
     private bool _wasLocked;

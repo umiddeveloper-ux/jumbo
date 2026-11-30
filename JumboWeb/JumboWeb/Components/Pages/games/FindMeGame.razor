@@ -77,7 +77,7 @@ else
     <div class="game-cards-grid4 @(_slotMode ? "slots" : "")">
         @foreach (var card in _cards)
         {
-            <div class="game-card @(card.IsMatched ? "matched" : card.ShowWrong ? "wrong-flash" : "") @(card.IsFresh ? "fresh" : "")"
+            <div class="game-card @(card.IsMatched ? "matched" : card.ShowWrong ? "wrong-flash" : "") @(card.IsFresh ? "fresh" : "")" data-hint="@(IsHint(card) ? "1" : null)"
                  @onclick="() => SelectCard(card)">
                 @* like the printed card: the level and the number on the top, the picture, the wave with the word *@
                 <div class="pc-top"><span class="pc-level">@card.Level</span><span class="pc-num">@card.Number</span></div>
@@ -93,7 +93,10 @@ else
 }
 
 @code {
-    private static readonly CoachStep[] FindMeHint = [new(".game-find-target", "Hint_FindMeWord"), new(".game-cards-grid4", "Hint_FindMeCards")];
+    private static readonly CoachStep[] FindMeHint = [new(".game-find-target", "Hint_FindMeWord"), new(".game-cards-grid4 [data-hint]", "Hint_FindMeCards")];
+
+    // The card that matches the word now (only it is lit by the spotlight hint).
+    private bool IsHint(GameCard card) => !card.IsMatched && card == (_slotMode ? _target : (_currentIndex >= 0 && _currentIndex < _sequence.Count ? _sequence[_currentIndex] : null));
 
     // No lives (and no LP): the 5-hour block. In the check that opens a book only the lives count.
     private bool Blocked => Lives.IsBlocked || (Gate > 0 && Lives.Lives <= 0);

@@ -50,6 +50,9 @@ public partial class SequenceGamePageModel : ObservableObject
 
     public ObservableCollection<SequenceCardViewModel> Cards { get; } = [];
 
+    /// <summary>Where the card to tap next (the first one not chosen yet in the right order) stands in the list (the spotlight hint lights only it), or -1.</summary>
+    public int HintIndex { get { int best = -1; for (int i = 0; i < Cards.Count; i++) if (Cards[i].SelectedOrder == 0 && (best < 0 || Cards[i].CorrectOrder < Cards[best].CorrectOrder)) best = i; return best; } }
+
     // No lives and no LP: the 5-hour block (the lock panel with the clock). In the check that opens a book only the lives count.
     public bool IsLocked => LivesService.IsBlocked || (GateBook > 0 && LivesService.Lives <= 0);
     private bool _wasLocked;

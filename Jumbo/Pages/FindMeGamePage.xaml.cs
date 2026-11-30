@@ -35,6 +35,6 @@ public partial class FindMeGamePage : ContentPage, IHasHints
         _hinted = true;
         _ = CoachMarks.RunRoundsAsync(this, "findme", force, () => _model.IsPlaying && !_model.IsBusy && !_model.IsGameWon && !_model.IsGameOver, () => _model.CurrentWord,
             new CoachStep(() => WordBanner, "Hint_FindMeWord"),
-            new CoachStep(() => CardsArea, "Hint_FindMeCards", Interactive: true));
+            new CoachStep(() => CardsFlex, "Hint_FindMeCards", Interactive: true, Pick: () => _model.HintIndex));
     }
 }

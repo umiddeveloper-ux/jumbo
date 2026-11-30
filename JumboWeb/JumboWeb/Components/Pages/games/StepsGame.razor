@@ -108,7 +108,7 @@ else
                     var a = ans;
                     @if (a.IsVisible)
                     {
-                        <button class="answer-option @GetAnswerClass(a)" disabled="@(!_isInteractive)"
+                        <button class="answer-option @GetAnswerClass(a)" data-hint="@(a.IsTarget ? "1" : null)" disabled="@(!_isInteractive)"
                                 @onclick="() => SelectAnswer(a)">
                             <span class="answer-letter">@a.Letter</span>
                             <span class="answer-word">@a.Word</span>
@@ -132,7 +132,7 @@ else
 }
 
 @code {
-    private static readonly CoachStep[] StepsHint = [new(".answer-option", "Hint_StepsAnswers"), new(".lifeline-btn", "Hint_StepsHelp")];
+    private static readonly CoachStep[] StepsHint = [new(".answer-option[data-hint]", "Hint_StepsAnswers"), new(".lifeline-btn", "Hint_StepsHelp")];
 
     // No lives and no LP: the 5-hour block.
     private bool Blocked => Lives.IsBlocked;

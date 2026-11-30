@@ -1920,13 +1920,13 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Hint_BookTopic" xml:space="preserve"><value>Tap the first topic</value></data>
   <data name="Hint_TopicGame" xml:space="preserve"><value>Tap a game to start</value></data>
   <data name="Hint_FindMeWord" xml:space="preserve"><value>Read the word</value></data>
-  <data name="Hint_FindMeCards" xml:space="preserve"><value>Tap the picture that matches the word</value></data>
+  <data name="Hint_FindMeCards" xml:space="preserve"><value>This picture matches the word. Tap it</value></data>
   <data name="Hint_ListenSpeaker" xml:space="preserve"><value>The word is spoken. Tap to hear it again</value></data>
-  <data name="Hint_ListenCards" xml:space="preserve"><value>Tap the picture you heard</value></data>
-  <data name="Hint_PhraseWords" xml:space="preserve"><value>Tap the words in order to build the phrase</value></data>
+  <data name="Hint_ListenCards" xml:space="preserve"><value>This is the picture you heard. Tap it</value></data>
+  <data name="Hint_PhraseWords" xml:space="preserve"><value>Tap the words in order. Start with this one</value></data>
   <data name="Hint_PhraseCheck" xml:space="preserve"><value>Then tap “Next”</value></data>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>Watch and remember the order of the words</value></data>
-  <data name="Hint_SeqCards" xml:space="preserve"><value>Now tap the pictures in the same order</value></data>
-  <data name="Hint_StepsAnswers" xml:space="preserve"><value>Pick the word that matches the picture</value></data>
+  <data name="Hint_SeqCards" xml:space="preserve"><value>Tap this picture first, then the others in the same order</value></data>
+  <data name="Hint_StepsAnswers" xml:space="preserve"><value>This is the right answer. Tap it</value></data>
   <data name="Hint_StepsHelp" xml:space="preserve"><value>Helps: 50/50 removes two wrong answers, 👥 shows the crowd’s vote</value></data>
 </root>

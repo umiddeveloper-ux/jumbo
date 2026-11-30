@@ -106,7 +106,7 @@ else if (_round is not null)
         @foreach (var t in _bank)
         {
             var tile = t;
-            <button type="button" class="phr-tile @(tile.Placed ? "used" : "")" data-src="@("b:" + tile.Id)"
+            <button type="button" class="phr-tile @(tile.Placed ? "used" : "")" data-src="@("b:" + tile.Id)" data-hint="@(ReferenceEquals(tile, NextTile) ? "1" : null)"
                     disabled="@(tile.Placed || !_interactive)" @onclick="() => Append(tile)">@tile.Text</button>
         }
     </div>
@@ -118,7 +118,10 @@ else if (_round is not null)
 }
 
 @code {
-    private static readonly CoachStep[] PhraseHint = [new(".phr-bank", "Hint_PhraseWords"), new(".phr-next", "Hint_PhraseCheck")];
+    private static readonly CoachStep[] PhraseHint = [new(".phr-bank [data-hint]", "Hint_PhraseWords"), new(".phr-next", "Hint_PhraseCheck")];
+
+    // The word that comes next in the phrase (only it is lit by the spotlight hint).
+    private Tile? NextTile => _placed.Count < _target.Count ? _bank.FirstOrDefault(x => !x.Placed && x.Text == _target[_placed.Count]) : null;
 
     // No lives and no LP: the 5-hour block.
     private bool Blocked => Lives.IsBlocked;
