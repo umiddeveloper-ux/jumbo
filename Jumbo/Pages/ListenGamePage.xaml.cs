@@ -26,7 +26,7 @@ public partial class ListenGamePage : ContentPage, IHasHints
     {
         if (_model.GateBook > 0 || (_hinted && !force)) return;
         _hinted = true;
-        _ = CoachMarks.RunAsync(this, "listen", force, () => !_model.IsBusy && !_model.IsGameWon && !_model.IsGameOver && !_model.IsDeafMode && _model.AllCards.Count > 0,
+        _ = CoachMarks.RunRoundsAsync(this, "listen", force, () => !_model.IsBusy && !_model.IsGameWon && !_model.IsGameOver && !_model.IsDeafMode && _model.AllCards.Count > 0, () => _model.TargetWordText,
             new CoachStep(() => SpeakerButton, "Hint_ListenSpeaker"),
             new CoachStep(() => CardsList, "Hint_ListenCards", Interactive: true));
     }

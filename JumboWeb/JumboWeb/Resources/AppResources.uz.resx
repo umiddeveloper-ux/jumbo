@@ -3665,5 +3665,5 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>So‘zlar tartibini kuzat va eslab qol</value></data>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Endi rasmlarni xuddi shu tartibda bos</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Rasmga mos so‘zni tanla</value></data>
-  <data name="Hint_StepsHelp" xml:space="preserve"><value>Yordam: 50/50 ikkita ortiqcha javobni olib tashlaydi, «Zal» zal fikrini ko‘rsatadi</value></data>
+  <data name="Hint_StepsHelp" xml:space="preserve"><value>Yordam: 50/50 ikkita ortiqcha javobni olib tashlaydi, 👥 zal fikrini ko‘rsatadi</value></data>
 </root>

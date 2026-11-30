@@ -26,7 +26,7 @@ public partial class StepsGamePage : ContentPage, IHasHints
     {
         if (_hinted && !force) return;
         _hinted = true;
-        _ = CoachMarks.RunAsync(this, "steps", force, () => _model.IsInteractive && !_model.IsBusy && !_model.IsGameWon && !_model.IsGameOver && _model.Answers.Count > 0,
+        _ = CoachMarks.RunRoundsAsync(this, "steps", force, () => _model.IsInteractive && !_model.IsBusy && !_model.IsGameWon && !_model.IsGameOver && _model.Answers.Count > 0, () => _model.CurrentTranslation,
             new CoachStep(() => HelpColumn, "Hint_StepsHelp"),
             new CoachStep(() => AnswersBox, "Hint_StepsAnswers", Interactive: true));
     }

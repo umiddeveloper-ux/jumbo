@@ -3734,5 +3734,5 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>Kelimelerin sırasını izle ve hatırla</value></data>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Şimdi resimlere aynı sırayla dokun</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Resme uyan kelimeyi seç</value></data>
-  <data name="Hint_StepsHelp" xml:space="preserve"><value>Yardımlar: 50/50 iki yanlış cevabı kaldırır, «Seyirci» seyircinin oyunu gösterir</value></data>
+  <data name="Hint_StepsHelp" xml:space="preserve"><value>Yardımlar: 50/50 iki yanlış cevabı kaldırır, 👥 seyircilerin oyunu gösterir</value></data>
 </root>

@@ -3734,5 +3734,5 @@
   <data name="Hint_SeqWatch" xml:space="preserve"><value>Смотри и запоминай порядок слов</value></data>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Теперь нажимай на картинки в том же порядке</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Выбери слово, которое подходит к картинке</value></data>
-  <data name="Hint_StepsHelp" xml:space="preserve"><value>Подсказки: 50/50 убирает два лишних ответа, «Зал» показывает мнение зала</value></data>
+  <data name="Hint_StepsHelp" xml:space="preserve"><value>Подсказки: 50/50 убирает два лишних ответа, 👥 показывает мнение зала</value></data>
 </root>

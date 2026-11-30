@@ -20,7 +20,7 @@ const T = {
   Hint_SeqWatch: { ru: 'Смотри и запоминай порядок слов', en: 'Watch and remember the order of the words', uz: 'So‘zlar tartibini kuzat va eslab qol', tr: 'Kelimelerin sırasını izle ve hatırla' },
   Hint_SeqCards: { ru: 'Теперь нажимай на картинки в том же порядке', en: 'Now tap the pictures in the same order', uz: 'Endi rasmlarni xuddi shu tartibda bos', tr: 'Şimdi resimlere aynı sırayla dokun' },
   Hint_StepsAnswers: { ru: 'Выбери слово, которое подходит к картинке', en: 'Pick the word that matches the picture', uz: 'Rasmga mos so‘zni tanla', tr: 'Resme uyan kelimeyi seç' },
-  Hint_StepsHelp: { ru: 'Подсказки: 50/50 убирает два лишних ответа, «Зал» показывает мнение зала', en: 'Helps: 50/50 removes two wrong answers, “Audience” shows the crowd’s vote', uz: 'Yordam: 50/50 ikkita ortiqcha javobni olib tashlaydi, «Zal» zal fikrini ko‘rsatadi', tr: 'Yardımlar: 50/50 iki yanlış cevabı kaldırır, «Seyirci» seyircinin oyunu gösterir' },
+  Hint_StepsHelp: { ru: 'Подсказки: 50/50 убирает два лишних ответа, 👥 показывает мнение зала', en: 'Helps: 50/50 removes two wrong answers, 👥 shows the crowd’s vote', uz: 'Yordam: 50/50 ikkita ortiqcha javobni olib tashlaydi, 👥 zal fikrini ko‘rsatadi', tr: 'Yardımlar: 50/50 iki yanlış cevabı kaldırır, 👥 seyircilerin oyunu gösterir' },
 };
 const files = { en: 'AppResources.resx', ru: 'AppResources.ru.resx', uz: 'AppResources.uz.resx', tr: 'AppResources.tr.resx' };
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

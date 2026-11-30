@@ -26,7 +26,7 @@
     {
         <span class="coach"></span>
     }
-    <CoachHint Id="findme" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && Gate == 0 && _cards.Count > 0)" Steps="FindMeHint" />
+    <CoachHint Id="findme" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && Gate == 0 && _cards.Count > 0)" Round="@_currentWord" Steps="FindMeHint" />
 </div>
 
 @if (Blocked)

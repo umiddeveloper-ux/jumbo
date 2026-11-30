@@ -37,16 +37,47 @@ public static class CoachMarks
 
     /// <summary>The hints of a page (id = the game or the page). They wait until <paramref name="ready"/> is true (the game has started), then run;
     /// <paramref name="force"/> (the "?" button) shows them again whatever the counter says. Nothing happens when another hint is on the screen.</summary>
-    public static async Task RunAsync(ContentPage page, string id, bool force, Func<bool> ready, params CoachStep[] steps)
+    public static Task RunAsync(ContentPage page, string id, bool force, Func<bool> ready, params CoachStep[] steps) => RunCoreAsync(page, id, force, ready, null, steps);
+
+    /// <summary>
+    /// The hints of a GAME: they are shown for the first three QUESTIONS of the game (counted on the device, so a learner who leaves after one question
+    /// gets the other two next time): when the learner has answered and a new question comes (<paramref name="round"/> gives something that differs
+    /// from question to question) the hints appear again, until three questions have had them. <paramref name="force"/> (the "?" button) shows them once.
+    /// </summary>
+    public static async Task RunRoundsAsync(ContentPage page, string id, bool force, Func<bool> ready, Func<object?> round, params CoachStep[] steps)
+    {
+        object? last = null;
+        bool visible = true;                       // a window on top of the game (the "continue?" question, a dialog) hides the page only for a while
+        void OnDisappearing(object? s, EventArgs e) => visible = false;
+        void OnAppearing(object? s, EventArgs e) => visible = true;
+        page.Disappearing += OnDisappearing;
+        page.Appearing += OnAppearing;
+        try
+        {
+            await RunCoreAsync(page, id, force, ready, () => last = round(), steps);
+            while (!force && ShouldShow(id, GameTimes))
+            {
+                // wait for the next question while the page is on the screen (at most 5 minutes without one: the learner is not playing)
+                int i = 0;
+                for (; i < 1000 && page.Window is not null && (!visible || Equals(round(), last)); i++) await Task.Delay(300);
+                if (i >= 1000 || page.Window is null) return;
+                if (!await RunCoreAsync(page, id, false, ready, () => last = round(), steps)) return;
+            }
+        }
+        finally { page.Disappearing -= OnDisappearing; page.Appearing -= OnAppearing; }
+    }
+
+    // true when the hints were shown (the first step was on the screen)
+    private static async Task<bool> RunCoreAsync(ContentPage page, string id, bool force, Func<bool> ready, Action? onShown, CoachStep[] steps)
     {
 #if ANDROID
-        if (!force && !ShouldShow(id, GameTimes)) return;
+        if (!force && !ShouldShow(id, GameTimes)) return false;
         if (_running)
         {
             // the hint of the page we come from may still be on the screen (the new page appears before the old one disappears): end it first
             Dismiss();
             for (int i = 0; i < 20 && _running; i++) await Task.Delay(100);
-            if (_running) return;
+            if (_running) return false;
         }
         _running = true;
         try
@@ -54,9 +85,9 @@ public static class CoachMarks
             // wait (at most 25 s) until the page shows what the hints point at
             // (the page has no window for a moment while it is being opened: that is no reason to give up)
             for (int i = 0; i < 80 && !(ready() && page.Window is not null); i++) await Task.Delay(300);
-            if (!ready() || page.Window is null) return;
+            if (!ready() || page.Window is null) return false;
             await Task.Delay(600);                                       // the layout and the entrance animations settle
-            if (page.Window is null) return;
+            if (page.Window is null) return false;
 
             var done = new TaskCompletionSource();
             bool counted = false;
@@ -68,18 +99,20 @@ public static class CoachMarks
                 {
                     var activity = Platform.CurrentActivity;
                     if (activity?.FindViewById(Android.Resource.Id.Content) is not ViewGroup root) { done.TrySetResult(); return; }
-                    var view = new CoachView(activity, steps, () => { if (!counted) { counted = true; if (!force) Count(id); } }, () => done.TrySetResult());
+                    var view = new CoachView(activity, steps, () => { if (!counted) { counted = true; onShown?.Invoke(); if (!force) Count(id); } }, () => done.TrySetResult());
                     _current = view;
                     root.AddView(view, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
                     view.Begin();
                 });
                 await done.Task;
+                return counted;
             }
             finally { page.Disappearing -= OnDisappearing; }
         }
         finally { _running = false; _current = null; }
 #else
         await Task.CompletedTask;
+        return false;
 #endif
     }
 

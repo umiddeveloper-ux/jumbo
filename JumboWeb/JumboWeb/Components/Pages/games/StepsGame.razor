@@ -25,7 +25,7 @@
     {
         <span class="coach"></span>
     }
-    <CoachHint Id="steps" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && _answers.Count > 0)" Steps="StepsHint" />
+    <CoachHint Id="steps" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && _answers.Count > 0)" Round="@_currentTranslation" Steps="StepsHint" />
 </div>
 
 @if (Blocked)

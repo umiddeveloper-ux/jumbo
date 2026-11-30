@@ -3734,5 +3734,5 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>Watch and remember the order of the words</value></data>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Now tap the pictures in the same order</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Pick the word that matches the picture</value></data>
-  <data name="Hint_StepsHelp" xml:space="preserve"><value>Helps: 50/50 removes two wrong answers, “Audience” shows the crowd’s vote</value></data>
+  <data name="Hint_StepsHelp" xml:space="preserve"><value>Helps: 50/50 removes two wrong answers, 👥 shows the crowd’s vote</value></data>
 </root>

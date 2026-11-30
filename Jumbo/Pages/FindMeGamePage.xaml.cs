@@ -28,12 +28,12 @@ public partial class FindMeGamePage : ContentPage, IHasHints
 
     public void ShowHints() => Hints(true);
 
-    // The first three times: the word to find (look), then the cards (tap one). Not in the check that opens a book.
+    // The first three questions: the word to find (look), then the cards (tap one). Not in the check that opens a book.
     private void Hints(bool force)
     {
         if (_model.GateBook > 0 || (_hinted && !force)) return;
         _hinted = true;
-        _ = CoachMarks.RunAsync(this, "findme", force, () => _model.IsPlaying && !_model.IsBusy && !_model.IsGameWon && !_model.IsGameOver,
+        _ = CoachMarks.RunRoundsAsync(this, "findme", force, () => _model.IsPlaying && !_model.IsBusy && !_model.IsGameWon && !_model.IsGameOver, () => _model.CurrentWord,
             new CoachStep(() => WordBanner, "Hint_FindMeWord"),
             new CoachStep(() => CardsArea, "Hint_FindMeCards", Interactive: true));
     }

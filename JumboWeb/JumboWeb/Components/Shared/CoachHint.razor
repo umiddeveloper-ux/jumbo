@@ -24,14 +24,20 @@
     [Parameter] public bool Help { get; set; }
     [Parameter, EditorRequired] public CoachStep[] Steps { get; set; } = [];
 
-    private bool _tried;      // the automatic start is tried once in the life of the page
+    /// <summary>The current question of a game (the word, the round): a hint set is shown for each of the first Max QUESTIONS, so when the question changes
+    /// (and the set has not been shown Max times yet) it is tried again. Empty: the hints are tried once in the life of the page.</summary>
+    [Parameter] public string? Round { get; set; }
+
+    private bool _tried;      // the automatic start is tried once per question (once in the life of the page when there is no Round)
     private bool _on;
+    private string? _shownRound;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (Active && !_tried)
+        if (Active && (!_tried || (!string.IsNullOrEmpty(Round) && Round != _shownRound)))
         {
             _tried = true;
+            _shownRound = Round;
             try { _on = await ShowAsync(force: false); } catch { }       // a hint is never worth an error
         }
         else if (!Active && _on)
