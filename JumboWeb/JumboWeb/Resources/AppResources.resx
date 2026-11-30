@@ -2795,7 +2795,7 @@
     <value>Privacy policy</value>
   </data>
   <data name="Privacy_Updated" xml:space="preserve">
-    <value>Last updated: 18 October 2026</value>
+    <value>Last updated: 30 November 2026</value>
   </data>
   <data name="Privacy_Contact" xml:space="preserve">
     <value>Contact for questions about data: {0}</value>
@@ -2812,7 +2812,7 @@
   <data name="Privacy_P2" xml:space="preserve">
     <value>• Account: first name, last name, username, password (stored only as a hash), and optionally a phone number and an avatar.
 • Region, school and team (class), chosen from lists.
-• Learning: learned words, finished topics and games, LP points, awards, purchases in the game market made with in-game points, daily goal and streak, exam results.
+• Learning: learned words, finished topics and games, answers in the word games (right or wrong, and the time; kept for 120 days), LP points, awards, purchases in the game market made with in-game points, daily goal and streak, exam results.
 • Settings: language, theme, study languages.
 • Optionally, the connection of the Telegram reminder bot (we receive the chat id and the first name in Telegram).
 • Technical server data (address, time of a request) in ordinary logs, for security and for running the service.
@@ -2826,6 +2826,7 @@
 • To show your place in the weekly rating of the team, school or region.
 • So that the teacher and the director of your school can see the progress of the team and the exam results.
 • To send reminders if you connected Telegram.
+• To pick personal tips on your learning (on our server, not shared with anyone).
 We do not use the data for advertising and we do not sell it.</value>
   </data>
   <data name="Privacy_H4" xml:space="preserve">
@@ -3115,7 +3116,7 @@ We do not use the data for advertising and we do not sell it.</value>
     <value>Everything in Silver</value>
   </data>
   <data name="PP_G2" xml:space="preserve">
-    <value>The adviser: personal learning tips based on your data (soon)</value>
+    <value>The adviser: personal learning tips based on your data</value>
   </data>
   <data name="PP_G3" xml:space="preserve">
     <value>Your data stays on our server</value>

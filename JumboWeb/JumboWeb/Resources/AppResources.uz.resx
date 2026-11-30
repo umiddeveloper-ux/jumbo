@@ -2726,7 +2726,7 @@
     <value>Maxfiylik siyosati</value>
   </data>
   <data name="Privacy_Updated" xml:space="preserve">
-    <value>Yangilangan: 2026-yil 18-oktabr</value>
+    <value>Yangilangan: 2026-yil 30-noyabr</value>
   </data>
   <data name="Privacy_Contact" xml:space="preserve">
     <value>Ma'lumotlar bo'yicha aloqa: {0}</value>
@@ -2743,7 +2743,7 @@
   <data name="Privacy_P2" xml:space="preserve">
     <value>• Hisob: ism, familiya, login, parol (faqat xesh ko'rinishida saqlanadi), xohishga ko'ra telefon va avatar.
 • Hudud, maktab va jamoa (sinf) — ro'yxatdan tanlanadi.
-• O'qish: o'rganilgan so'zlar, tugatilgan mavzular va o'yinlar, LP ballari, mukofotlar, ichki ballar evaziga o'yin do'konidagi xaridlar, kunlik maqsad va ketma-ket kunlar, imtihon natijalari.
+• O'qish: o'rganilgan so'zlar, tugatilgan mavzular va o'yinlar, so'z o'yinlaridagi javoblar (to'g'ri yoki xato va vaqti; 120 kun saqlanadi), LP ballari, mukofotlar, ichki ballar evaziga o'yin do'konidagi xaridlar, kunlik maqsad va ketma-ket kunlar, imtihon natijalari.
 • Sozlamalar: til, mavzu, o'rganiladigan tillar.
 • Xohishga ko'ra Telegram eslatma botini ulash (biz chat identifikatori va Telegramdagi ismni olamiz).
 • Server haqidagi texnik ma'lumotlar (manzil, so'rov vaqti) oddiy jurnallarda — xavfsizlik va xizmat ishlashi uchun.
@@ -2757,6 +2757,7 @@
 • Jamoa, maktab yoki hudud haftalik reytingida o'rningizni ko'rsatish uchun.
 • Maktabingizdagi o'qituvchi va direktor jamoaning yutuqlari va imtihon natijalarini ko'rishi uchun.
 • Telegram ulangan bo'lsa, eslatmalar yuborish uchun.
+• O'qishingiz bo'yicha shaxsiy maslahatlar tanlash uchun (bizning serverimizda, uchinchi shaxslarga berilmaydi).
 Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   </data>
   <data name="Privacy_H4" xml:space="preserve">
@@ -3046,7 +3047,7 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
     <value>Kumushdagi hamma narsa</value>
   </data>
   <data name="PP_G2" xml:space="preserve">
-    <value>Maslahatchi: ma’lumotlaringiz asosida shaxsiy o‘qish maslahatlari (tez orada)</value>
+    <value>Maslahatchi: ma’lumotlaringiz asosida shaxsiy o‘qish maslahatlari</value>
   </data>
   <data name="PP_G3" xml:space="preserve">
     <value>Ma’lumotlaringiz bizning serverimizda qoladi</value>

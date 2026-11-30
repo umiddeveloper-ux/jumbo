@@ -2795,7 +2795,7 @@
     <value>Gizlilik politikası</value>
   </data>
   <data name="Privacy_Updated" xml:space="preserve">
-    <value>Son güncelleme: 18 Ekim 2026</value>
+    <value>Son güncelleme: 30 Kasım 2026</value>
   </data>
   <data name="Privacy_Contact" xml:space="preserve">
     <value>Veriler hakkında sorular için iletişim: {0}</value>
@@ -2812,7 +2812,7 @@
   <data name="Privacy_P2" xml:space="preserve">
     <value>• Hesap: ad, soyad, kullanıcı adı, şifre (sadece hash olarak saklanır) ve isteğe bağlı olarak telefon numarası ve avatar.
 • Listelerden seçilen bölge, okul ve sınıf.
-• Öğrenme: öğrenilen kelimeler, tamamlanan konular ve oyunlar, LP puanları, ödüller, oyun içi puanlarla yapılan market satın alımları, günlük hedef ve seri, sınav sonuçları.
+• Öğrenme: öğrenilen kelimeler, tamamlanan konular ve oyunlar, kelime oyunlarındaki cevaplar (doğru ya da yanlış ve zamanı; 120 gün saklanır), LP puanları, ödüller, oyun içi puanlarla yapılan market satın alımları, günlük hedef ve seri, sınav sonuçları.
 • Ayarlar: dil, tema, öğrenim dilleri.
 • İsteğe bağlı olarak Telegram hatırlatma botu bağlantısı (Telegram'daki sohbet kimliğini ve adını alırız).
 • Güvenlik ve hizmetin çalışması için, sıradan günlüklerdeki teknik sunucu verileri (adres, istek zamanı).
@@ -2826,6 +2826,7 @@
 • Sınıfının, okulunun ya da bölgenin haftalık sıralamasındaki yerini göstermek için.
 • Okulunun öğretmeni ve müdürü sınıfın ilerlemesini ve sınav sonuçlarını görebilsin diye.
 • Telegram'ı bağladıysan hatırlatma göndermek için.
+• Öğrenmene özel tavsiyeler seçmek için (kendi sunucumuzda, üçüncü kişilerle paylaşılmaz).
 Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   </data>
   <data name="Privacy_H4" xml:space="preserve">
@@ -3115,7 +3116,7 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
     <value>Gümüş'teki her şey</value>
   </data>
   <data name="PP_G2" xml:space="preserve">
-    <value>Danışman: verilerine dayalı kişisel öğrenme önerileri (yakında)</value>
+    <value>Danışman: verilerine dayalı kişisel öğrenme önerileri</value>
   </data>
   <data name="PP_G3" xml:space="preserve">
     <value>Veriler sunucumuzda kalır</value>
