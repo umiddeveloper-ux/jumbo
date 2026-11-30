@@ -1,0 +1,82 @@
+@using JumboWeb.Services
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject AppLocalizer Loc
+@inject UserStateService UserState
+@inject LpApiClient ApiClient
+
+@* Spotlight hints (wwwroot/coach.js): the page goes dark and only the element to tap stays light, with a bubble from Jumbo. A page puts this component
+   where it is, says when the hints may start (Active: the game has really started / the page has its elements) and which elements to light (Steps).
+   Id names the set; it is shown the first Max times (counted in the browser), Newcomer: only for a learner who has not learned a word yet (the first
+   start), Help: draws the small "?" that shows the hints again (in the top bar of a game; it replaces the empty .game-lives place). *@
+@if (Help)
+{
+    <span class="game-lives cm-help-wrap">
+        <button type="button" class="cm-help" title="@Loc["Hint_Help"]" aria-label="@Loc["Hint_Help"]" @onclick="ReplayAsync">?</button>
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter] public int Max { get; set; } = 3;
+    [Parameter] public bool Active { get; set; }
+    [Parameter] public bool Newcomer { get; set; }
+    [Parameter] public bool Help { get; set; }
+    [Parameter, EditorRequired] public CoachStep[] Steps { get; set; } = [];
+
+    private bool _tried;      // the automatic start is tried once in the life of the page
+    private bool _on;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Active && !_tried)
+        {
+            _tried = true;
+            try { _on = await ShowAsync(force: false); } catch { }       // a hint is never worth an error
+        }
+        else if (!Active && _on)
+        {
+            _on = false;
+            try { await JS.InvokeVoidAsync("lp.coach.dismiss"); } catch { }      // the game ended (won / lost): the spotlight goes
+        }
+    }
+
+    private async Task ReplayAsync()
+    {
+        try { await ShowAsync(force: true); } catch { }
+    }
+
+    private async Task<bool> ShowAsync(bool force)
+    {
+        if (!force)
+        {
+            if (!await JS.InvokeAsync<bool>("lp.coach.canShow", Id, Max)) return false;
+            if (Newcomer && !await IsNewcomerAsync()) return false;
+        }
+        var o = new
+        {
+            id = Id,
+            max = Max,
+            force,
+            tiger = Assets["jumbo-head.webp"],
+            ok = Loc["Hint_Ok"],
+            steps = Steps.Select(s => new { selector = s.Selector, text = Loc[s.TextKey], first = s.First, until = s.Until, wait = s.Wait }).ToArray()
+        };
+        return await JS.InvokeAsync<bool>("lp.coach.show", o);
+    }
+
+    // The first start: a signed-in learner who has not learned a word yet (the same numbers as the welcome-back dialog, inverted).
+    private async Task<bool> IsNewcomerAsync()
+    {
+        await UserState.EnsureLoadedAsync();
+        var user = UserState.CurrentUser;
+        if (user is null || user.Role != Jumbo.Shared.Entities.UserRole.Learner || UserState.HidesLessons) return false;
+        var summary = await ApiClient.GetLearningSummaryAsync();       // null for anybody who is not a learner or when the server does not answer
+        return summary is { HasStarted: false };
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await JS.InvokeVoidAsync("lp.coach.dismiss"); } catch { }       // the page is left: no hint stays behind
+    }
+}

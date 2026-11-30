@@ -26,7 +26,7 @@
     {
         <span class="coach"></span>
     }
-    <span class="game-lives" aria-hidden="true"></span>
+    <CoachHint Id="findme" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && Gate == 0 && _cards.Count > 0)" Steps="FindMeHint" />
 </div>
 
 @if (Blocked)
@@ -93,6 +93,8 @@ else
 }
 
 @code {
+    private static readonly CoachStep[] FindMeHint = [new(".game-find-target", "Hint_FindMeWord"), new(".game-cards-grid4", "Hint_FindMeCards")];
+
     // No lives (and no LP): the 5-hour block. In the check that opens a book only the lives count.
     private bool Blocked => Lives.IsBlocked || (Gate > 0 && Lives.Lives <= 0);
 

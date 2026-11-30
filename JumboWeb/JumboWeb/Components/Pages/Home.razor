@@ -54,6 +54,7 @@ else
             var unlocked = _unlockedBooks.Contains(bn);
             var progress = _bookProgress.TryGetValue(bn, out int p) ? p : 0;
             <button type="button"
+                    data-book="@bn"
                     class="book-chip @(bn == _selectedBook ? "selected" : "") @(!unlocked ? "locked" : "") @(progress >= 100 ? "done" : "")"
                     @onclick="() => SelectBook(bn)">
                 @if (progress > 0)
@@ -135,9 +136,14 @@ else
 
     @* ── The place in the weekly rating: the last thing on the page ── *@
     <MyStats />
+
+    @* The first start (a learner who has learned nothing yet): a spotlight on Book 1 *@
+    <CoachHint Id="home" Newcomer="true" Active="@(_unlockedBooks.Contains(1))" Steps="HomeHint" />
 }
 
 @code {
+    private static readonly CoachStep[] HomeHint = [new(".book-chip[data-book=\"1\"]", "Hint_HomeBook")];
+
     private List<LetterItem> _letters = new();
     private HashSet<int> _unlockedBooks = new();
     private Dictionary<int, int> _bookProgress = new();

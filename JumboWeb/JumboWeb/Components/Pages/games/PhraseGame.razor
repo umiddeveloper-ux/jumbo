@@ -26,7 +26,7 @@
     {
         <span class="coach"></span>
     }
-    <span class="game-lives" aria-hidden="true"></span>
+    <CoachHint Id="phrase" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && _round is not null)" Steps="PhraseHint" />
 </div>
 
 @if (Blocked)
@@ -118,6 +118,8 @@ else if (_round is not null)
 }
 
 @code {
+    private static readonly CoachStep[] PhraseHint = [new(".phr-bank", "Hint_PhraseWords"), new(".phr-next", "Hint_PhraseCheck")];
+
     // No lives and no LP: the 5-hour block.
     private bool Blocked => Lives.IsBlocked;
 

@@ -25,9 +25,14 @@ else if (_path.Count == 0)
 else
 {
     <TopicSnake Book="BookNumber" Path="_path" Progress="_progress" Unfinished="_unfinished" />
+
+    @* The first start: a spotlight on the first topic *@
+    <CoachHint Id="book" Newcomer="true" Active="true" Steps="BookHint" />
 }
 
 @code {
+    private static readonly CoachStep[] BookHint = [new(".snake-disc", "Hint_BookTopic", First: true)];
+
     [Parameter] public int BookNumber { get; set; }
 
     private List<Subject> _path = new();

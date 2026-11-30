@@ -74,9 +74,14 @@ else
             <div class="lesson-desc">@Loc["Game_PhraseDesc"]</div>
         </div>
     </div>
+
+    @* The first start: a spotlight on the first game *@
+    <CoachHint Id="topic" Newcomer="true" Active="@(_subject != null)" Steps="TopicHint" />
 }
 
 @code {
+    private static readonly CoachStep[] TopicHint = [new(".lesson-card", "Hint_TopicGame", First: true)];
+
     [Parameter] public int BookNumber { get; set; }
     [Parameter] public int SubjectId { get; set; }
 

@@ -25,7 +25,7 @@
     {
         <span class="coach"></span>
     }
-    <span class="game-lives" aria-hidden="true"></span>
+    <CoachHint Id="steps" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && _answers.Count > 0)" Steps="StepsHint" />
 </div>
 
 @if (Blocked)
@@ -132,6 +132,8 @@ else
 }
 
 @code {
+    private static readonly CoachStep[] StepsHint = [new(".answer-option", "Hint_StepsAnswers"), new(".lifeline-btn", "Hint_StepsHelp")];
+
     // No lives and no LP: the 5-hour block.
     private bool Blocked => Lives.IsBlocked;
 
