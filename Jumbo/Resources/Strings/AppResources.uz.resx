@@ -1910,4 +1910,19 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Rating_ScopeLabel" xml:space="preserve">
     <value>Reytingni ko‘rsatish</value>
   </data>
+  <data name="Hint_Ok" xml:space="preserve"><value>Tushunarli</value></data>
+  <data name="Hint_Help" xml:space="preserve"><value>Qanday o‘ynash</value></data>
+  <data name="Hint_HomeBook" xml:space="preserve"><value>Salom! Shu yerdan boshla: 1-kitobni bos</value></data>
+  <data name="Hint_BookTopic" xml:space="preserve"><value>Birinchi mavzuni bos</value></data>
+  <data name="Hint_TopicGame" xml:space="preserve"><value>Boshlash uchun o‘yinni bos</value></data>
+  <data name="Hint_FindMeWord" xml:space="preserve"><value>So‘zni o‘qi</value></data>
+  <data name="Hint_FindMeCards" xml:space="preserve"><value>So‘zga mos rasmni bos</value></data>
+  <data name="Hint_ListenSpeaker" xml:space="preserve"><value>So‘z aytiladi. Yana eshitish uchun bos</value></data>
+  <data name="Hint_ListenCards" xml:space="preserve"><value>Eshitgan rasmingni bos</value></data>
+  <data name="Hint_PhraseWords" xml:space="preserve"><value>Gapni yig‘ish uchun so‘zlarni tartib bilan bos</value></data>
+  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Keyin «Tekshirish» ni bos</value></data>
+  <data name="Hint_SeqWatch" xml:space="preserve"><value>So‘zlar tartibini kuzat va eslab qol</value></data>
+  <data name="Hint_SeqCards" xml:space="preserve"><value>Endi rasmlarni xuddi shu tartibda bos</value></data>
+  <data name="Hint_StepsAnswers" xml:space="preserve"><value>Rasmga mos so‘zni tanla</value></data>
+  <data name="Hint_StepsHelp" xml:space="preserve"><value>Yordam: 50/50 ikkita ortiqcha javobni olib tashlaydi, «Zal» zal fikrini ko‘rsatadi</value></data>
 </root>

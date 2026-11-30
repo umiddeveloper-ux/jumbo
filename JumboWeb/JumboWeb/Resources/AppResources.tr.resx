@@ -3720,6 +3720,19 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="RP_PickTeam" xml:space="preserve">
     <value>Raporunu açmak için bir sınıfa dokun.</value>
   </data>
+  <data name="Hint_Ok" xml:space="preserve"><value>Anladım</value></data>
+  <data name="Hint_Help" xml:space="preserve"><value>Nasıl oynanır</value></data>
+  <data name="Hint_HomeBook" xml:space="preserve"><value>Merhaba! Buradan başla: 1. Kitap’a dokun</value></data>
+  <data name="Hint_BookTopic" xml:space="preserve"><value>İlk konuya dokun</value></data>
+  <data name="Hint_TopicGame" xml:space="preserve"><value>Başlamak için bir oyuna dokun</value></data>
+  <data name="Hint_FindMeWord" xml:space="preserve"><value>Kelimeyi oku</value></data>
+  <data name="Hint_FindMeCards" xml:space="preserve"><value>Kelimeye uyan resme dokun</value></data>
+  <data name="Hint_ListenSpeaker" xml:space="preserve"><value>Kelime okunur. Tekrar duymak için dokun</value></data>
+  <data name="Hint_ListenCards" xml:space="preserve"><value>Duyduğun resme dokun</value></data>
+  <data name="Hint_PhraseWords" xml:space="preserve"><value>Cümleyi kurmak için kelimelere sırayla dokun</value></data>
+  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Sonra «Kontrol et»’e dokun</value></data>
+  <data name="Hint_SeqWatch" xml:space="preserve"><value>Kelimelerin sırasını izle ve hatırla</value></data>
+  <data name="Hint_SeqCards" xml:space="preserve"><value>Şimdi resimlere aynı sırayla dokun</value></data>
+  <data name="Hint_StepsAnswers" xml:space="preserve"><value>Resme uyan kelimeyi seç</value></data>
+  <data name="Hint_StepsHelp" xml:space="preserve"><value>Yardımlar: 50/50 iki yanlış cevabı kaldırır, «Seyirci» seyircinin oyunu gösterir</value></data>
 </root>
-
-

@@ -1910,4 +1910,19 @@
   <data name="Rating_ScopeLabel" xml:space="preserve">
     <value>Показать рейтинг</value>
   </data>
+  <data name="Hint_Ok" xml:space="preserve"><value>Понятно</value></data>
+  <data name="Hint_Help" xml:space="preserve"><value>Как играть</value></data>
+  <data name="Hint_HomeBook" xml:space="preserve"><value>Привет! Начни здесь: нажми на Книгу 1</value></data>
+  <data name="Hint_BookTopic" xml:space="preserve"><value>Нажми на первую тему</value></data>
+  <data name="Hint_TopicGame" xml:space="preserve"><value>Нажми на игру, чтобы начать</value></data>
+  <data name="Hint_FindMeWord" xml:space="preserve"><value>Прочитай слово</value></data>
+  <data name="Hint_FindMeCards" xml:space="preserve"><value>Нажми на картинку, которая подходит к слову</value></data>
+  <data name="Hint_ListenSpeaker" xml:space="preserve"><value>Слово звучит. Нажми, чтобы услышать ещё раз</value></data>
+  <data name="Hint_ListenCards" xml:space="preserve"><value>Нажми на картинку, которую услышал</value></data>
+  <data name="Hint_PhraseWords" xml:space="preserve"><value>Нажимай на слова по порядку, чтобы собрать фразу</value></data>
+  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Потом нажми «Проверить»</value></data>
+  <data name="Hint_SeqWatch" xml:space="preserve"><value>Смотри и запоминай порядок слов</value></data>
+  <data name="Hint_SeqCards" xml:space="preserve"><value>Теперь нажимай на картинки в том же порядке</value></data>
+  <data name="Hint_StepsAnswers" xml:space="preserve"><value>Выбери слово, которое подходит к картинке</value></data>
+  <data name="Hint_StepsHelp" xml:space="preserve"><value>Подсказки: 50/50 убирает два лишних ответа, «Зал» показывает мнение зала</value></data>
 </root>
