@@ -1,0 +1,44 @@
+/* =====================================================================
+   TRIAL (2026-11-30): the colleagues do not like the orange. The brand colour is the colour of Jumbo's face (trial 2: the blue of the elephant's skin made more saturated; the first, exact skin colour was
+   #A2BCDA, measured from jumbo_head.png) everywhere the orange was: the frame (side menu, top bars), the buttons, the progress, the chips, the accent,
+   (not the wave of the printed word cards: it stays orange, see the end of the file). The colours of the levels of the books (A1 red, A2 yellow, B1 green, B2 violet) are NOT touched: they stay on the
+   pages of a book. A colour theme bought in the market ([data-palette]) still wins.
+   To go back to the orange: remove "frame-elephant.css" from the list in Services/SiteCss.cs (nothing else depends on this file).
+   ===================================================================== */
+
+/* ----- light theme ----- */
+:root:not([data-theme="dark"]):not([data-palette]) {
+    --lp-brand: #74AAE6; --lp-brand-dark: #5E98DA; --lp-on-brand: #1B1B1F;
+    --lp-accent: #3F86D6;
+}
+/* the primary colour of the pages that belong to no book (home, rating, settings ...) */
+:root:not([data-level]):not([data-theme="dark"]):not([data-palette]) {
+    --lp-primary: #74AAE6; --lp-primary-dark: #5E98DA; --lp-primary-shadow: #4A82C2; --lp-primary-edge: #BCD6F4;
+    --lp-primary-soft: #E3EFFC; --lp-on-primary: #1B1B1F; --lp-primary-text: #1F5FA8;
+}
+
+/* ----- dark theme ----- */
+:root[data-theme="dark"]:not([data-palette]) {
+    --lp-brand: #4F86C9; --lp-brand-dark: #3F74B8; --lp-on-brand: #0B1420;
+    --lp-accent: #6FA6EC;
+}
+:root[data-theme="dark"]:not([data-level]):not([data-palette]) {
+    --lp-primary: #7AB0F0; --lp-primary-dark: #7AB0F0; --lp-primary-shadow: #3E72B0; --lp-primary-edge: #2F5B8C;
+    --lp-primary-soft: #172A40; --lp-on-primary: #0B1420; --lp-primary-text: #8EBDF5;
+}
+
+/* ----- the public home page (bands with their own copy of the tokens) and a few orange spots that did not use the tokens ----- */
+.band.light {
+    --lp-primary: #74AAE6; --lp-primary-dark: #5E98DA; --lp-primary-shadow: #4A82C2; --lp-primary-soft: #E3EFFC; --lp-on-primary: #1B1B1F; --lp-primary-text: #1F5FA8;
+    --lp-primary-edge: #BCD6F4;
+}
+.band.dark {
+    --lp-primary: #7AB0F0; --lp-primary-dark: #7AB0F0; --lp-primary-shadow: #3E72B0; --lp-primary-soft: #172A40; --lp-on-primary: #0B1420; --lp-primary-text: #8EBDF5;
+    --lp-primary-edge: #2F5B8C;
+}
+.land-step:nth-child(3) .land-step-num { background: #3F86D6; box-shadow: 0 4px 0 #2F6BB0; }
+.adm-badge.dir { background: #3F86D6; }
+
+/* ----- the printed word cards (the cards of the games, the dictionary, the topic words) keep the orange wave of the real printed card, as before ----- */
+:root:not([data-theme="dark"]):not([data-palette]) .pc-wave { --lp-brand: #F6AF57; --lp-brand-dark: #E6A24D; --lp-on-brand: #1B1B1F; }
+:root[data-theme="dark"]:not([data-palette]) .pc-wave { --lp-brand: #E8890C; --lp-brand-dark: #C46F00; --lp-on-brand: #17171A; }
