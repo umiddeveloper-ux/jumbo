@@ -36,7 +36,7 @@
         <Grid Grid.Row="0" IsVisible="{Binding IsTopAreaVisible}">
 
             <!-- Чёрный блок — растянут на всю ширину -->
-            <Border HorizontalOptions="Fill"
+            <Border x:Name="ShowBox" HorizontalOptions="Fill"
                     VerticalOptions="Fill"
                     Margin="16,8"
                     StrokeShape="RoundRectangle 24"
@@ -75,7 +75,7 @@
         </Grid>
 
         <!-- ══ НИЖНЯЯ ЧАСТЬ: сетка карточек 2×2 ══ -->
-        <CollectionView Grid.Row="1"
+        <CollectionView x:Name="CardsList" Grid.Row="1"
                         ItemsSource="{Binding Cards}"
                         SelectionMode="None"
                         Margin="12,8,12,12"

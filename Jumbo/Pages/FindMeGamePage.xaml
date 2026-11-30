@@ -38,7 +38,7 @@
               BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
             <ctl:TigerView Head="True" Size="54" Mood="{Binding Coach.Mood}" VerticalOptions="Center" />
 
-            <Border Grid.Column="1" StrokeShape="RoundRectangle 16" HeightRequest="58"
+            <Border x:Name="WordBanner" Grid.Column="1" StrokeShape="RoundRectangle 16" HeightRequest="58"
                     BackgroundColor="{DynamicResource Primary}" StrokeThickness="0" Padding="12,0"
                     VerticalOptions="Center" IsVisible="{Binding IsPlaying}">
                 <Border.Triggers>
@@ -64,7 +64,7 @@
         <!-- ── Сетка карточек 4 столбца ── -->
         <!-- Six cards, three in a row. Each card has an explicit width (the model computes it from the page width): in a grid collection
              the translation under the picture was measured for a narrower width and long words were cut ("пожалуйст"). -->
-        <ScrollView Grid.Row="1">
+        <ScrollView x:Name="CardsArea" Grid.Row="1">
             <FlexLayout Margin="15" Wrap="Wrap" JustifyContent="Center" AlignItems="Start" AlignContent="Start" BindableLayout.ItemsSource="{Binding Cards}">
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="pageModels:GameCardViewModel">

@@ -51,4 +51,18 @@ public partial class BookPage : ContentPage
 
     private void Redraw() =>
         Snake.Show(_nodes, _bubble, Application.Current?.RequestedTheme == AppTheme.Dark);
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _ = FirstStepAsync();
+    }
+
+    // A learner who has learned nothing yet: the spotlight on the first topic of the road ("tap the first topic"). Three times at most.
+    private async Task FirstStepAsync()
+    {
+        if (!CoachMarks.ShouldShow("book", CoachMarks.GameTimes) || !await FirstSteps.IsNewLearnerAsync()) return;
+        await CoachMarks.RunAsync(this, "book", false, () => _nodes.Count > 0 && Snake.Width > 0,
+            new CoachStep(() => Snake, "Hint_BookTopic", Interactive: true, Region: () => Snake.NodeRect(0)));
+    }
 }

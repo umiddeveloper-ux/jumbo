@@ -81,7 +81,7 @@
                         <!-- ── Books and the overall progress under them: one section ── -->
                         <VerticalStackLayout Spacing="6">
                         <Label Text="{u:Tr Key=BooksSection}" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="Level1" />
-                        <CollectionView ItemsSource="{Binding Books}" SelectionMode="None" HeightRequest="76" Margin="-4,0" HorizontalScrollBarVisibility="Never">
+                        <CollectionView x:Name="BooksStrip" ItemsSource="{Binding Books}" SelectionMode="None" HeightRequest="76" Margin="-4,0" HorizontalScrollBarVisibility="Never">
                             <CollectionView.ItemsLayout>
                                 <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
                             </CollectionView.ItemsLayout>

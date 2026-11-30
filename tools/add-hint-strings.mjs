@@ -16,7 +16,7 @@ const T = {
   Hint_ListenSpeaker: { ru: 'Слово звучит. Нажми, чтобы услышать ещё раз', en: 'The word is spoken. Tap to hear it again', uz: 'So‘z aytiladi. Yana eshitish uchun bos', tr: 'Kelime okunur. Tekrar duymak için dokun' },
   Hint_ListenCards: { ru: 'Нажми на картинку, которую услышал', en: 'Tap the picture you heard', uz: 'Eshitgan rasmingni bos', tr: 'Duyduğun resme dokun' },
   Hint_PhraseWords: { ru: 'Нажимай на слова по порядку, чтобы собрать фразу', en: 'Tap the words in order to build the phrase', uz: 'Gapni yig‘ish uchun so‘zlarni tartib bilan bos', tr: 'Cümleyi kurmak için kelimelere sırayla dokun' },
-  Hint_PhraseCheck: { ru: 'Потом нажми «Проверить»', en: 'Then tap “Check”', uz: 'Keyin «Tekshirish» ni bos', tr: 'Sonra «Kontrol et»’e dokun' },
+  Hint_PhraseCheck: { ru: 'Потом нажми «Дальше»', en: 'Then tap “Next”', uz: 'Keyin «Keyingisi» ni bos', tr: 'Sonra «Sonraki»’ye dokun' },
   Hint_SeqWatch: { ru: 'Смотри и запоминай порядок слов', en: 'Watch and remember the order of the words', uz: 'So‘zlar tartibini kuzat va eslab qol', tr: 'Kelimelerin sırasını izle ve hatırla' },
   Hint_SeqCards: { ru: 'Теперь нажимай на картинки в том же порядке', en: 'Now tap the pictures in the same order', uz: 'Endi rasmlarni xuddi shu tartibda bos', tr: 'Şimdi resimlere aynı sırayla dokun' },
   Hint_StepsAnswers: { ru: 'Выбери слово, которое подходит к картинке', en: 'Pick the word that matches the picture', uz: 'Rasmga mos so‘zni tanla', tr: 'Resme uyan kelimeyi seç' },

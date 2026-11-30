@@ -62,6 +62,16 @@ public class SnakeView : GraphicsView
     }
 
     /// <summary>The height of the centre of a topic from the top of the view (0 when the view has no size yet).</summary>
+    /// <summary>The marker of a topic as a rectangle (dp, from the top-left corner of the view): what a hint lights.</summary>
+    public Rect NodeRect(int index)
+    {
+        double s = Width / FrameW;
+        double r = Node / 2 * s;
+        double cx = (index % 2 == 0 ? XL : XR) * s;
+        double cy = CenterY(index);
+        return new Rect(cx - r, cy - r, 2 * r, 2 * r);
+    }
+
     public double CenterY(int index)
     {
         if (Width <= 0 || index < 0) return 0;

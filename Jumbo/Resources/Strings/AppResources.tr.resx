@@ -1921,7 +1921,7 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Hint_ListenSpeaker" xml:space="preserve"><value>Kelime okunur. Tekrar duymak için dokun</value></data>
   <data name="Hint_ListenCards" xml:space="preserve"><value>Duyduğun resme dokun</value></data>
   <data name="Hint_PhraseWords" xml:space="preserve"><value>Cümleyi kurmak için kelimelere sırayla dokun</value></data>
-  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Sonra «Kontrol et»’e dokun</value></data>
+  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Sonra «Sonraki»’ye dokun</value></data>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>Kelimelerin sırasını izle ve hatırla</value></data>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Şimdi resimlere aynı sırayla dokun</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Resme uyan kelimeyi seç</value></data>

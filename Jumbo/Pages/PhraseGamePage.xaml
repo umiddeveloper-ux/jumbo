@@ -88,7 +88,7 @@
                 </FlexLayout>
 
                 <!-- The words of the phrase, mixed up -->
-                <FlexLayout Wrap="Wrap" JustifyContent="Center" AlignItems="Start" BindableLayout.ItemsSource="{Binding Bank}">
+                <FlexLayout x:Name="BankArea" Wrap="Wrap" JustifyContent="Center" AlignItems="Start" BindableLayout.ItemsSource="{Binding Bank}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="pageModels:PhraseTile">
                             <Border StrokeShape="RoundRectangle 12" StrokeThickness="2" Padding="14,10" Margin="4,4"
@@ -115,7 +115,7 @@
         <!-- The Next button stays at the bottom of the screen -->
         <Border Grid.Row="1" IsVisible="{Binding IsPlaying}" StrokeThickness="0" Padding="16,8,16,12"
                 BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
-            <ctl:ChunkyButton Kind="neutral" Text="{u:Tr Key=PhraseGame_Next}" IsEnabled="{Binding CanCheck}" Command="{Binding CheckCommand}" />
+            <ctl:ChunkyButton x:Name="CheckButton" Kind="neutral" Text="{u:Tr Key=PhraseGame_Next}" IsEnabled="{Binding CanCheck}" Command="{Binding CheckCommand}" />
         </Border>
 
         <ctl:GameOverlay Grid.Row="0" Grid.RowSpan="2" IsVisible="{Binding HasNoData}" Kind="lose" Title="{u:Tr Key=PhraseGame_NoPhrases}"

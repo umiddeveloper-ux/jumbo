@@ -3730,7 +3730,7 @@
   <data name="Hint_ListenSpeaker" xml:space="preserve"><value>Слово звучит. Нажми, чтобы услышать ещё раз</value></data>
   <data name="Hint_ListenCards" xml:space="preserve"><value>Нажми на картинку, которую услышал</value></data>
   <data name="Hint_PhraseWords" xml:space="preserve"><value>Нажимай на слова по порядку, чтобы собрать фразу</value></data>
-  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Потом нажми «Проверить»</value></data>
+  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Потом нажми «Дальше»</value></data>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>Смотри и запоминай порядок слов</value></data>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Теперь нажимай на картинки в том же порядке</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Выбери слово, которое подходит к картинке</value></data>

@@ -16,6 +16,7 @@ namespace Jumbo
 
             // "You got an award!": ask for new awards after a page is opened, and when the LP grow (a won game)
             Navigated += (_, _) => { awardWatcher.CheckSoon(900); adService.CheckSoon(); welcomeService.CheckSoon(); UpdateBrand(); Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), UpdateBrand); };       // CurrentPage changes a moment after the event
+            Navigated += (_, _) => { UpdateHelp(); Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), UpdateHelp); };
             Navigated += (_, _) => { ApplyLevelForPage(); Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), ApplyLevelForPage); };
             SizeChanged += (_, _) => UpdateBrand();
             TitleGrid.SizeChanged += (_, _) => UpdateBrand();
@@ -161,6 +162,11 @@ namespace Jumbo
             var book = string.IsNullOrEmpty(ThemePalette.BookLevel) ? ThemePalette.LevelOfBook(_livesService.CurrentBook) : ThemePalette.BookLevel;
             ThemePalette.SetLevel(LevelPages.Contains(name) ? book : string.Empty);
         }
+
+        // the "?" button of the title bar: only on the pages that have spotlight hints (the games)
+        private void UpdateHelp() => HelpButton.IsVisible = CurrentPage is Pages.IHasHints;
+
+        private void OnHelpTapped(object? sender, TappedEventArgs e) => (CurrentPage as Pages.IHasHints)?.ShowHints();
 
         private void UpdateThemeIcon() => ThemeIcon.Source = ThemeService.IsDark ? "ic_sun.svg" : "ic_moon.svg";
 

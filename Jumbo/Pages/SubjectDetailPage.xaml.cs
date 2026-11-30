@@ -1,3 +1,5 @@
+using Jumbo.Services;
+
 namespace Jumbo.Pages;
 
 public partial class SubjectDetailPage : ContentPage
@@ -6,6 +8,20 @@ public partial class SubjectDetailPage : ContentPage
 	{
 		InitializeComponent();
 		BindingContext = model;
+	}
+
+	protected override void OnAppearing()
+	{
+		base.OnAppearing();
+		_ = FirstStepAsync();
+	}
+
+	// A learner who has learned nothing yet: the spotlight on the first game of the topic ("tap a game to start"). Three times at most.
+	private async Task FirstStepAsync()
+	{
+		if (!CoachMarks.ShouldShow("topic", CoachMarks.GameTimes) || !await FirstSteps.IsNewLearnerAsync()) return;
+		await CoachMarks.RunAsync(this, "topic", false, () => LessonsList.Children.Count > 0,
+			new CoachStep(() => LessonsList.Children.FirstOrDefault() as VisualElement, "Hint_TopicGame", Interactive: true));
 	}
 
 	// The video stops when the learner leaves the page, and the player lets go of the device's media resources.

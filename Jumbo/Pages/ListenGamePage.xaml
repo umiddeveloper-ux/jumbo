@@ -59,7 +59,7 @@
             <!-- Обычный режим: 🔊 + 👁️ -->
             <HorizontalStackLayout HorizontalOptions="Center" Spacing="16"
                                    IsVisible="{Binding IsDeafMode, Converter={StaticResource InvertedBoolConverter}}">
-                <Border StrokeShape="RoundRectangle 34"
+                <Border x:Name="SpeakerButton" StrokeShape="RoundRectangle 34"
                         BackgroundColor="{DynamicResource Primary}"
                         StrokeThickness="0"
                         WidthRequest="68" HeightRequest="68">
@@ -116,7 +116,7 @@
         </Grid>
 
         <!-- ══ ROW 2: Все 4 карточки (2×2) ══ -->
-        <CollectionView Grid.Row="2"
+        <CollectionView x:Name="CardsList" Grid.Row="2"
                         ItemsSource="{Binding AllCards}"
                         SelectionMode="None"
                         IsEnabled="{Binding IsInteractive}"

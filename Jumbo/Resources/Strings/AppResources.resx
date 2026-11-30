@@ -1924,7 +1924,7 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Hint_ListenSpeaker" xml:space="preserve"><value>The word is spoken. Tap to hear it again</value></data>
   <data name="Hint_ListenCards" xml:space="preserve"><value>Tap the picture you heard</value></data>
   <data name="Hint_PhraseWords" xml:space="preserve"><value>Tap the words in order to build the phrase</value></data>
-  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Then tap “Check”</value></data>
+  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Then tap “Next”</value></data>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>Watch and remember the order of the words</value></data>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Now tap the pictures in the same order</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Pick the word that matches the picture</value></data>

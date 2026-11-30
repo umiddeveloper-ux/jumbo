@@ -55,7 +55,7 @@
                                       HeightRequest="210" Aspect="AspectFit" BackgroundColor="Black"
                                       ShouldAutoPlay="False" ShouldShowPlaybackControls="True" />
 
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lessons}" Spacing="10">
+                <VerticalStackLayout x:Name="LessonsList" BindableLayout.ItemsSource="{Binding Lessons}" Spacing="10">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="pageModels:LessonItemViewModel">
                             <Border StrokeShape="RoundRectangle 18"

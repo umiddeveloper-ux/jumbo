@@ -1920,7 +1920,7 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Hint_ListenSpeaker" xml:space="preserve"><value>So‘z aytiladi. Yana eshitish uchun bos</value></data>
   <data name="Hint_ListenCards" xml:space="preserve"><value>Eshitgan rasmingni bos</value></data>
   <data name="Hint_PhraseWords" xml:space="preserve"><value>Gapni yig‘ish uchun so‘zlarni tartib bilan bos</value></data>
-  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Keyin «Tekshirish» ni bos</value></data>
+  <data name="Hint_PhraseCheck" xml:space="preserve"><value>Keyin «Keyingisi» ni bos</value></data>
   <data name="Hint_SeqWatch" xml:space="preserve"><value>So‘zlar tartibini kuzat va eslab qol</value></data>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Endi rasmlarni xuddi shu tartibda bos</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Rasmga mos so‘zni tanla</value></data>

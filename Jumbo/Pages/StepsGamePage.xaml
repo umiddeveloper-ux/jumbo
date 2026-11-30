@@ -33,7 +33,7 @@
     <Grid ColumnDefinitions="88, *, 88">
 
         <!-- ══ ЛЕВАЯ КОЛОНКА: Подсказки ══ -->
-        <VerticalStackLayout Grid.Column="0"
+        <VerticalStackLayout x:Name="HelpColumn" Grid.Column="0"
                              VerticalOptions="Center"
                              Spacing="16"
                              Padding="6,0">
@@ -106,7 +106,7 @@
                    Margin="0,4,0,12"/>
 
             <!-- 4 кнопки ответов A/B/C/D -->
-            <VerticalStackLayout Grid.Row="2"
+            <VerticalStackLayout x:Name="AnswersBox" Grid.Row="2"
                                  Spacing="8"
                                  IsEnabled="{Binding IsInteractive}">
                 <BindableLayout.ItemsSource>
