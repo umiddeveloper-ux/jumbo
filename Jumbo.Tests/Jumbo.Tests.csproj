@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Jumbo.Api\Jumbo.Api.csproj" />
     <ProjectReference Include="..\Jumbo.Shared\Jumbo.Shared.csproj" />
+    <ProjectReference Include="..\Jumbo.ApiClient\Jumbo.ApiClient.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -89,9 +89,13 @@ public partial class PhraseGamePageModel : ObservableObject
         else if (_wasLocked) { _wasLocked = false; _ = LoadGameAsync(); }     // the block is over: the game starts
     }
 
-    public PhraseGamePageModel(LpApiClient apiClient, LivesService livesService, ModalErrorHandler errorHandler, GameProgressService progressService)
+    // the answers of the game go to the answer log (the memory of the adviser), in batches
+    private readonly Jumbo.ApiClient.AttemptLog _attempts;
+
+    public PhraseGamePageModel(LpApiClient apiClient, LivesService livesService, ModalErrorHandler errorHandler, GameProgressService progressService, Jumbo.ApiClient.AttemptLog attempts)
     {
         _apiClient = apiClient;
+        _attempts = attempts;
         _progressService = progressService;
         LivesService = livesService;
         _errorHandler = errorHandler;
@@ -288,6 +292,7 @@ public partial class PhraseGamePageModel : ObservableObject
         if (ok)
         {
             Coach.Cheer();
+            _attempts.Record(_rounds[_stepIndex].WordId, "Phrase", true);
             await SpeakAsync(_rounds[_stepIndex].Phrase);
             await Task.Delay(1800);
 
@@ -310,6 +315,7 @@ public partial class PhraseGamePageModel : ObservableObject
         else
         {
             Coach.Oops();
+            _attempts.Record(_rounds[_stepIndex].WordId, "Phrase", false);
             bool canPlay = await LivesService.TakeDamageAsync();
             await Task.Delay(500);
             if (!canPlay)

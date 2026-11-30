@@ -30,6 +30,9 @@ public class AdvisorFacts
     /// <summary>The learned words that were practised least, the weakest first (study language).</summary>
     public IReadOnlyList<string> WeakWords { get; init; } = [];
 
+    /// <summary>The words answered wrong most often in the last 30 days (from the answer log), the worst first; empty when the log has nothing yet.</summary>
+    public IReadOnlyList<string> MistakeWords { get; init; } = [];
+
     /// <summary>The book the level test recommends; null = the test was never taken.</summary>
     public int? PlacementBook { get; init; }
 }
@@ -70,7 +73,7 @@ public static class AdvisorRules
         if (today is not null) all.Add(new(today.Value.Priority, today.Value.Advice));
 
         if (f.BookPercent is >= 80 and < 100) all.Add(new(5, A(AdvisorCodes.BookAlmost, f.BookPercent, f.CurrentBook)));
-        if (Repeat(f) is { } repeat) all.Add(new(6, repeat));
+        if (Repeat(f) is { } repeat) all.Add(new(repeat.Code == AdvisorCodes.MistakeWords ? 5 : 6, repeat));
         if (f.PlacementBook is { } pb && pb > f.CurrentBook) all.Add(new(6, A(AdvisorCodes.PlacementBook, pb, f.CurrentBook)));
         if (NextTopic(f) is { } next) all.Add(new(7, next));
         if (Week(f) is { } week) all.Add(new(8, week));
@@ -147,8 +150,14 @@ public static class AdvisorRules
         return (4, A(AdvisorCodes.GoalStart, f.GoalWords));
     }
 
+    // The words to go back to: the ones the learner got wrong (the answer log) come first, then the ones practised least.
     private static AdviceDto? Repeat(AdvisorFacts f)
     {
+        if (f.LearnedWords > 0 && f.MistakeWords.Count >= 2)
+        {
+            var wrong = f.MistakeWords.Take(WeakWordsToShow).ToList();
+            return new AdviceDto { Code = AdvisorCodes.MistakeWords, N = wrong.Count, Words = wrong };
+        }
         if (f.LearnedWords < 10 || f.WeakWords.Count < 3) return null;
         var words = f.WeakWords.Take(WeakWordsToShow).ToList();
         return new AdviceDto { Code = AdvisorCodes.RepeatWords, N = words.Count, Words = words };

@@ -1964,4 +1964,5 @@
   <data name="Advisor_tip_2" xml:space="preserve"><value>Произноси слово вслух и слушай его. В этом помогает игра «Слушай и найди».</value></data>
   <data name="Advisor_tip_3" xml:space="preserve"><value>Перед новыми словами повтори вчерашние: так они запоминаются надолго.</value></data>
   <data name="Advisor_tip_4" xml:space="preserve"><value>Игра «Запомни порядок» тренирует память. Попробуй её, когда слова уже знакомы.</value></data>
+  <data name="Advisor_mistake_words" xml:space="preserve"><value>В этих словах ты чаще всего ошибался: {0}. Попробуй их ещё раз.</value></data>
 </root>

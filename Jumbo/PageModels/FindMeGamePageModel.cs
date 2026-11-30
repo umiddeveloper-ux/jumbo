@@ -76,14 +76,19 @@ public partial class FindMeGamePageModel : ObservableObject
         return ok;
     }
 
+    // the answers of the game go to the answer log (the memory of the adviser), in batches
+    private readonly Jumbo.ApiClient.AttemptLog _attempts;
+
     public FindMeGamePageModel(
         LpApiClient apiClient,
         LivesService livesService,
         ModalErrorHandler errorHandler,
         BookGateService gate,
-        GameProgressService progress)
+        GameProgressService progress,
+        Jumbo.ApiClient.AttemptLog attempts)
     {
         _apiClient = apiClient;
+        _attempts = attempts;
         _progress = progress;
         LivesService = livesService;
         Coach.PropertyChanged += (_, _) => OnPropertyChanged(nameof(BannerText));      // the banner shows the coach's phrase for a moment
@@ -292,6 +297,7 @@ public partial class FindMeGamePageModel : ObservableObject
         if (card.SvgImageId == _target.SvgImageId || Jumbo.Shared.WordMatch.SameMeaning(card.TranslationWord, _target.TranslationWord))
         {
             Coach.Cheer();
+            _attempts.Record(_target.WordId, "FindMe", true);
             _foundCount++;
 
             // the found card gives its place to the next word; when there is none left, it turns into a tick
@@ -321,6 +327,7 @@ public partial class FindMeGamePageModel : ObservableObject
         else
         {
             Coach.Oops();
+            _attempts.Record(_target.WordId, "FindMe", false);
             card.ShowWrong = true;
             Task.Delay(500).ContinueWith(_ =>
             {

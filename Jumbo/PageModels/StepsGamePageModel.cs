@@ -80,13 +80,18 @@ public partial class StepsGamePageModel : ObservableObject
         else if (_wasLocked) { _wasLocked = false; _ = LoadGameAsync(); }     // the block is over: the game starts
     }
 
+    // the answers of the game go to the answer log (the memory of the adviser), in batches
+    private readonly Jumbo.ApiClient.AttemptLog _attempts;
+
     public StepsGamePageModel(
         LpApiClient apiClient,
         LivesService livesService,
         ModalErrorHandler errorHandler,
-        GameProgressService progress)
+        GameProgressService progress,
+        Jumbo.ApiClient.AttemptLog attempts)
     {
         _apiClient = apiClient;
+        _attempts = attempts;
         _progress = progress;
         LivesService = livesService;
         _errorHandler = errorHandler;
@@ -292,6 +297,7 @@ public partial class StepsGamePageModel : ObservableObject
         if (answer.IsTarget)
         {
             Coach.Cheer();
+            _attempts.Record(_gameWords[_questionIndex].WordId, "Steps", true);
             answer.State = StepAnswerState.Correct;
             await Task.Delay(900);
 
@@ -314,6 +320,7 @@ public partial class StepsGamePageModel : ObservableObject
         else
         {
             Coach.Oops();
+            _attempts.Record(_gameWords[_questionIndex].WordId, "Steps", false);
             answer.State = StepAnswerState.Wrong;
             _ = _progress.DeleteAsync(Jumbo.Shared.GameProgressRules.Steps, SubjectId);        // a mistake ends the game: a new one starts next time
             await LivesService.TakeDamageAsync();

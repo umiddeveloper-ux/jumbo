@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @using JumboWeb.Services
 @inject LpApiClient ApiClient
+@inject Jumbo.ApiClient.AttemptLog Attempts
 @inject UserPreferencesService Prefs
 @inject UserStateService UserState
 @inject LivesService Lives
@@ -363,6 +364,7 @@ else
             {
                 foreach (var c in _cards) c.State = SeqState.Correct;
                 _coach?.Cheer();
+                foreach (var c in _cards) Attempts.Record(c.WordId, "Sequence", true);
                 StateHasChanged();
                 await Task.Delay(1400);
 
@@ -390,6 +392,7 @@ else
                 foreach (var c in _cards)
                     c.State = c.SelectedOrder == c.CorrectOrder ? SeqState.Correct : SeqState.Wrong;
                 _coach?.Oops();
+                foreach (var c in _cards) Attempts.Record(c.WordId, "Sequence", c.SelectedOrder == c.CorrectOrder);      // the cards on their place were right, the others wrong
                 StateHasChanged();
 
                 var alive = await HitAsync();

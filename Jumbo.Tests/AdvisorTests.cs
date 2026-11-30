@@ -245,6 +245,7 @@ public class AdvisorIntentModelTests
 }
 
 // The endpoints: Gold only, learners only, the numbers come from the real data of the learner.
+[Collection("subjects")]
 public class AdvisorApiTests(ApiFactory api) : IClassFixture<ApiFactory>
 {
     private async Task MakeGoldAsync(int userId, bool inForce = true)

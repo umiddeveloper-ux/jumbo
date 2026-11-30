@@ -3705,4 +3705,5 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Advisor_tip_2" xml:space="preserve"><value>So‘zni ovoz chiqarib ayting va tinglang. Buning uchun «Eshit va top» o‘yini yordam beradi.</value></data>
   <data name="Advisor_tip_3" xml:space="preserve"><value>Yangi so‘zlardan oldin kechagilarini takrorlang: shunda ular uzoq eslab qolinadi.</value></data>
   <data name="Advisor_tip_4" xml:space="preserve"><value>«Tartibni eslab qol» o‘yini xotirani mashq qildiradi. So‘zlar tanish bo‘lganda sinab ko‘ring.</value></data>
+  <data name="Advisor_mistake_words" xml:space="preserve"><value>Eng ko‘p xato qilgan so‘zlaringiz: {0}. Ularni yana bir bor sinab ko‘ring.</value></data>
 </root>

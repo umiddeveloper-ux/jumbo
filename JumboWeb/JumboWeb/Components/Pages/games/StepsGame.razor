@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @using JumboWeb.Services
 @inject LpApiClient ApiClient
+@inject Jumbo.ApiClient.AttemptLog Attempts
 @inject UserPreferencesService Prefs
 @inject UserStateService UserState
 @inject LivesService Lives
@@ -339,6 +340,7 @@ else
         {
             answer.State = AnsState.Correct;
             _coach?.Cheer();
+            Attempts.Record(_gameWords[_questionIndex].WordId, "Steps", true);
             StateHasChanged();
             await Task.Delay(900);
 
@@ -363,6 +365,7 @@ else
         {
             answer.State = AnsState.Wrong;
             _coach?.Oops();
+            Attempts.Record(_gameWords[_questionIndex].WordId, "Steps", false);
             var correct = _answers.FirstOrDefault(a => a.IsTarget);
             StateHasChanged();
             await Lives.TakeDamageAsync();

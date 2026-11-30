@@ -4,6 +4,7 @@
 @implements IAsyncDisposable
 @using JumboWeb.Services
 @inject LpApiClient ApiClient
+@inject Jumbo.ApiClient.AttemptLog Attempts
 @inject UserPreferencesService Prefs
 @inject UserStateService UserState
 @inject LivesService Lives
@@ -364,6 +365,7 @@ else if (_round is not null)
         if (ok)
         {
             _coach?.Cheer();
+            Attempts.Record(_round!.WordId, "Phrase", true);
             try { await JS.InvokeVoidAsync("lp.speak", _round!.Phrase, Jumbo.Shared.SpeechLanguages.Code(Prefs.StudyLangId)); } catch { }
             await Task.Delay(1800);
 
@@ -384,6 +386,7 @@ else if (_round is not null)
         else
         {
             _coach?.Oops();
+            Attempts.Record(_round!.WordId, "Phrase", false);
             bool canPlay = await Lives.TakeDamageAsync();
             await Task.Delay(500);
             if (!canPlay)

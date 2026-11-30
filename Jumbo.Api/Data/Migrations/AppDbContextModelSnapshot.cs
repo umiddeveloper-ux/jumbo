@@ -1949,6 +1949,49 @@ namespace Jumbo.Api.Data.Migrations
                     b.ToTable("words", (string)null);
                 });
 
+            modelBuilder.Entity("Jumbo.Shared.Entities.WordAttempt", b =>
+                {
+                    b.Property<long>("WordAttemptId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("word_attempt_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("WordAttemptId"));
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<bool>("Correct")
+                        .HasColumnType("boolean")
+                        .HasColumnName("correct");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("game");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("WordId")
+                        .HasColumnType("integer")
+                        .HasColumnName("word_id");
+
+                    b.HasKey("WordAttemptId")
+                        .HasName("pk_word_attempts");
+
+                    b.HasIndex("UserId", "At")
+                        .HasDatabaseName("ix_word_attempts_user_id_at");
+
+                    b.HasIndex("UserId", "WordId")
+                        .HasDatabaseName("ix_word_attempts_user_id_word_id");
+
+                    b.ToTable("word_attempts", (string)null);
+                });
+
             modelBuilder.Entity("Jumbo.Shared.Entities.WordTranslation", b =>
                 {
                     b.Property<int>("WordTranslationId")
@@ -2397,6 +2440,16 @@ namespace Jumbo.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_words_svg_images_svg_image_id");
+                });
+
+            modelBuilder.Entity("Jumbo.Shared.Entities.WordAttempt", b =>
+                {
+                    b.HasOne("Jumbo.Shared.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_word_attempts_users_user_id");
                 });
 
             modelBuilder.Entity("Jumbo.Shared.Entities.WordTranslation", b =>

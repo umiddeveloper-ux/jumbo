@@ -507,6 +507,20 @@ public class LpApiClient(HttpClient http)
         catch (System.Text.Json.JsonException) { return null; }
     }
 
+    /// <summary>Sends a batch of game answers to the answer log (api/progress/attempts). Never throws: the log is not worth an error.</summary>
+    public async Task LogAttemptsAsync(List<AttemptItem> attempts)
+    {
+        if (attempts.Count == 0) return;
+        try
+        {
+            for (var i = 0; i < attempts.Count; i += AttemptRules.MaxPerRequest)
+            {
+                using var response = await http.PostAsJsonAsync("api/progress/attempts", new AttemptsRequest { Attempts = attempts.Skip(i).Take(AttemptRules.MaxPerRequest).ToList() });
+            }
+        }
+        catch (Exception) { /* an older server, no network: the answer is lost, the game goes on */ }
+    }
+
     /// <summary>The advice of the adviser (Gold version), or null: not a Gold learner, a teacher, an older server, a failure.</summary>
     public async Task<AdvisorAdviceDto?> GetAdvisorAdviceAsync()
     {

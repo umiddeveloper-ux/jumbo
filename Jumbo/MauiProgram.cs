@@ -141,6 +141,7 @@ namespace Jumbo
             builder.Services.AddSingleton<AwardWatcher>();
             builder.Services.AddSingleton<AdService>();
             builder.Services.AddSingleton<WelcomeService>();
+            builder.Services.AddSingleton<Jumbo.ApiClient.AttemptLog>();      // the answers of the games go to the server in batches (memory of the adviser)
             builder.Services.AddSingleton<GameProgressService>();
             builder.Services.AddTransient<BookZeroGamePageModel>();
 

@@ -1965,4 +1965,5 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Advisor_tip_2" xml:space="preserve"><value>Kelimeyi yüksek sesle söyle ve dinle. «Dinle ve bul» oyunu bunda yardımcı olur.</value></data>
   <data name="Advisor_tip_3" xml:space="preserve"><value>Yeni kelimelerden önce dünkü kelimeleri tekrar et: böylece uzun süre akılda kalırlar.</value></data>
   <data name="Advisor_tip_4" xml:space="preserve"><value>«Sırayı hatırla» oyunu hafızanı çalıştırır. Kelimeler tanıdık olunca dene.</value></data>
+  <data name="Advisor_mistake_words" xml:space="preserve"><value>En çok hata yaptığın kelimeler: {0}. Onları bir kez daha dene.</value></data>
 </root>

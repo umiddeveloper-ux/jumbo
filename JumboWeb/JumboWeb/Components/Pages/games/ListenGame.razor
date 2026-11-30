@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @using JumboWeb.Services
 @inject LpApiClient ApiClient
+@inject Jumbo.ApiClient.AttemptLog Attempts
 @inject UserPreferencesService Prefs
 @inject UserStateService UserState
 @inject LivesService Lives
@@ -307,6 +308,7 @@ else
         {
             card.Result = ListenResult.Correct;
             _coach?.Cheer();
+            Attempts.Record(_currentTarget.WordId, "ListenAndFind", true);
             StateHasChanged();
             await Task.Delay(800);
 
@@ -332,6 +334,7 @@ else
         {
             card.Result = ListenResult.Wrong;
             _coach?.Oops();
+            Attempts.Record(_currentTarget.WordId, "ListenAndFind", false);
             StateHasChanged();
             bool canPlay = await HitAsync();
             await Task.Delay(600);

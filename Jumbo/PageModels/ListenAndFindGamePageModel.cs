@@ -77,14 +77,19 @@ public partial class ListenAndFindGamePageModel : ObservableObject
         return ok;
     }
 
+    // the answers of the game go to the answer log (the memory of the adviser), in batches
+    private readonly Jumbo.ApiClient.AttemptLog _attempts;
+
     public ListenAndFindGamePageModel(
         LpApiClient apiClient,
         LivesService livesService,
         ModalErrorHandler errorHandler,
         BookGateService gate,
-        GameProgressService progress)
+        GameProgressService progress,
+        Jumbo.ApiClient.AttemptLog attempts)
     {
         _apiClient = apiClient;
+        _attempts = attempts;
         _progress = progress;
         LivesService = livesService;
         _errorHandler = errorHandler;
@@ -306,6 +311,7 @@ public partial class ListenAndFindGamePageModel : ObservableObject
         if (card.IsTarget || (_currentTarget is not null && Jumbo.Shared.WordMatch.SameMeaning(card.TranslationWord, _currentTarget.TranslationWord)))
         {
             Coach.Cheer();
+            if (_currentTarget is not null) _attempts.Record(_currentTarget.WordId, "ListenAndFind", true);
             card.ResultState = ListenCardResultState.Correct;
             await Task.Delay(900);
 
@@ -331,6 +337,7 @@ public partial class ListenAndFindGamePageModel : ObservableObject
         else
         {
             Coach.Oops();
+            if (_currentTarget is not null) _attempts.Record(_currentTarget.WordId, "ListenAndFind", false);
             card.ResultState = ListenCardResultState.Wrong;
 
             bool canPlay = await HitAsync();

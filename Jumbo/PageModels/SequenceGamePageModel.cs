@@ -71,14 +71,19 @@ public partial class SequenceGamePageModel : ObservableObject
         return ok;
     }
 
+    // the answers of the game go to the answer log (the memory of the adviser), in batches
+    private readonly Jumbo.ApiClient.AttemptLog _attempts;
+
     public SequenceGamePageModel(
         LpApiClient apiClient,
         LivesService livesService,
         ModalErrorHandler errorHandler,
         BookGateService gate,
-        GameProgressService progress)
+        GameProgressService progress,
+        Jumbo.ApiClient.AttemptLog attempts)
     {
         _apiClient = apiClient;
+        _attempts = attempts;
         _progress = progress;
         LivesService = livesService;
         _errorHandler = errorHandler;
@@ -332,6 +337,7 @@ public partial class SequenceGamePageModel : ObservableObject
             foreach (var c in Cards) c.State = CardState.Correct;
 
             Coach.Cheer();
+            foreach (var c in Cards) _attempts.Record(c.WordId, "Sequence", true);
             IsRoundSuccess = true;
             await Task.Delay(1400);
             IsRoundSuccess = false;
@@ -361,6 +367,7 @@ public partial class SequenceGamePageModel : ObservableObject
                 c.State = c.SelectedOrder == c.CorrectOrder ? CardState.Correct : CardState.Wrong;
 
             Coach.Oops();
+            foreach (var c in Cards) _attempts.Record(c.WordId, "Sequence", c.SelectedOrder == c.CorrectOrder);      // the cards on their place were right, the others wrong
             IsRoundFail = true;
             var alive = await HitAsync();
             await Task.Delay(2000);

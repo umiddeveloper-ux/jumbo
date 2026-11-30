@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @using JumboWeb.Services
 @inject LpApiClient ApiClient
+@inject Jumbo.ApiClient.AttemptLog Attempts
 @inject UserPreferencesService Prefs
 @inject UserStateService UserState
 @inject LivesService Lives
@@ -318,6 +319,7 @@ else
         if (card.SvgImageId == target.SvgImageId || Jumbo.Shared.WordMatch.SameMeaning(card.TranslationWord, target.TranslationWord))
         {
             _coach?.Cheer();
+            Attempts.Record(target.WordId, "FindMe", true);
             _foundCount++;
             if (_slotMode)
             {
@@ -359,6 +361,7 @@ else
         {
             card.ShowWrong = true;
             _coach?.Oops();
+            Attempts.Record(target.WordId, "FindMe", false);
             StateHasChanged();
             await Task.Delay(500);
             card.ShowWrong = false;

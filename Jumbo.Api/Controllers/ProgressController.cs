@@ -21,6 +21,17 @@ public class ProgressController(AppDbContext db, ICurrentUserService currentUser
         return await db.UsersWords.AsNoTracking().Where(uw => uw.UserId == userId).ToListAsync();
     }
 
+    // The answers of the games, in small batches (see WordAttemptService). Only learners keep a log; a failure is never shown to the learner.
+    [HttpPost("attempts")]
+    public async Task<IActionResult> LogAttempts(AttemptsRequest request, [FromServices] WordAttemptService attempts)
+    {
+        var userId = (await currentUser.GetUserIdAsync())!.Value;
+        var role = await db.Users.AsNoTracking().Where(u => u.UserId == userId).Select(u => u.Role).SingleAsync();
+        if (role != UserRole.Learner) return NoContent();
+        try { await attempts.RecordAsync(userId, request.Attempts ?? []); } catch (Exception) { /* the log is not worth an error */ }
+        return NoContent();
+    }
+
     [HttpPost("words/ensure")]
     public async Task<IActionResult> EnsureWords(EnsureWordsRequest request)
     {

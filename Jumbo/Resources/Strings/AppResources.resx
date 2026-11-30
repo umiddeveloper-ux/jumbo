@@ -1968,4 +1968,5 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Advisor_tip_2" xml:space="preserve"><value>Say the word aloud and listen to it. The game “Listen and find” helps with that.</value></data>
   <data name="Advisor_tip_3" xml:space="preserve"><value>Repeat yesterday’s words before the new ones: that makes them stick for long.</value></data>
   <data name="Advisor_tip_4" xml:space="preserve"><value>The game “Remember the order” trains your memory. Try it when the words are already familiar.</value></data>
+  <data name="Advisor_mistake_words" xml:space="preserve"><value>You made the most mistakes in these words: {0}. Try them once more.</value></data>
 </root>

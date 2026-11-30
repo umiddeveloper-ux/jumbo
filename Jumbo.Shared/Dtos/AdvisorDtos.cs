@@ -73,6 +73,7 @@ public static class AdvisorCodes
     public const string StreakRisk = "streak_risk";     // the streak (N days) ends today when nothing is learned
     public const string Comeback = "comeback";          // away for N days
     public const string RepeatWords = "repeat_words";   // Words = the words practised least, N = how many
+    public const string MistakeWords = "mistake_words"; // Words = the words the learner got wrong most often lately, N = how many
     public const string NextTopic = "next_topic";       // N = the book, SubjectNumber / SubjectId = the topic
     public const string BookAlmost = "book_almost";     // N = percent of the book done, N2 = the book
     public const string WeekUp = "week_up";             // N = words this week, N2 = words the week before

@@ -13,6 +13,9 @@ public class AdvisorService(AppDbContext db, LearningSummaryService summary, Dai
     /// <summary>The learned words with this many practices or fewer are candidates for "repeat".</summary>
     public const int WeakUpToRepeats = 2;
 
+    /// <summary>The mistakes of this many last days count for the advice.</summary>
+    public const int MistakeDays = 30;
+
     // null for anybody but a learner (teachers, directors and the admin have no course of their own)
     public async Task<AdvisorFacts?> BuildFactsAsync(int userId)
     {
@@ -59,6 +62,7 @@ public class AdvisorService(AppDbContext db, LearningSummaryService summary, Dai
             NextSubjectNumber = nextNumber,
             NextSubjectId = nextId,
             WeakWords = await WeakWordsAsync(userId, course.StudyLanguageId),
+            MistakeWords = await MistakeWordsAsync(userId, course.StudyLanguageId),
             PlacementBook = placement,
         };
     }
@@ -75,6 +79,18 @@ public class AdvisorService(AppDbContext db, LearningSummaryService summary, Dai
             .Where(p => p.AllWon).Select(p => p.SubjectId).ToHashSet();
         var next = topics.FirstOrDefault(t => !won.Contains(t.SubjectId));
         return next is null ? (0, 0) : (next.SequenceNumber, next.SubjectId);
+    }
+
+    // The words the learner answered wrong most often in the last 30 days (the answer log), the worst first.
+    private async Task<List<string>> MistakeWordsAsync(int userId, int languageId)
+    {
+        var since = DateTime.UtcNow.AddDays(-MistakeDays);
+        return await (from a in db.WordAttempts.AsNoTracking()
+                      join w in db.Words.AsNoTracking() on a.WordId equals w.WordId
+                      where a.UserId == userId && !a.Correct && a.At >= since && w.LanguageId == languageId
+                      group w by new { w.WordId, w.WordName } into g
+                      orderby g.Count() descending, g.Key.WordId
+                      select g.Key.WordName).Take(AdvisorRules.WeakWordsToShow).ToListAsync();
     }
 
     // The words of the study language the learner has practised least: they fade first.

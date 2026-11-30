@@ -23,6 +23,7 @@ public static class AdvisorTexts
             AdvisorCodes.StreakRisk => F("Advisor_streak_risk", a.N),
             AdvisorCodes.Comeback => F("Advisor_comeback", a.N),
             AdvisorCodes.RepeatWords => F("Advisor_repeat_words", string.Join(", ", a.Words)),
+            AdvisorCodes.MistakeWords => F("Advisor_mistake_words", string.Join(", ", a.Words)),
             AdvisorCodes.NextTopic => F("Advisor_next_topic", a.N, a.SubjectNumber),
             AdvisorCodes.BookAlmost => F("Advisor_book_almost", a.N, a.N2),
             AdvisorCodes.WeekUp => F("Advisor_week_up", a.N, a.N2),

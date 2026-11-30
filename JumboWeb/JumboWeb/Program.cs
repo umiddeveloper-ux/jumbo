@@ -57,6 +57,7 @@ builder.Services.AddScoped<ExamProgressStore>();
 builder.Services.AddScoped<BookGateService>();
 builder.Services.AddScoped<PlayerStatsService>();
 builder.Services.AddScoped<TestLevelStateService>();
+builder.Services.AddScoped<Jumbo.ApiClient.AttemptLog>();      // the answers of the games go to the server in batches (memory of the adviser)
 builder.Services.AddScoped<GameProgressService>();      // the place a learner left a game at (resume)
 
 var app = builder.Build();
