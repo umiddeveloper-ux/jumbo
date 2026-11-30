@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#F28C0F</color>
-    <color name="colorPrimaryDark">#DB7A00</color>
-    <color name="colorAccent">#F28C0F</color>
+    <color name="colorPrimary">#74AAE6</color>
+    <color name="colorPrimaryDark">#5E98DA</color>
+    <color name="colorAccent">#74AAE6</color>
 
     <!-- Material 3 colour roles in the Jumbo palette (light); the dark ones are in values-night/colors.xml -->
-    <color name="m3_primary_container">#FFF0DC</color>
-    <color name="m3_on_primary_container">#7A4C00</color>
-    <color name="m3_secondary_container">#FFF0DC</color>
-    <color name="m3_on_secondary_container">#7A4C00</color>
+    <color name="m3_primary_container">#E3EFFC</color>
+    <color name="m3_on_primary_container">#1F4E86</color>
+    <color name="m3_secondary_container">#E3EFFC</color>
+    <color name="m3_on_secondary_container">#1F4E86</color>
     <color name="m3_surface">#FFFFFF</color>
     <color name="m3_surface_container">#F3F5F8</color>
     <color name="m3_surface_container_high">#FFFFFF</color>

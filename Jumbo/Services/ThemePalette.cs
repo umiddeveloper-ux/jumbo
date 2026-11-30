@@ -1,7 +1,7 @@
 namespace Jumbo.Services;
 
 /// <summary>
-/// The colours of the app that change while it runs: the brand orange and the colour of the level of the book (books 1-3 A1 red, 4-6 A2 yellow,
+/// The colours of the app that change while it runs: the brand blue (the colour of Jumbo's skin) and the colour of the level of the book (books 1-3 A1 red, 4-6 A2 yellow,
 /// 7-10 B1 green, 11+ B2 violet; the front of the printed card), light and dark. They are written into Application.Resources (keys Primary,
 /// PrimaryDark, PrimaryEdge, PrimarySoft, PrimaryEdgeSoft, OnPrimary, PrimaryText and the frame Brand, BrandDark, OnBrand); the XAML takes them with
 /// {DynamicResource ...}, so everything changes at once. The controls that draw themselves (the snake, the rings) read <see cref="Primary"/> and
@@ -14,8 +14,8 @@ public static class ThemePalette
 
     private static readonly Dictionary<string, (Set Light, Set Dark)> Sets = new()
     {
-        [""] = (new("#F6AF57", "#E6A24D", "#D69A4D", "#FFF0DC", "#FFDEAD", "#1B1B1F", "#B45F00"),
-                new("#FFA733", "#FFA733", "#C46F00", "#3A2A12", "#7A4C0A", "#17171A", "#FFA733")),
+        [""] = (new("#74AAE6", "#5E98DA", "#4A82C2", "#E3EFFC", "#BCD6F4", "#1B1B1F", "#1F5FA8"),
+                new("#7AB0F0", "#7AB0F0", "#3E72B0", "#172A40", "#2F5B8C", "#0B1420", "#8EBDF5")),
         ["a1"] = (new("#ED7476", "#D96A6C", "#C86A6B", "#FDE8E8", "#F8C0C1", "#3A1011", "#C92A2D"),
                   new("#FF6B6D", "#FF6B6D", "#B02A2C", "#3D1D1E", "#8A3A3C", "#17171A", "#FF6B6D")),
         ["a2"] = (new("#FFD45F", "#F5C84D", "#D9B44D", "#FFF5D1", "#FFEBAD", "#3B2A00", "#8A6200"),
@@ -46,8 +46,11 @@ public static class ThemePalette
     public static Color PrimarySoft => Color.FromArgb(Current.Soft);
     public static Color OnPrimary => Color.FromArgb(Current.On);
     public static Color PrimaryText => Color.FromArgb(Current.Text);
-    public static Color Brand => Color.FromArgb(Dark ? "#E8890C" : "#F6AF57");
-    public static Color OnBrand => Color.FromArgb(Dark ? "#17171A" : "#1B1B1F");
+    public static Color Brand => Color.FromArgb(Dark ? "#4F86C9" : "#74AAE6");
+    public static Color OnBrand => Color.FromArgb(Dark ? "#0B1420" : "#1B1B1F");
+
+    /// <summary>The wave of the printed word cards keeps the orange of the real printed card (the brand itself is the blue of Jumbo's skin now).</summary>
+    public static Color WaveOrange => Color.FromArgb(Dark ? "#E8890C" : "#F6AF57");
 
     /// <summary>Starts to follow the theme of the system / the choice of the learner.</summary>
     public static void Init()
@@ -79,10 +82,10 @@ public static class ThemePalette
             r["PrimaryEdgeSoft"] = Color.FromArgb(s.EdgeSoft);
             r["OnPrimary"] = Color.FromArgb(s.On);
             r["PrimaryText"] = Color.FromArgb(s.Text);
-            // the frame of the app (the top bar): always the orange of the brand
+            // the frame of the app (the top bar): always the brand, the blue of Jumbo's skin (it does not follow the level of the book)
             var b = Dark ? Sets[""].Dark : Sets[""].Light;
-            r["Brand"] = Color.FromArgb(Dark ? "#E8890C" : b.P);
-            r["BrandDark"] = Color.FromArgb(Dark ? "#C46F00" : b.Dark);
+            r["Brand"] = Color.FromArgb(Dark ? "#4F86C9" : b.P);
+            r["BrandDark"] = Color.FromArgb(Dark ? "#3F74B8" : b.Dark);
             r["OnBrand"] = Color.FromArgb(b.On);
             // the colours of success and of a mistake: 30 % lighter in the light theme (as on the website), the text versions stay readable
             r["Success"] = Color.FromArgb(Dark ? "#58CC02" : "#8ADB4E");

@@ -9,26 +9,26 @@
     <!-- The keys below the line "changing colours" are rewritten while the app runs by Services/ThemePalette (the colour of the level of the book,
          light / dark): use them with {DynamicResource}. The values here are only the start. -->
     <!-- changing colours -->
-    <Color x:Key="PrimarySoft">#FFF0DC</Color>
-    <Color x:Key="PrimaryEdgeSoft">#FFDEAD</Color>
+    <Color x:Key="PrimarySoft">#E3EFFC</Color>
+    <Color x:Key="PrimaryEdgeSoft">#BCD6F4</Color>
     <Color x:Key="OnPrimary">#1B1B1F</Color>
-    <Color x:Key="PrimaryText">#B45F00</Color>
-    <Color x:Key="Brand">#F6AF57</Color>
-    <Color x:Key="BrandDark">#E6A24D</Color>
+    <Color x:Key="PrimaryText">#1F5FA8</Color>
+    <Color x:Key="Brand">#74AAE6</Color>
+    <Color x:Key="BrandDark">#5E98DA</Color>
     <Color x:Key="OnBrand">#1B1B1F</Color>
-    <Color x:Key="Primary">#F6AF57</Color>
-    <Color x:Key="PrimaryDark">#E6A24D</Color>
-    <Color x:Key="PrimaryEdge">#D69A4D</Color>
+    <Color x:Key="Primary">#74AAE6</Color>
+    <Color x:Key="PrimaryDark">#5E98DA</Color>
+    <Color x:Key="PrimaryEdge">#4A82C2</Color>
     <Color x:Key="PrimaryDarkText">#1B1B1F</Color>
-    <Color x:Key="PrimarySoftLight">#FFF0DC</Color>
-    <Color x:Key="PrimarySoftDark">#3A2A12</Color>
-    <Color x:Key="PrimaryEdgeLight">#FFD08A</Color>
-    <Color x:Key="PrimaryEdgeDark">#7A4C0A</Color>
-    <Color x:Key="Secondary">#FFF0DC</Color>
-    <Color x:Key="SecondaryDarkText">#FFA733</Color>
+    <Color x:Key="PrimarySoftLight">#E3EFFC</Color>
+    <Color x:Key="PrimarySoftDark">#172A40</Color>
+    <Color x:Key="PrimaryEdgeLight">#BCD6F4</Color>
+    <Color x:Key="PrimaryEdgeDark">#2F5B8C</Color>
+    <Color x:Key="Secondary">#E3EFFC</Color>
+    <Color x:Key="SecondaryDarkText">#8EBDF5</Color>
     <Color x:Key="Tertiary">#7C4DFF</Color>
-    <Color x:Key="Accent">#FF9600</Color>
-    <Color x:Key="AccentEdge">#CC7800</Color>
+    <Color x:Key="Accent">#3478C4</Color>
+    <Color x:Key="AccentEdge">#265E9F</Color>
 
     <Color x:Key="Success">#8ADB4E</Color>
     <Color x:Key="SuccessEdge">#46A302</Color>
@@ -43,7 +43,7 @@
     <Color x:Key="DangerEdge">#C93B3B</Color>
     <Color x:Key="DangerSoftLight">#FFE3E3</Color>
     <Color x:Key="DangerSoftDark">#4A2327</Color>
-    <Color x:Key="AnswerButton">#F28C0F</Color>
+    <Color x:Key="AnswerButton">#3A7BC8</Color>
 
     <!-- page / card / border / text, light and dark -->
     <Color x:Key="LightBackground">#F3F5F8</Color>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="m3_primary_container">#3A2A12</color>
-    <color name="m3_on_primary_container">#FFD9A6</color>
-    <color name="m3_secondary_container">#3A2A12</color>
-    <color name="m3_on_secondary_container">#FFD9A6</color>
+    <color name="m3_primary_container">#172A40</color>
+    <color name="m3_on_primary_container">#BCD6F4</color>
+    <color name="m3_secondary_container">#172A40</color>
+    <color name="m3_on_secondary_container">#BCD6F4</color>
     <color name="m3_surface">#0C0C0E</color>
     <color name="m3_surface_container">#141417</color>
     <color name="m3_surface_container_high">#1C1C21</color>

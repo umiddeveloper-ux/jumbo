@@ -4,7 +4,7 @@ namespace Jumbo.Controls;
 
 /// <summary>
 /// The wave at the bottom of a printed card: a band with a scalloped upper edge (a row of round hills). Put it under the word of the card.
-/// <see cref="Fill"/> is the colour of the band (the orange of the brand by default), <see cref="Hills"/> the number of hills.
+/// <see cref="Fill"/> is the colour of the band (the orange of the printed card by default), <see cref="Hills"/> the number of hills.
 /// </summary>
 public class WaveView : GraphicsView
 {
@@ -41,7 +41,7 @@ public class WaveView : GraphicsView
             }
             path.LineTo(rect.Width, rect.Height);
             path.Close();
-            canvas.FillColor = owner.Fill ?? ThemePalette.Brand;
+            canvas.FillColor = owner.Fill ?? ThemePalette.WaveOrange;
             canvas.FillPath(path);
         }
     }
