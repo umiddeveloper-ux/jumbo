@@ -34,8 +34,11 @@
                         <Label Text="{u:Tr Key=Rating_Subtitle}" FontSize="14"
                                TextColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}" />
 
-                        <ctl:ChipGroup Items="{Binding Periods}" SelectedKey="{Binding Period, Mode=TwoWay}" />
-                        <ctl:ChipGroup Items="{Binding Scopes}" SelectedKey="{Binding Scope, Mode=TwoWay}" />
+                        <!-- the period on the left as two icons (a calendar with 7 / with the infinity sign), the scope on the right as one list: like the website -->
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <ctl:PeriodToggle SelectedKey="{Binding Period, Mode=TwoWay}" VerticalOptions="Center" />
+                            <ctl:ScopeSelect Grid.Column="1" ScopeKey="{Binding Scope}" Text="{Binding ScopeText}" Command="{Binding ChooseScopeCommand}" />
+                        </Grid>
 
                         <!-- my place -->
                         <Border Style="{StaticResource CardStyle}" StrokeShape="RoundRectangle 22" Padding="16,12"

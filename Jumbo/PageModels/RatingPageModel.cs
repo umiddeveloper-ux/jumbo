@@ -78,8 +78,10 @@ public partial class RatingPageModel : ObservableObject
     [ObservableProperty] private RatingRow? _pinned;           // the player's own place when it is below the shown ones
 
     public ObservableCollection<RatingRow> Rows { get; } = [];
-    public IList<ChipItem> Periods { get; private set; } = [];
     public IList<ChipItem> Scopes { get; private set; } = [];
+
+    // the name of the chosen scope (shown in the list at the right of the period icons)
+    public string ScopeText => Scopes.FirstOrDefault(s => s.Key == Scope)?.Text ?? string.Empty;
 
     public RatingPageModel(LpApiClient apiClient, ModalErrorHandler errorHandler)
     {
@@ -93,14 +95,22 @@ public partial class RatingPageModel : ObservableObject
 
     private void BuildChips()
     {
-        Periods = [new ChipItem("week", "📅 7 · " + T("Rating_Week")), new ChipItem("all", "📅 ∞ · " + T("Rating_AllTime"))];
         Scopes = [new ChipItem("team", T("Rating_ScopeTeam")), new ChipItem("school", T("Rating_ScopeSchool")),
                   new ChipItem("region", T("Rating_ScopeRegion")), new ChipItem("all", T("Rating_ScopeAll"))];
-        OnPropertyChanged(nameof(Periods));
         OnPropertyChanged(nameof(Scopes));
+        OnPropertyChanged(nameof(ScopeText));
     }
 
-    partial void OnScopeChanged(string value) { if (_started) _ = LoadAsync(); }
+    // The scope is one list (the website's select box): a tap opens the names, the choice loads that ranking.
+    [RelayCommand]
+    private async Task ChooseScope()
+    {
+        string? picked = await Shell.Current.DisplayActionSheetAsync(T("Rating_ScopeLabel"), T("Common_Cancel"), null, Scopes.Select(s => s.Text).ToArray());
+        var item = Scopes.FirstOrDefault(s => s.Text == picked);
+        if (item is not null) Scope = item.Key;
+    }
+
+    partial void OnScopeChanged(string value) { OnPropertyChanged(nameof(ScopeText)); if (_started) _ = LoadAsync(); }
     partial void OnPeriodChanged(string value) { if (_started) _ = LoadAsync(); }
 
     [RelayCommand]
