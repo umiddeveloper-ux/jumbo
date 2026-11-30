@@ -3735,4 +3735,43 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Tap this picture first, then the others in the same order</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>This is the right answer. Tap it</value></data>
   <data name="Hint_StepsHelp" xml:space="preserve"><value>Helps: 50/50 removes two wrong answers, 👥 shows the crowd’s vote</value></data>
+  <data name="Advisor_Title" xml:space="preserve"><value>Jumbo’s advice</value></data>
+  <data name="Advisor_Ask" xml:space="preserve"><value>Ask Jumbo</value></data>
+  <data name="Advisor_Placeholder" xml:space="preserve"><value>Type a question…</value></data>
+  <data name="Advisor_Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Advisor_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Advisor_Error" xml:space="preserve"><value>Could not reach Jumbo. Please try again.</value></data>
+  <data name="Advisor_Teaser" xml:space="preserve"><value>Jumbo’s adviser: personal tips on your learning in the Gold version</value></data>
+  <data name="Advisor_TeaserLink" xml:space="preserve"><value>Learn more</value></data>
+  <data name="Advisor_Greeting" xml:space="preserve"><value>Hi! Here is what I advise.</value></data>
+  <data name="Advisor_Thanks" xml:space="preserve"><value>You are welcome! I am always here.</value></data>
+  <data name="Advisor_Unknown" xml:space="preserve"><value>I only understand questions about learning so far. Tap a button:</value></data>
+  <data name="Advisor_Intent_plan" xml:space="preserve"><value>What to do today?</value></data>
+  <data name="Advisor_Intent_repeat" xml:space="preserve"><value>What to repeat?</value></data>
+  <data name="Advisor_Intent_progress" xml:space="preserve"><value>How am I doing?</value></data>
+  <data name="Advisor_Intent_next" xml:space="preserve"><value>Next topic</value></data>
+  <data name="Advisor_Intent_tips" xml:space="preserve"><value>Give me a tip</value></data>
+  <data name="Advisor_welcome" xml:space="preserve"><value>Let us start! The first topic is waiting for you.</value></data>
+  <data name="Advisor_welcome_topic" xml:space="preserve"><value>Let us start! Open book {0}, topic {1}.</value></data>
+  <data name="Advisor_goal_done" xml:space="preserve"><value>Today’s goal is done. Well done!</value></data>
+  <data name="Advisor_goal_done_streak" xml:space="preserve"><value>Today’s goal is done, streak: {0} days. Well done!</value></data>
+  <data name="Advisor_goal_close" xml:space="preserve"><value>Words left for today’s goal: {0}. Almost there!</value></data>
+  <data name="Advisor_goal_start" xml:space="preserve"><value>Nothing learned today yet. Today’s goal: {0} words. Shall we start?</value></data>
+  <data name="Advisor_streak_risk" xml:space="preserve"><value>Your streak ({0} days) ends today! Learn a few words to keep it.</value></data>
+  <data name="Advisor_comeback" xml:space="preserve"><value>You have been away for {0} days. Let us start easy: learn a few words.</value></data>
+  <data name="Advisor_repeat_words" xml:space="preserve"><value>These are the words you practised least: {0}. Play them once more.</value></data>
+  <data name="Advisor_next_topic" xml:space="preserve"><value>Up next: book {0}, topic {1}.</value></data>
+  <data name="Advisor_book_almost" xml:space="preserve"><value>Book {1} is almost done: {0}%. A little more!</value></data>
+  <data name="Advisor_week_up" xml:space="preserve"><value>More words than last week: {0} against {1}. Keep it up!</value></data>
+  <data name="Advisor_week_down" xml:space="preserve"><value>Fewer words than last week: {0} against {1}. Try to get your pace back.</value></data>
+  <data name="Advisor_raise_goal" xml:space="preserve"><value>Goal met on {0} days this week. Maybe try a bigger goal: {1} words?</value></data>
+  <data name="Advisor_level_test" xml:space="preserve"><value>Take the level test and I can pick better where you should learn.</value></data>
+  <data name="Advisor_placement_book" xml:space="preserve"><value>The level test suggests book {0}, and you are in book {1}. Take a look at it.</value></data>
+  <data name="Advisor_praise" xml:space="preserve"><value>Words learned: {0}. All is going well, keep it up!</value></data>
+  <data name="Advisor_progress" xml:space="preserve"><value>Words learned: {0}, that is {1}% of the course.</value></data>
+  <data name="Advisor_streak" xml:space="preserve"><value>Streak: {0} days in a row. Do not stop!</value></data>
+  <data name="Advisor_tip_1" xml:space="preserve"><value>A little every day beats a lot once a week: that is how words stay in memory.</value></data>
+  <data name="Advisor_tip_2" xml:space="preserve"><value>Say the word aloud and listen to it. The game “Listen and find” helps with that.</value></data>
+  <data name="Advisor_tip_3" xml:space="preserve"><value>Repeat yesterday’s words before the new ones: that makes them stick for long.</value></data>
+  <data name="Advisor_tip_4" xml:space="preserve"><value>The game “Remember the order” trains your memory. Try it when the words are already familiar.</value></data>
 </root>

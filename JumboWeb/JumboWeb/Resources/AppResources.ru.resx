@@ -3735,4 +3735,43 @@
   <data name="Hint_SeqCards" xml:space="preserve"><value>Нажми на эту картинку первой, потом на остальные в том же порядке</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Вот правильный ответ. Нажми на него</value></data>
   <data name="Hint_StepsHelp" xml:space="preserve"><value>Подсказки: 50/50 убирает два лишних ответа, 👥 показывает мнение зала</value></data>
+  <data name="Advisor_Title" xml:space="preserve"><value>Совет от Jumbo</value></data>
+  <data name="Advisor_Ask" xml:space="preserve"><value>Спросить Jumbo</value></data>
+  <data name="Advisor_Placeholder" xml:space="preserve"><value>Напиши вопрос…</value></data>
+  <data name="Advisor_Send" xml:space="preserve"><value>Отправить</value></data>
+  <data name="Advisor_Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Advisor_Error" xml:space="preserve"><value>Не получилось связаться с Jumbo. Попробуй ещё раз.</value></data>
+  <data name="Advisor_Teaser" xml:space="preserve"><value>Советчик Jumbo: личные советы по твоей учёбе в золотой версии</value></data>
+  <data name="Advisor_TeaserLink" xml:space="preserve"><value>Узнать больше</value></data>
+  <data name="Advisor_Greeting" xml:space="preserve"><value>Привет! Вот что я советую.</value></data>
+  <data name="Advisor_Thanks" xml:space="preserve"><value>Пожалуйста! Я всегда рядом.</value></data>
+  <data name="Advisor_Unknown" xml:space="preserve"><value>Я пока понимаю вопросы только об учёбе. Нажми на кнопку:</value></data>
+  <data name="Advisor_Intent_plan" xml:space="preserve"><value>Что делать сегодня?</value></data>
+  <data name="Advisor_Intent_repeat" xml:space="preserve"><value>Что повторить?</value></data>
+  <data name="Advisor_Intent_progress" xml:space="preserve"><value>Как мои успехи?</value></data>
+  <data name="Advisor_Intent_next" xml:space="preserve"><value>Следующая тема</value></data>
+  <data name="Advisor_Intent_tips" xml:space="preserve"><value>Дай совет</value></data>
+  <data name="Advisor_welcome" xml:space="preserve"><value>Давай начнём! Первая тема уже ждёт тебя.</value></data>
+  <data name="Advisor_welcome_topic" xml:space="preserve"><value>Давай начнём! Открой книгу {0}, тема {1}.</value></data>
+  <data name="Advisor_goal_done" xml:space="preserve"><value>Цель на сегодня выполнена. Молодец!</value></data>
+  <data name="Advisor_goal_done_streak" xml:space="preserve"><value>Цель на сегодня выполнена, серия: {0} дн. Молодец!</value></data>
+  <data name="Advisor_goal_close" xml:space="preserve"><value>До цели на сегодня осталось слов: {0}. Совсем чуть-чуть!</value></data>
+  <data name="Advisor_goal_start" xml:space="preserve"><value>Сегодня ещё ничего не выучено. Цель дня: слов — {0}. Начнём?</value></data>
+  <data name="Advisor_streak_risk" xml:space="preserve"><value>Твоя серия ({0} дн.) прервётся сегодня! Выучи несколько слов, чтобы сохранить её.</value></data>
+  <data name="Advisor_comeback" xml:space="preserve"><value>Тебя не было {0} дн. Давай вернёмся с лёгкого: выучи несколько слов.</value></data>
+  <data name="Advisor_repeat_words" xml:space="preserve"><value>Эти слова ты повторял реже всего: {0}. Сыграй в них ещё раз.</value></data>
+  <data name="Advisor_next_topic" xml:space="preserve"><value>Дальше: книга {0}, тема {1}.</value></data>
+  <data name="Advisor_book_almost" xml:space="preserve"><value>Книга {1} почти пройдена: {0}%. Ещё немного!</value></data>
+  <data name="Advisor_week_up" xml:space="preserve"><value>На этой неделе слов больше, чем на прошлой: {0} против {1}. Так держать!</value></data>
+  <data name="Advisor_week_down" xml:space="preserve"><value>На этой неделе слов меньше, чем на прошлой: {0} против {1}. Попробуй вернуть темп.</value></data>
+  <data name="Advisor_raise_goal" xml:space="preserve"><value>Цель выполнена дней за неделю: {0}. Может, поставишь цель побольше: {1} слов?</value></data>
+  <data name="Advisor_level_test" xml:space="preserve"><value>Пройди тест уровня, и я точнее подберу, с чего тебе учиться.</value></data>
+  <data name="Advisor_placement_book" xml:space="preserve"><value>Тест уровня советует книгу {0}, а ты сейчас в книге {1}. Загляни в неё.</value></data>
+  <data name="Advisor_praise" xml:space="preserve"><value>Выучено слов: {0}. Всё идёт хорошо, так держать!</value></data>
+  <data name="Advisor_progress" xml:space="preserve"><value>Выучено слов: {0}, это {1}% курса.</value></data>
+  <data name="Advisor_streak" xml:space="preserve"><value>Серия: {0} дн. подряд. Не останавливайся!</value></data>
+  <data name="Advisor_tip_1" xml:space="preserve"><value>Лучше понемногу каждый день, чем много раз в неделю: так слова остаются в памяти.</value></data>
+  <data name="Advisor_tip_2" xml:space="preserve"><value>Произноси слово вслух и слушай его. В этом помогает игра «Слушай и найди».</value></data>
+  <data name="Advisor_tip_3" xml:space="preserve"><value>Перед новыми словами повтори вчерашние: так они запоминаются надолго.</value></data>
+  <data name="Advisor_tip_4" xml:space="preserve"><value>Игра «Запомни порядок» тренирует память. Попробуй её, когда слова уже знакомы.</value></data>
 </root>

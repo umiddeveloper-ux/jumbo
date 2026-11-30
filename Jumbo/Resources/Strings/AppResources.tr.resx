@@ -1926,4 +1926,43 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Önce bu resme dokun, sonra diğerlerine aynı sırayla</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>Doğru cevap bu. Ona dokun</value></data>
   <data name="Hint_StepsHelp" xml:space="preserve"><value>Yardımlar: 50/50 iki yanlış cevabı kaldırır, 👥 seyircilerin oyunu gösterir</value></data>
+  <data name="Advisor_Title" xml:space="preserve"><value>Jumbo’dan tavsiye</value></data>
+  <data name="Advisor_Ask" xml:space="preserve"><value>Jumbo’ya sor</value></data>
+  <data name="Advisor_Placeholder" xml:space="preserve"><value>Bir soru yaz…</value></data>
+  <data name="Advisor_Send" xml:space="preserve"><value>Gönder</value></data>
+  <data name="Advisor_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Advisor_Error" xml:space="preserve"><value>Jumbo’ya ulaşılamadı. Lütfen tekrar dene.</value></data>
+  <data name="Advisor_Teaser" xml:space="preserve"><value>Jumbo danışmanı: öğrenmene özel tavsiyeler altın sürümde</value></data>
+  <data name="Advisor_TeaserLink" xml:space="preserve"><value>Daha fazla bilgi</value></data>
+  <data name="Advisor_Greeting" xml:space="preserve"><value>Merhaba! İşte tavsiyem.</value></data>
+  <data name="Advisor_Thanks" xml:space="preserve"><value>Rica ederim! Her zaman yanındayım.</value></data>
+  <data name="Advisor_Unknown" xml:space="preserve"><value>Şimdilik sadece öğrenmeyle ilgili soruları anlıyorum. Bir düğmeye dokun:</value></data>
+  <data name="Advisor_Intent_plan" xml:space="preserve"><value>Bugün ne yapayım?</value></data>
+  <data name="Advisor_Intent_repeat" xml:space="preserve"><value>Neyi tekrar edeyim?</value></data>
+  <data name="Advisor_Intent_progress" xml:space="preserve"><value>Nasıl gidiyorum?</value></data>
+  <data name="Advisor_Intent_next" xml:space="preserve"><value>Sonraki konu</value></data>
+  <data name="Advisor_Intent_tips" xml:space="preserve"><value>Tavsiye ver</value></data>
+  <data name="Advisor_welcome" xml:space="preserve"><value>Hadi başlayalım! İlk konu seni bekliyor.</value></data>
+  <data name="Advisor_welcome_topic" xml:space="preserve"><value>Hadi başlayalım! {0}. kitap, {1}. konuyu aç.</value></data>
+  <data name="Advisor_goal_done" xml:space="preserve"><value>Bugünkü hedef tamam. Aferin!</value></data>
+  <data name="Advisor_goal_done_streak" xml:space="preserve"><value>Bugünkü hedef tamam, seri: {0} gün. Aferin!</value></data>
+  <data name="Advisor_goal_close" xml:space="preserve"><value>Bugünkü hedefe kalan kelime: {0}. Çok az kaldı!</value></data>
+  <data name="Advisor_goal_start" xml:space="preserve"><value>Bugün henüz bir şey öğrenilmedi. Günün hedefi: {0} kelime. Başlayalım mı?</value></data>
+  <data name="Advisor_streak_risk" xml:space="preserve"><value>Serin ({0} gün) bugün bitiyor! Korumak için birkaç kelime öğren.</value></data>
+  <data name="Advisor_comeback" xml:space="preserve"><value>{0} gündür yoktun. Kolay başlayalım: birkaç kelime öğren.</value></data>
+  <data name="Advisor_repeat_words" xml:space="preserve"><value>En az çalıştığın kelimeler: {0}. Onları bir kez daha oyna.</value></data>
+  <data name="Advisor_next_topic" xml:space="preserve"><value>Sırada: {0}. kitap, {1}. konu.</value></data>
+  <data name="Advisor_book_almost" xml:space="preserve"><value>{1}. kitap neredeyse bitti: %{0}. Biraz daha!</value></data>
+  <data name="Advisor_week_up" xml:space="preserve"><value>Bu hafta geçen haftadan fazla kelime: {1} yerine {0}. Böyle devam!</value></data>
+  <data name="Advisor_week_down" xml:space="preserve"><value>Bu hafta geçen haftadan az kelime: {1} yerine {0}. Temponu geri kazanmaya çalış.</value></data>
+  <data name="Advisor_raise_goal" xml:space="preserve"><value>Bu hafta {0} gün hedefi tamamladın. Belki daha büyük bir hedef koyarsın: {1} kelime?</value></data>
+  <data name="Advisor_level_test" xml:space="preserve"><value>Seviye testini çöz, nereden öğrenmen gerektiğini daha iyi seçeyim.</value></data>
+  <data name="Advisor_placement_book" xml:space="preserve"><value>Seviye testi {0}. kitabı öneriyor, sen ise {1}. kitaptasın. Ona bir göz at.</value></data>
+  <data name="Advisor_praise" xml:space="preserve"><value>Öğrenilen kelime: {0}. Her şey yolunda, böyle devam!</value></data>
+  <data name="Advisor_progress" xml:space="preserve"><value>Öğrenilen kelime: {0}, bu kursun %{1}’i.</value></data>
+  <data name="Advisor_streak" xml:space="preserve"><value>Seri: art arda {0} gün. Durma!</value></data>
+  <data name="Advisor_tip_1" xml:space="preserve"><value>Haftada bir çok değil, her gün biraz daha iyi: kelimeler böyle akılda kalır.</value></data>
+  <data name="Advisor_tip_2" xml:space="preserve"><value>Kelimeyi yüksek sesle söyle ve dinle. «Dinle ve bul» oyunu bunda yardımcı olur.</value></data>
+  <data name="Advisor_tip_3" xml:space="preserve"><value>Yeni kelimelerden önce dünkü kelimeleri tekrar et: böylece uzun süre akılda kalırlar.</value></data>
+  <data name="Advisor_tip_4" xml:space="preserve"><value>«Sırayı hatırla» oyunu hafızanı çalıştırır. Kelimeler tanıdık olunca dene.</value></data>
 </root>

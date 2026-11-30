@@ -1,0 +1,140 @@
+@using Jumbo.Shared
+@using Jumbo.Shared.Dtos
+@using JumboWeb.Services
+@implements IAsyncDisposable
+@inject LpApiClient ApiClient
+@inject AppLocalizer Loc
+@inject IJSRuntime JS
+
+@* The chat with Jumbo (Gold version). The learner taps a button or types a question; the server understands it (api/advisor/ask: rules + a small
+   ML.NET model on our server) and answers with advice, which is turned into sentences here (Jumbo.Shared.AdvisorTexts). Nothing is kept: the messages
+   live only while the window is open. *@
+@if (Open)
+{
+    <div class="adv-overlay" @onclick="CloseAsync">
+        <div class="adv-chat" role="dialog" aria-modal="true" aria-labelledby="adv-title" @onclick:stopPropagation>
+            <div class="adv-head">
+                <span class="adv-head-tiger"><Tiger Head="true" Size="46" /></span>
+                <h2 id="adv-title" class="adv-head-title">@Loc["Advisor_Title"]</h2>
+                <button type="button" class="adv-x" aria-label="@Loc["Advisor_Close"]" title="@Loc["Advisor_Close"]" @onclick="CloseAsync">×</button>
+            </div>
+
+            <div id="adv-msgs" class="adv-msgs" role="log" aria-live="polite">
+                @foreach (var m in _messages)
+                {
+                    <div class="adv-msg @(m.FromUser ? "user" : "bot")">
+                        @foreach (var line in m.Lines)
+                        {
+                            <p>@line</p>
+                        }
+                    </div>
+                }
+                @if (_busy)
+                {
+                    <div class="adv-msg bot adv-typing" aria-hidden="true"><span></span><span></span><span></span></div>
+                }
+            </div>
+
+            <div class="adv-chips">
+                @foreach (var intent in _buttons)
+                {
+                    var i = intent;
+                    <button type="button" class="adv-chip" disabled="@_busy" @onclick="() => AskAsync(i, Loc[AdvisorTexts.IntentKey(i)])">@Loc[AdvisorTexts.IntentKey(i)]</button>
+                }
+            </div>
+
+            <form class="adv-form" @onsubmit="SendAsync" @onsubmit:preventDefault="true">
+                <input id="adv-input" class="lp-input adv-input" maxlength="@AdvisorCodes.MaxQuestionLength" autocomplete="off"
+                       placeholder="@Loc["Advisor_Placeholder"]" @bind="_text" @bind:event="oninput" />
+                <button type="submit" class="lp-btn adv-send" disabled="@(_busy || string.IsNullOrWhiteSpace(_text))">@Loc["Advisor_Send"]</button>
+            </form>
+        </div>
+    </div>
+}
+
+@code {
+    private record Message(bool FromUser, List<string> Lines);
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private readonly List<Message> _messages = [];
+    private List<string> _buttons = [.. AdvisorIntents.Buttons];
+    private string _text = string.Empty;
+    private bool _busy;
+    private bool _started;          // the greeting of this opening was asked
+    private bool _jsOpen;
+    private bool _scroll;
+    private DotNetObjectReference<AdvisorChat>? _ref;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Open && !_started)
+        {
+            _started = true;
+            await AskAsync(AdvisorIntents.Greeting, null);
+        }
+        else if (!Open) { _started = false; _messages.Clear(); _text = string.Empty; }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Open && !_jsOpen)
+        {
+            _jsOpen = true;
+            _ref ??= DotNetObjectReference.Create(this);
+            try { await JS.InvokeVoidAsync("lp.advisor.open", _ref); } catch { }
+        }
+        else if (!Open && _jsOpen)
+        {
+            _jsOpen = false;
+            try { await JS.InvokeVoidAsync("lp.advisor.close"); } catch { }
+        }
+        if (_scroll)
+        {
+            _scroll = false;
+            try { await JS.InvokeVoidAsync("lp.advisor.scrollEnd"); } catch { }
+        }
+    }
+
+    private Task SendAsync()
+    {
+        var text = _text.Trim();
+        if (text.Length == 0 || _busy) return Task.CompletedTask;
+        _text = string.Empty;
+        return AskAsync(text, text);
+    }
+
+    // shown: what the learner sees as his own message (null = nothing, the first greeting)
+    private async Task AskAsync(string text, string? shown)
+    {
+        if (_busy) return;
+        if (shown is not null) _messages.Add(new Message(true, [shown]));
+        _busy = true;
+        _scroll = true;
+        StateHasChanged();
+
+        var answer = await ApiClient.AskAdvisorAsync(text);
+        var lines = new List<string>();
+        if (answer is null) lines.Add(Loc["Advisor_Error"]);
+        else
+        {
+            if (AdvisorTexts.Lead(answer.Intent) is { } lead) lines.Add(Loc[lead]);
+            lines.AddRange(answer.Items.Select(a => AdvisorTexts.Format(a, key => Loc[key])).Where(s => s.Length > 0));
+            if (answer.Suggestions.Count > 0) _buttons = answer.Suggestions;
+        }
+        if (lines.Count > 0) _messages.Add(new Message(false, lines));
+        _busy = false;
+        _scroll = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task CloseAsync() => await OnClose.InvokeAsync();
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_jsOpen) { try { await JS.InvokeVoidAsync("lp.advisor.close"); } catch { } }
+        _ref?.Dispose();
+    }
+}

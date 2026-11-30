@@ -463,6 +463,23 @@
                     this._onKey = null; this._ref = null;
                 }
             },
+            // The chat with Jumbo (Gold adviser): the page does not scroll behind it, Esc closes it, the field is focused, the list scrolls to the last message.
+            advisor: {
+                _ref: null, _onKey: null,
+                open: function (ref) {
+                    this._ref = ref;
+                    document.body.style.overflow = "hidden";
+                    this._onKey = function (e) { if (e.key === "Escape" && lp.advisor._ref) lp.advisor._ref.invokeMethodAsync("CloseAsync"); };
+                    document.addEventListener("keydown", this._onKey);
+                    var i = document.getElementById("adv-input"); if (i) i.focus();
+                },
+                close: function () {
+                    document.body.style.overflow = "";
+                    if (this._onKey) document.removeEventListener("keydown", this._onKey);
+                    this._onKey = null; this._ref = null;
+                },
+                scrollEnd: function () { var el = document.getElementById("adv-msgs"); if (el) el.scrollTop = el.scrollHeight; }
+            },
             focusExamInput: function (i) {
                 var el = document.querySelectorAll('.exam-quiz-input')[i];
                 if (el) el.focus();

@@ -1925,4 +1925,43 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Hint_SeqCards" xml:space="preserve"><value>Avval shu rasmni bos, keyin qolganlarini xuddi shu tartibda</value></data>
   <data name="Hint_StepsAnswers" xml:space="preserve"><value>To‘g‘ri javob shu. Uni bos</value></data>
   <data name="Hint_StepsHelp" xml:space="preserve"><value>Yordam: 50/50 ikkita ortiqcha javobni olib tashlaydi, 👥 zal fikrini ko‘rsatadi</value></data>
+  <data name="Advisor_Title" xml:space="preserve"><value>Jumbodan maslahat</value></data>
+  <data name="Advisor_Ask" xml:space="preserve"><value>Jumbodan so‘rash</value></data>
+  <data name="Advisor_Placeholder" xml:space="preserve"><value>Savol yozing…</value></data>
+  <data name="Advisor_Send" xml:space="preserve"><value>Yuborish</value></data>
+  <data name="Advisor_Close" xml:space="preserve"><value>Yopish</value></data>
+  <data name="Advisor_Error" xml:space="preserve"><value>Jumbo bilan bog‘lanib bo‘lmadi. Yana urinib ko‘ring.</value></data>
+  <data name="Advisor_Teaser" xml:space="preserve"><value>Jumbo maslahatchisi: o‘qishingiz bo‘yicha shaxsiy maslahatlar oltin versiyada</value></data>
+  <data name="Advisor_TeaserLink" xml:space="preserve"><value>Batafsil</value></data>
+  <data name="Advisor_Greeting" xml:space="preserve"><value>Salom! Mana mening maslahatim.</value></data>
+  <data name="Advisor_Thanks" xml:space="preserve"><value>Marhamat! Men doim yoningizdaman.</value></data>
+  <data name="Advisor_Unknown" xml:space="preserve"><value>Men hozircha faqat o‘qish haqidagi savollarni tushunaman. Tugmani bosing:</value></data>
+  <data name="Advisor_Intent_plan" xml:space="preserve"><value>Bugun nima qilaman?</value></data>
+  <data name="Advisor_Intent_repeat" xml:space="preserve"><value>Nimani takrorlay?</value></data>
+  <data name="Advisor_Intent_progress" xml:space="preserve"><value>Natijalarim qanday?</value></data>
+  <data name="Advisor_Intent_next" xml:space="preserve"><value>Keyingi mavzu</value></data>
+  <data name="Advisor_Intent_tips" xml:space="preserve"><value>Maslahat bering</value></data>
+  <data name="Advisor_welcome" xml:space="preserve"><value>Boshlaymiz! Birinchi mavzu sizni kutmoqda.</value></data>
+  <data name="Advisor_welcome_topic" xml:space="preserve"><value>Boshlaymiz! {0}-kitob, {1}-mavzuni oching.</value></data>
+  <data name="Advisor_goal_done" xml:space="preserve"><value>Bugungi maqsad bajarildi. Barakalla!</value></data>
+  <data name="Advisor_goal_done_streak" xml:space="preserve"><value>Bugungi maqsad bajarildi, seriya: {0} kun. Barakalla!</value></data>
+  <data name="Advisor_goal_close" xml:space="preserve"><value>Bugungi maqsadgacha so‘zlar qoldi: {0}. Oz qoldi!</value></data>
+  <data name="Advisor_goal_start" xml:space="preserve"><value>Bugun hali hech narsa o‘rganilmadi. Kun maqsadi: {0} ta so‘z. Boshlaymizmi?</value></data>
+  <data name="Advisor_streak_risk" xml:space="preserve"><value>Seriyangiz ({0} kun) bugun uziladi! Uni saqlash uchun bir nechta so‘z o‘rganing.</value></data>
+  <data name="Advisor_comeback" xml:space="preserve"><value>Siz {0} kun yo‘q edingiz. Oson boshlaymiz: bir nechta so‘z o‘rganing.</value></data>
+  <data name="Advisor_repeat_words" xml:space="preserve"><value>Bu so‘zlarni eng kam takrorlagansiz: {0}. Ularni yana o‘ynang.</value></data>
+  <data name="Advisor_next_topic" xml:space="preserve"><value>Keyingisi: {0}-kitob, {1}-mavzu.</value></data>
+  <data name="Advisor_book_almost" xml:space="preserve"><value>{1}-kitob deyarli tugadi: {0}%. Yana ozgina!</value></data>
+  <data name="Advisor_week_up" xml:space="preserve"><value>Bu hafta o‘tgan haftadan ko‘proq so‘z: {0} ga qarshi {1}. Shunday davom eting!</value></data>
+  <data name="Advisor_week_down" xml:space="preserve"><value>Bu hafta o‘tgan haftadan kamroq so‘z: {0} ga qarshi {1}. Sur’atni qaytarishga harakat qiling.</value></data>
+  <data name="Advisor_raise_goal" xml:space="preserve"><value>Bu hafta maqsad {0} kun bajarildi. Balki kattaroq maqsad qo‘yarsiz: {1} ta so‘z?</value></data>
+  <data name="Advisor_level_test" xml:space="preserve"><value>Daraja testini topshiring, men nimadan o‘rganishni aniqroq tanlayman.</value></data>
+  <data name="Advisor_placement_book" xml:space="preserve"><value>Daraja testi {0}-kitobni tavsiya qiladi, siz esa {1}-kitobdasiz. Unga qarab ko‘ring.</value></data>
+  <data name="Advisor_praise" xml:space="preserve"><value>O‘rganilgan so‘zlar: {0}. Hammasi yaxshi, shunday davom eting!</value></data>
+  <data name="Advisor_progress" xml:space="preserve"><value>O‘rganilgan so‘zlar: {0}, bu kursning {1}% i.</value></data>
+  <data name="Advisor_streak" xml:space="preserve"><value>Seriya: ketma-ket {0} kun. To‘xtamang!</value></data>
+  <data name="Advisor_tip_1" xml:space="preserve"><value>Haftada bir marta ko‘p emas, har kuni ozgina yaxshi: shunda so‘zlar xotirada qoladi.</value></data>
+  <data name="Advisor_tip_2" xml:space="preserve"><value>So‘zni ovoz chiqarib ayting va tinglang. Buning uchun «Eshit va top» o‘yini yordam beradi.</value></data>
+  <data name="Advisor_tip_3" xml:space="preserve"><value>Yangi so‘zlardan oldin kechagilarini takrorlang: shunda ular uzoq eslab qolinadi.</value></data>
+  <data name="Advisor_tip_4" xml:space="preserve"><value>«Tartibni eslab qol» o‘yini xotirani mashq qildiradi. So‘zlar tanish bo‘lganda sinab ko‘ring.</value></data>
 </root>

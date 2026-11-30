@@ -61,6 +61,15 @@ public partial class DashboardPageModel : ObservableObject
     private RatingSummary? _rating;
     private bool _ratingLoaded;
 
+    // ── Jumbo's advice (the Gold version: api/advisor/advice; nothing is drawn for the other versions) ──
+    [ObservableProperty]
+    private bool _hasAdvice;
+
+    [ObservableProperty]
+    private string _adviceText = string.Empty;
+
+    private List<Jumbo.Shared.Dtos.AdviceDto> _advice = [];
+
     // ── continue card ──
     [ObservableProperty]
     private bool _hasContinue;
@@ -241,8 +250,36 @@ public partial class DashboardPageModel : ObservableObject
     private int PartsOf(Subject s) => _progress.TryGetValue(s.SubjectId, out var p) ? p.PartsDone : 0;
 
     /// <summary>Texts that depend on the app language (rebuilt on load and on a language switch).</summary>
+    // The advice of the Gold adviser: the first (most useful) piece on the card, the rest is in the chat. Any failure = no card (never an error).
+    private async Task LoadAdviceAsync()
+    {
+        try
+        {
+            if (!Jumbo.Shared.Plans.Advisor(_livesService.Plan)) { _advice = []; ComposeAdvice(); return; }
+            var advice = await _apiClient.GetAdvisorAdviceAsync();
+            _advice = advice?.Items ?? [];
+            ComposeAdvice();
+        }
+        catch { _advice = []; ComposeAdvice(); }
+    }
+
+    private void ComposeAdvice()
+    {
+        var lines = _advice.Take(1).Select(a => Jumbo.Shared.AdvisorTexts.Format(a, LocalizationManager.Get)).Where(s => s.Length > 0).ToList();
+        AdviceText = string.Join("\n", lines);
+        HasAdvice = lines.Count > 0;
+    }
+
+    [RelayCommand]
+    private async Task OpenAdvisor()
+    {
+        if (Shell.Current is null) return;
+        await Shell.Current.Navigation.PushModalAsync(new Jumbo.Pages.AdvisorChatPage(_apiClient), false);
+    }
+
     private void RebuildTexts()
     {
+        ComposeAdvice();
         if (_rating is { } r)
         {
             RatingPlaceText = LocalizationManager.Format("Stats_Place", r.Rank);
@@ -375,5 +412,6 @@ public partial class DashboardPageModel : ObservableObject
         {
             await Refresh();
         }
+        _ = LoadAdviceAsync();          // the plan is known by now (the lives were read with the learner)
     }
 }

@@ -507,6 +507,34 @@ public class LpApiClient(HttpClient http)
         catch (System.Text.Json.JsonException) { return null; }
     }
 
+    /// <summary>The advice of the adviser (Gold version), or null: not a Gold learner, a teacher, an older server, a failure.</summary>
+    public async Task<AdvisorAdviceDto?> GetAdvisorAdviceAsync()
+    {
+        try
+        {
+            using var response = await http.GetAsync("api/advisor/advice");
+            if (response.StatusCode != System.Net.HttpStatusCode.OK) return null;
+            return await response.Content.ReadFromJsonAsync<AdvisorAdviceDto>();
+        }
+        catch (HttpRequestException) { return null; }
+        catch (System.Text.Json.JsonException) { return null; }
+        catch (TaskCanceledException) { return null; }
+    }
+
+    /// <summary>A question to the adviser (typed text, or the name of a chat button); null when it could not be answered.</summary>
+    public async Task<AdvisorAnswerDto?> AskAdvisorAsync(string text)
+    {
+        try
+        {
+            using var response = await http.PostAsJsonAsync("api/advisor/ask", new AdvisorAskRequest { Text = text });
+            if (response.StatusCode != System.Net.HttpStatusCode.OK) return null;
+            return await response.Content.ReadFromJsonAsync<AdvisorAnswerDto>();
+        }
+        catch (HttpRequestException) { return null; }
+        catch (System.Text.Json.JsonException) { return null; }
+        catch (TaskCanceledException) { return null; }
+    }
+
     // Progress
     public async Task<List<UsersWord>> GetUserWordsAsync() =>
         await http.GetFromJsonAsync<List<UsersWord>>("api/progress/words") ?? [];

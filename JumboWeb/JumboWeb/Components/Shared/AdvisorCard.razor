@@ -1,0 +1,61 @@
+@using Jumbo.Shared
+@using Jumbo.Shared.Dtos
+@using JumboWeb.Services
+@inject LpApiClient ApiClient
+@inject UserStateService UserState
+@inject AppLocalizer Loc
+
+@* Jumbo's advice on the home page. A learner with the Gold version in force sees the first two pieces of advice (api/advisor/advice) and a button that
+   opens the chat; any other learner sees a quiet one-line invitation to the page of the versions. Nothing is drawn for teachers and the like, and a failure
+   to get the advice draws nothing at all (a hint is never worth an error). *@
+@if (_state == State.Gold)
+{
+    <section class="adv-card" aria-label="@Loc["Advisor_Title"]">
+        <span class="adv-tiger"><Tiger Head="true" Size="60" /></span>
+        <div class="adv-body">
+            <span class="adv-label">@Loc["Advisor_Title"]</span>
+            @foreach (var item in _items.Take(2))
+            {
+                <p class="adv-text">@AdvisorTexts.Format(item, key => Loc[key])</p>
+            }
+        </div>
+        <button type="button" class="adv-ask" @onclick="() => _chat = true">@Loc["Advisor_Ask"]</button>
+    </section>
+    <AdvisorChat Open="_chat" OnClose="() => _chat = false" />
+}
+else if (_state == State.Teaser)
+{
+    <a class="adv-card adv-teaser" href="/plans">
+        <span class="adv-tiger"><Tiger Head="true" Size="44" /></span>
+        <span class="adv-body"><span class="adv-text">@Loc["Advisor_Teaser"]</span></span>
+        <span class="adv-more">@Loc["Advisor_TeaserLink"] →</span>
+    </a>
+}
+
+@code {
+    private enum State { None, Gold, Teaser }
+
+    private State _state = State.None;
+    private List<AdviceDto> _items = [];
+    private bool _chat;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            await UserState.EnsureLoadedAsync();
+            var user = UserState.CurrentUser;
+            if (user is null || user.Role != Jumbo.Shared.Entities.UserRole.Learner || UserState.HidesLessons) return;
+
+            if (Plans.Advisor(UserState.CurrentPlan))
+            {
+                var advice = await ApiClient.GetAdvisorAdviceAsync();
+                if (advice is { Items.Count: > 0 }) { _items = advice.Items; _state = State.Gold; }
+            }
+            else _state = State.Teaser;
+            StateHasChanged();
+        }
+        catch { /* no advice, no card */ }
+    }
+}

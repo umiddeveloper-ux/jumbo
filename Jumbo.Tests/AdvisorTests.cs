@@ -378,3 +378,56 @@ public class AdvisorApiTests(ApiFactory api) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }
+
+// The words of the adviser: every advice code and every chat button has a text in all four languages of the site, and the numbers fit in.
+public class AdvisorTextsTests
+{
+    private static string ResourcesDir()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "JumboWeb", "JumboWeb", "Resources", "AppResources.resx"))) dir = dir.Parent;
+        return dir is null ? throw new FileNotFoundException("AppResources.resx") : Path.Combine(dir.FullName, "JumboWeb", "JumboWeb", "Resources");
+    }
+
+    private static Dictionary<string, string> Load(string file) =>
+        System.Xml.Linq.XDocument.Load(Path.Combine(ResourcesDir(), file)).Root!.Elements("data")
+            .ToDictionary(e => (string)e.Attribute("name")!, e => (string)e.Element("value")!);
+
+    public static IEnumerable<object[]> Languages() => [["AppResources.resx"], ["AppResources.ru.resx"], ["AppResources.uz.resx"], ["AppResources.tr.resx"]];
+
+    private static IEnumerable<AdviceDto> EveryAdvice()
+    {
+        var codes = typeof(AdvisorCodes).GetFields().Where(f => f.IsLiteral && f.FieldType == typeof(string)).Select(f => (string)f.GetRawConstantValue()!);
+        foreach (var code in codes)
+        {
+            yield return new AdviceDto { Code = code, N = 7, N2 = 3, Words = ["apple", "cat", "dog"], SubjectNumber = 4, SubjectId = 40 };
+            yield return new AdviceDto { Code = code, N = 0, N2 = 0 };      // the shapes with no number (welcome, goal_done)
+        }
+        for (var tip = 1; tip <= AdvisorRules.TipCount; tip++) yield return new AdviceDto { Code = AdvisorCodes.Tip, N = tip };
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Every_advice_has_a_sentence_in_every_language(string file)
+    {
+        var texts = Load(file);
+        foreach (var advice in EveryAdvice())
+        {
+            var sentence = AdvisorTexts.Format(advice, key => texts.TryGetValue(key, out var t) ? t : throw new Xunit.Sdk.XunitException($"{file}: no text for {key}"));
+            if (advice.Code == AdvisorCodes.Tip && advice.N == 0) continue;
+            Assert.False(string.IsNullOrWhiteSpace(sentence), $"{file}: {advice.Code}");
+            Assert.DoesNotContain("{", sentence);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void The_chat_has_all_its_labels_in_every_language(string file)
+    {
+        var texts = Load(file);
+        var keys = AdvisorIntents.Buttons.Select(AdvisorTexts.IntentKey)
+            .Concat(AdvisorIntents.All.Select(AdvisorTexts.Lead).OfType<string>())
+            .Concat(["Advisor_Title", "Advisor_Ask", "Advisor_Placeholder", "Advisor_Send", "Advisor_Close", "Advisor_Error", "Advisor_Teaser", "Advisor_TeaserLink"]);
+        foreach (var key in keys) Assert.True(texts.TryGetValue(key, out var text) && text.Length > 0, $"{file}: {key}");
+    }
+}

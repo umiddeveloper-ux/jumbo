@@ -78,6 +78,22 @@
                         <!-- ── Daily goal + streak ── -->
                         <ctl:DailyCard Data="{Binding Daily}" />
 
+                        <!-- ── Jumbo's advice (the Gold version only): the first lines, a button opens the chat ── -->
+                        <Border Style="{StaticResource InsetCardStyle}" StrokeShape="RoundRectangle 22" Padding="12,10"
+                                IsVisible="{Binding HasAdvice}">
+                            <VerticalStackLayout Spacing="10">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <ctl:TigerView Head="True" Size="52" Mood="wave" VerticalOptions="Start" />
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{u:Tr Key=Advisor_Title}" FontFamily="NunitoExtraBold" FontSize="12"
+                                               TextColor="{DynamicResource PrimaryText}" />
+                                        <Label Text="{Binding AdviceText}" FontFamily="NunitoExtraBold" FontSize="14" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <ctl:ChunkyButton Text="{u:Tr Key=Advisor_Ask}" FontSize="15" Command="{Binding OpenAdvisorCommand}" />
+                            </VerticalStackLayout>
+                        </Border>
+
                         <!-- ── Books and the overall progress under them: one section ── -->
                         <VerticalStackLayout Spacing="6">
                         <Label Text="{u:Tr Key=BooksSection}" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="Level1" />
