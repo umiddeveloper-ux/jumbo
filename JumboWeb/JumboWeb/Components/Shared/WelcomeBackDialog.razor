@@ -131,7 +131,7 @@
     private string LanguageName(string code) => code switch
     {
         "ru" => Loc["WB_LangRu"],
-        "uz" => Loc["WB_LangUz"],
+        "uz" or "uzn" => Loc["WB_LangUz"],
         "tr" => Loc["WB_LangTr"],
         _ => Loc["WB_LangEn"],
     };

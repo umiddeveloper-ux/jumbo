@@ -8,13 +8,15 @@ public static class LocalizationService
     private const string LanguageKey = "selected_language";
 
     /// <summary>Language codes of the app UI, in the order of the Language table (1=en, 2=ru, 3=uz, 4=tr).</summary>
-    public static readonly (string Code, string Name)[] Languages = [("ru", "Русский"), ("en", "English"), ("uz", "O'zbekcha"), ("tr", "Türkçe")];
+    public static readonly (string Code, string Name)[] Languages = [("ru", "Русский"), ("en", "English"), ("uz", "O'zbekcha"), ("uzn", "Özbekça"), ("tr", "Türkçe")];
 
     public static string CurrentCode => Preferences.Default.Get(LanguageKey, "ru");
 
     public static void SetLanguage(string cultureCode)
     {
-        var culture = new CultureInfo(cultureCode);
+        // Uzbek in the new alphabet ("uzn") reads the strings of the Uzbek resx and converts them (LocalizationManager); every other code is a culture of its own
+        LocalizationManager.NewAlphabet = cultureCode == "uzn";
+        var culture = new CultureInfo(cultureCode == "uzn" ? "uz" : cultureCode);
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         AppResources.Culture = culture;

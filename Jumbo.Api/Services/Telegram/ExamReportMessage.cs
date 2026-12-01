@@ -64,6 +64,6 @@ public static class ExamReportMessage
     {
         "week" => TelegramTexts.Get(lang, "examreport_btn_week"),
         "term" => TelegramTexts.Get(lang, "examreport_btn_term"),
-        _ => lang switch { "uz" => "Oy", "en" => "Month", _ => "Месяц" }
+        _ => lang switch { "uz" or "uzn" => "Oy", "en" => "Month", _ => "Месяц" }
     };
 }

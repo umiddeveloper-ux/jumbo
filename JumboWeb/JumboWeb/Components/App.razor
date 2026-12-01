@@ -1,7 +1,7 @@
 ﻿<!DOCTYPE html>
 @using JumboWeb.Services
 @inject SiteCss Css
-<html lang="@_lang" translate="no" data-skin="@(_skinNew ? "new" : null)">
+<html lang="@(_lang == "uzn" ? "uz" : _lang)" translate="no" data-skin="@(_skinNew ? "new" : null)">
 
 <head>
     <meta charset="utf-8" />
@@ -718,7 +718,17 @@
     private IComponentRenderMode RouteMode => new InteractiveServerRenderMode(prerender: Prerender);
 
     // the title and the description of the site for search engines and for the cards of the social networks (a page sets its own title later)
-    private (string Title, string Description) Meta => _lang switch
+    // (Uzbek in the new alphabet: the Uzbek title and description, converted)
+    private (string Title, string Description) Meta
+    {
+        get
+        {
+            var meta = MetaOf(_lang == "uzn" ? "uz" : _lang);
+            return _lang == "uzn" ? (Jumbo.Shared.UzbekAlphabet.ToNew(meta.Title), Jumbo.Shared.UzbekAlphabet.ToNew(meta.Description)) : meta;
+        }
+    }
+
+    private static (string Title, string Description) MetaOf(string lang) => lang switch
     {
         "uz" => ("Jumbo — o‘ynab inglizcha o‘rganamiz", "Jumbo — bolalar uchun bepul sayt va ilova: ingliz tilidagi so‘zlar, o‘yinlar, alifbo va fil Jumbo. Maktabda, uyda va yo‘lda o‘qing."),
         "ru" => ("Jumbo — учим английский играя", "Jumbo — бесплатный сайт и приложение для детей: английские слова, игры, алфавит и слонёнок Jumbo. Занимайтесь в школе, дома и в дороге."),

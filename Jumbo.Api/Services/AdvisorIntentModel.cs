@@ -64,7 +64,8 @@ public class AdvisorIntentModel
                 CharFeatureExtractor = new Microsoft.ML.Transforms.Text.WordBagEstimator.Options { NgramLength = 4 },
                 CaseMode = Microsoft.ML.Transforms.Text.TextNormalizingEstimator.CaseMode.Lower,
             }, nameof(Row.Text)))
-            .Append(ml.MulticlassClassification.Trainers.SdcaMaximumEntropy("Key", "Features"))
+            // one thread on purpose: with several the training is not repeatable and a question near the threshold could be understood on one start and not on the next
+            .Append(ml.MulticlassClassification.Trainers.SdcaMaximumEntropy(new Microsoft.ML.Trainers.SdcaMaximumEntropyMulticlassTrainer.Options { LabelColumnName = "Key", FeatureColumnName = "Features", NumberOfThreads = 1 }))
             .Append(ml.Transforms.Conversion.MapKeyToValue("PredictedLabel"));
 
         var model = pipeline.Fit(data);

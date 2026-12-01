@@ -18,6 +18,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<SeedDataService>();
+builder.Services.AddScoped<UzbekNewService>();     // Uzbek in the new alphabet: the language and the twins of the old Uzbek rows
 builder.Services.AddScoped<DailyProgressService>();
 builder.Services.AddScoped<Jumbo.Api.Services.LivesService>();      // lives and LP: counted here, not in the clients
 builder.Services.AddScoped<RatingService>();
@@ -100,6 +101,9 @@ using (var scope = app.Services.CreateScope())
     // Turkish shares its pictures/translations with the English word of the same number, so it loads only now - after the
     // reload/remove above has put the English books in their final shape. Skips a book whose Turkish words are complete already.
     await seed.LoadTurkishAsync();
+
+    // Uzbek in the new alphabet: twins of the old Uzbek rows (words, examples, awards, market), added only where missing.
+    await scope.ServiceProvider.GetRequiredService<UzbekNewService>().EnsureAsync();
 
     // The pictures of the words also exist as files (/pics/{name}.webp): every picture gets the name of its file.
     await PictureBackfill.RunAsync(db, app.Logger);

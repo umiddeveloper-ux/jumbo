@@ -10,6 +10,9 @@ namespace JumboWeb.Services;
 /// </summary>
 public class AppLocalizer
 {
+    // the converted texts (the strings are a few thousand and never change while the site runs)
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> NewAlphabet = new();
+
     private readonly IStringLocalizer<AppResources> _loc;
     private readonly UserPreferencesService _prefs;
 
@@ -23,13 +26,15 @@ public class AppLocalizer
     {
         get
         {
-            var langCode = _prefs.AppLangId switch { 2 => "ru", 3 => "uz", 4 => "tr", _ => "en" };
+            var newAlphabet = _prefs.AppLangId == Jumbo.Shared.Languages.UzbekNew;      // Uzbek in the new alphabet: the strings of the Uzbek resx, converted by the table
+            var langCode = _prefs.AppLangId switch { 2 => "ru", 3 or 5 => "uz", 4 => "tr", _ => "en" };
             var saved = CultureInfo.CurrentUICulture;
             try
             {
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(langCode);
                 var result = _loc[key];
-                return result.ResourceNotFound ? key : result.Value;
+                if (result.ResourceNotFound) return key;
+                return newAlphabet ? NewAlphabet.GetOrAdd(result.Value, Jumbo.Shared.UzbekAlphabet.ToNew) : result.Value;
             }
             finally
             {

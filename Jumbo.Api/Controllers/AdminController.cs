@@ -276,6 +276,16 @@ public class AdminController(AppDbContext db, ICurrentUserService currentUser, S
         return Ok(new { words = await seedData.ReloadTurkishAsync() });
     }
 
+    // Uzbek in the new alphabet: adds what is missing (after a book was reloaded) and, with ?rewrite=true, makes the text of the existing rows follow the old
+    // Uzbek and SeedData/Books/uzbek-new-fixes.json again. Only text changes; nothing of the learners is touched.
+    [HttpPost("uzbek-new/sync")]
+    public async Task<IActionResult> SyncUzbekNew([FromServices] UzbekNewService uzbekNew, [FromQuery] bool rewrite = false)
+    {
+        var added = await uzbekNew.EnsureAsync();
+        var rewritten = rewrite ? await uzbekNew.ResyncAsync() : 0;
+        return Ok(new { added, rewritten });
+    }
+
     // Removes one book from the database (topics, words, pictures, learners' progress in it). Needs ?confirm=true on purpose.
     [HttpDelete("books/{bookNumber:int}")]
     public async Task<IActionResult> RemoveBook(int bookNumber, [FromQuery] bool confirm = false)

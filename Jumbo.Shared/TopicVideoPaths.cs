@@ -11,7 +11,7 @@ public static class TopicVideoPaths
     public static readonly IReadOnlyList<string> Languages = ["en", "ru", "uz", "tr"];
 
     /// <summary>The code of a language by its id in the Languages table (1 = English, 2 = Russian, 3 = Uzbek, 4 = Turkish); English when unknown.</summary>
-    public static string LanguageCode(int languageId) => languageId switch { 2 => "ru", 3 => "uz", 4 => "tr", _ => "en" };
+    public static string LanguageCode(int languageId) => languageId switch { 2 => "ru", 3 or 5 => "uz", 4 => "tr", _ => "en" };
 
     public static bool IsLanguage(string? code) => code is not null && Languages.Contains(code);
 

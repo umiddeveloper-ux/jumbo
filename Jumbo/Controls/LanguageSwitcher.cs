@@ -40,7 +40,7 @@ public class LanguageSwitcher : Border
         _label.TextColor = (Color)Application.Current!.Resources["PrimaryText"];
     }
 
-    private void Update() => _label.Text = "🌐 " + LocalizationService.CurrentCode.ToUpperInvariant();
+    private void Update() => _label.Text = "🌐 " + (LocalizationService.CurrentCode == "uzn" ? "ÖZ" : LocalizationService.CurrentCode.ToUpperInvariant());
 
     private async Task PickAsync()
     {

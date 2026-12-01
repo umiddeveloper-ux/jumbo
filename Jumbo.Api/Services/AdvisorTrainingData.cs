@@ -33,7 +33,12 @@ public static class AdvisorTrainingData
             "что делать сегодня|план на сегодня|что мне сегодня учить|с чего начать|чем заняться сегодня|что мне делать|дай задание на сегодня|что на сегодня|" +
             "what should i do today|plan for today|what to learn today|where do i start|what now|give me a task for today|what is my plan|what should i study|" +
             "bugun nima qilaman|bugungi reja|bugun nimani o'rganay|nimadan boshlayman|menga bugun vazifa ber|hozir nima qilay|reja ber|nima o'rganay|" +
-            "bugün ne yapmalıyım|bugünün planı|bugün ne öğreneyim|nereden başlayayım|şimdi ne yapayım|bana bugün için görev ver|planım ne|ne çalışayım");
+            "bugün ne yapmalıyım|bugünün planı|bugün ne öğreneyim|nereden başlayayım|şimdi ne yapayım|bana bugün için görev ver|planım ne|ne çalışayım|" +
+            // the same wish in other forms (the endings change the look of the words, the model needs to see them)
+            "что мне нужно сегодня сделать|какие у меня задачи на сегодня|чем мне заняться|что сейчас делать|" +
+            "what do i need to do today|what are my tasks for today|what can i do now|what is there to do today|" +
+            "bugun men nima qilishim lozim|bugun nima qilish kerak|bugun qanday vazifalar bor|bugun nimani qilsam bo'ladi|hozir men nima qilishim kerak edi|nimalarni qilishim kerak|" +
+            "bugün ne yapmam lazım|bugün hangi görevler var|şimdi ne yapabilirim|bugün yapılacak ne var");
 
         Add(AdvisorIntents.Repeat,
             "что повторить|какие слова повторить|я забываю слова|повтори со мной слова|какие слова я плохо знаю|что я забыл|слова для повторения|хочу повторить|" +

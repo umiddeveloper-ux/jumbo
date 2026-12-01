@@ -11,7 +11,7 @@ public class LearningSummaryDto
 
     public int StudyLanguageId { get; set; }
 
-    /// <summary>"en", "ru", "uz" or "tr": the client writes the name of the language in the language of its own screen.</summary>
+    /// <summary>"en", "ru", "uz", "uzn" (Uzbek in the new alphabet) or "tr": the client writes the name of the language in the language of its own screen.</summary>
     public string StudyLanguageCode { get; set; } = "en";
 
     public int LearnedWords { get; set; }

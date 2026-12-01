@@ -6,7 +6,7 @@ namespace Jumbo.Shared;
 /// </summary>
 public static class SpeechLanguages
 {
-    public static string Code(int languageId) => languageId switch { 2 => "ru-RU", 3 => "uz-UZ", 4 => "tr-TR", _ => "en-US" };
+    public static string Code(int languageId) => languageId switch { 2 => "ru-RU", 3 or 5 => "uz-UZ", 4 => "tr-TR", _ => "en-US" };
 
-    public static string Prefix(int languageId) => languageId switch { 2 => "ru", 3 => "uz", 4 => "tr", _ => "en" };
+    public static string Prefix(int languageId) => languageId switch { 2 => "ru", 3 or 5 => "uz", 4 => "tr", _ => "en" };
 }

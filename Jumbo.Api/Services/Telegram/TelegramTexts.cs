@@ -176,6 +176,11 @@ public static class TelegramTexts
 
     public static string Get(string lang, string key, params object[] args)
     {
+        if (lang == "uzn")      // Uzbek in the new alphabet: the Uzbek template converted (the arguments, names of people and schools, are NOT)
+        {
+            var converted = Jumbo.Shared.UzbekAlphabet.ToNew(T[key][1]);
+            return args.Length == 0 ? converted : string.Format(converted, args);
+        }
         var i = Array.IndexOf(Languages, lang);
         if (i < 0) i = 0;
         var text = T[key][i];

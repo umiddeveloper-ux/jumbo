@@ -42,5 +42,5 @@ public static class BookZeroData
     public static string NumberWord(int n) => En[n];
 
     /// <summary>The number in the learner's language (language ids of the site: 2 Russian, 3 Uzbek); null for English.</summary>
-    public static string? NumberTranslation(int n, int languageId) => languageId switch { 2 => Ru[n], 3 => Uz[n], _ => null };
+    public static string? NumberTranslation(int n, int languageId) => languageId switch { 2 => Ru[n], 3 => Uz[n], 5 => UzbekAlphabet.ToNew(Uz[n]), _ => null };
 }

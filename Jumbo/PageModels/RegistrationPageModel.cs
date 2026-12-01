@@ -16,7 +16,7 @@ public partial class RegistrationPageModel : ObservableObject
     private readonly LpApiClient _api;
 
     // The interface/translation languages and the study languages are the same four now that the app has a Turkish interface too.
-    public List<LanguageOption> Languages { get; } = [new("en", "English"), new("ru", "Русский"), new("uz", "O'zbekcha"), new("tr", "Türkçe")];
+    public List<LanguageOption> Languages { get; } = [new("en", "English"), new("ru", "Русский"), new("uz", "O'zbekcha"), new("uzn", "Özbekça"), new("tr", "Türkçe")];
     public List<LanguageOption> StudyLanguages => Languages;
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsStep1), nameof(IsStep2), nameof(IsStep3), nameof(CanGoBack), nameof(IsLastStep), nameof(Progress), nameof(StepTitle), nameof(StepOfText))]

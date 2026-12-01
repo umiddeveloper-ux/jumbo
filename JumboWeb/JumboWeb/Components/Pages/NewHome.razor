@@ -362,7 +362,7 @@
     private static MarkupString Arrow => new(Icon("arrow"));
 
     // the screens of the app: Uzbek for the Uzbek page, Russian for the others (the app has these two sets of pictures)
-    private string Shot(int n) => $"new/app-{(Prefs.AppLangId == 3 ? "uz" : "ru")}-{n}.webp";
+    private string Shot(int n) => $"new/app-{(Jumbo.Shared.Languages.IsUzbek(Prefs.AppLangId) ? "uz" : "ru")}-{n}.webp";
 
     private string ShareUrl => Uri.EscapeDataString(Nav.ToAbsoluteUri("/").ToString());
     private string ShareText => Uri.EscapeDataString(Loc["Foot_ShareText"]);
@@ -404,7 +404,7 @@
         _state = "sending";
         try
         {
-            var lang = Prefs.AppLangId switch { 2 => "ru", 3 => "uz", 4 => "tr", _ => "en" };
+            var lang = Prefs.AppLangId switch { 2 => "ru", 3 or 5 => "uz", 4 => "tr", _ => "en" };
             _state = await ApiClient.SubscribeAsync(_email, lang, _message, _news) ? "done" : "bad";
         }
         catch { _state = "fail"; }

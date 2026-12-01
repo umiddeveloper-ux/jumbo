@@ -105,7 +105,7 @@ else
 
 @code {
     // the number's translation: the signed-in learner's language; a guest gets the language of the page
-    private int _transLangId => UserState.IsRegistered ? Prefs.TransLangId : (Prefs.AppLangId == 3 ? 3 : 2);
+    private int _transLangId => UserState.IsRegistered ? Prefs.TransLangId : (Jumbo.Shared.Languages.IsUzbek(Prefs.AppLangId) ? Prefs.AppLangId : 2);
     private string _active = string.Empty;       // the tile that is being read: "L3" (a letter) or "N7" (a number)
     private string _playing = string.Empty;      // "letters" | "numbers" while "listen to all" runs
     private CancellationTokenSource? _cts;

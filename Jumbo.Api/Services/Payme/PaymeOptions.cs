@@ -104,7 +104,7 @@ public class PaymeOptions
     }
 
     /// <summary>The language of the Payme page: ru | uz | en.</summary>
-    public static string PageLang(string? lang) => lang?.Trim().ToLowerInvariant() switch { "ru" => "ru", "uz" => "uz", _ => "en" };
+    public static string PageLang(string? lang) => lang?.Trim().ToLowerInvariant() switch { "ru" => "ru", "uz" or "uzn" => "uz", _ => "en" };
 }
 
 /// <summary>An error of the Merchant API, answered to Payme as a JSON-RPC error (with HTTP 200, as the protocol wants).</summary>

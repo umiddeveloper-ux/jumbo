@@ -34,7 +34,7 @@ public class AppUpdateService(LpApiClient api)
         if (v is null) return;
 
         int mine = MyCode;
-        string notes = LocalizationService.CurrentCode switch { "en" => v.NotesEn, "uz" => v.NotesUz, _ => v.NotesRu } ?? string.Empty;
+        string notes = LocalizationService.CurrentCode switch { "en" => v.NotesEn, "uz" => v.NotesUz, "uzn" => Jumbo.Shared.UzbekAlphabet.ToNew(v.NotesUz), _ => v.NotesRu } ?? string.Empty;
         string text = string.IsNullOrWhiteSpace(notes) ? LocalizationManager.Get("Update_Text") : notes;
 
         if (v.MinCode > mine)

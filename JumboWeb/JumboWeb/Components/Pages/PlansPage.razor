@@ -251,7 +251,7 @@ else
         _message = _error = string.Empty;
         try
         {
-            var lang = Prefs.AppLangId switch { 2 => "ru", 3 => "uz", _ => "en" };
+            var lang = Prefs.AppLangId switch { 2 => "ru", 3 or 5 => "uz", _ => "en" };
             var order = await ApiClient.CreatePaymentOrderAsync(plan, _period, lang);
             Nav.NavigateTo(order.CheckoutUrl, forceLoad: true);
         }

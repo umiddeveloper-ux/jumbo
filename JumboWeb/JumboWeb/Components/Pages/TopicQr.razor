@@ -104,7 +104,7 @@
             {
                 // The words are English. The translation: the signed-in learner's own language; a guest gets the language of the page
                 // (Uzbek for Uzbek, Russian otherwise).
-                var transId = UserState.IsRegistered ? Prefs.TransLangId : (Prefs.AppLangId == 3 ? 3 : 2);
+                var transId = UserState.IsRegistered ? Prefs.TransLangId : (Jumbo.Shared.Languages.IsUzbek(Prefs.AppLangId) ? Prefs.AppLangId : 2);
                 var study = (await ApiClient.GetAllWordsBySubjectAndLanguageAsync(_subject.SubjectId, 1))
                     .OrderBy(w => w.WordNumber).ThenBy(w => w.WordId).ToList();
                 var trans = (await ApiClient.GetAllWordsBySubjectAndLanguageAsync(_subject.SubjectId, transId))

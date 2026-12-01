@@ -100,7 +100,7 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
             // A pupil gets the bot in the language of their app.
             var appLang = await db.Users.AsNoTracking().Where(u => u.UserId == link.UserId && u.Role == UserRole.Learner)
                 .Select(u => (int?)u.AppLanguageId).SingleOrDefaultAsync();
-            if (appLang is { } a) lang = a switch { 2 => "ru", 3 => "uz", _ => "en" };
+            if (appLang is { } a) lang = a switch { 2 => "ru", 3 => "uz", 5 => "uzn", _ => "en" };
         }
         link.Lang = lang;
         await db.SaveChangesAsync();

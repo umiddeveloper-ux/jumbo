@@ -17,8 +17,16 @@ public sealed class LocalizationManager : INotifyPropertyChanged
 
     public string this[string key] => Get(key);
 
-    public static string Get(string key) =>
-        AppResources.ResourceManager.GetString(key, AppResources.Culture) ?? key;
+    /// <summary>Uzbek in the new alphabet is on: the strings of the Uzbek resx are converted (o‘ → ö, g‘ → ğ, sh → ş, ch → ç) when they are read.</summary>
+    public static bool NewAlphabet { get; set; }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Converted = new();
+
+    public static string Get(string key)
+    {
+        var text = AppResources.ResourceManager.GetString(key, AppResources.Culture) ?? key;
+        return NewAlphabet ? Converted.GetOrAdd(text, Jumbo.Shared.UzbekAlphabet.ToNew) : text;
+    }
 
     public static string Format(string key, params object[] args) => string.Format(Get(key), args);
 

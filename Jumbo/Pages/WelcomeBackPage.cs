@@ -105,7 +105,7 @@ public class WelcomeBackPage : ContentPage
     private static string LanguageName(string code) => code switch
     {
         "ru" => T("WB_LangRu"),
-        "uz" => T("WB_LangUz"),
+        "uz" or "uzn" => T("WB_LangUz"),
         "tr" => T("WB_LangTr"),
         _ => T("WB_LangEn"),
     };

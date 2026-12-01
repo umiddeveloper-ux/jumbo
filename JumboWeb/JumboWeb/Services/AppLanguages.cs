@@ -16,12 +16,13 @@ public static class AppLanguages
         (2, "ru", "RU", "Русский"),
         (1, "en", "EN", "English"),
         (3, "uz", "UZ", "O'zbekcha"),
+        (5, "uzn", "ÖZ", "Özbekça"),            // Uzbek in the new alphabet (o‘ → ö, g‘ → ğ, sh → ş, ch → ç): next to the old one until it is removed
         (4, "tr", "TR", "Türkçe"),
     ];
 
-    public static string ToCode(int id) => id switch { 1 => "en", 3 => "uz", 4 => "tr", _ => "ru" };
+    public static string ToCode(int id) => id switch { 1 => "en", 3 => "uz", 4 => "tr", 5 => "uzn", _ => "ru" };
 
-    public static int ToId(string? code) => code?.ToLowerInvariant() switch { "ru" => 2, "uz" => 3, "tr" => 4, _ => 1 };
+    public static int ToId(string? code) => code?.ToLowerInvariant() switch { "ru" => 2, "uz" => 3, "uzn" => 5, "tr" => 4, _ => 1 };
 
     // The visitor's own choice first; then the country-based guess; then the browser's Accept-Language (uz / ru / tr / en); otherwise English.
     public static string Resolve(HttpContext? context)
@@ -29,7 +30,7 @@ public static class AppLanguages
         if (context is null) return DefaultCode;
 
         var cookie = context.Request.Cookies[CookieName];
-        if (cookie is "ru" or "en" or "uz" or "tr") return cookie;
+        if (cookie is "ru" or "en" or "uz" or "uzn" or "tr") return cookie;
 
         var geo = context.Request.Cookies[GeoCookieName];
         if (geo is "ru" or "en" or "uz" or "tr") return geo;

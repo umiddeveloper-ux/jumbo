@@ -20,15 +20,16 @@ public static class LegalPages
 
     private static IResult Render(HttpContext ctx, IStringLocalizer<AppResources> loc, IConfiguration cfg, bool privacy)
     {
-        var lang = ctx.Request.Query["lang"].ToString() is "ru" or "en" or "uz" or "tr" ? ctx.Request.Query["lang"].ToString() : AppLanguages.Resolve(ctx);
+        var lang = ctx.Request.Query["lang"].ToString() is "ru" or "en" or "uz" or "uzn" or "tr" ? ctx.Request.Query["lang"].ToString() : AppLanguages.Resolve(ctx);
         string T(string key)
         {
             var saved = CultureInfo.CurrentUICulture;
             try
             {
-                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(lang);
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(lang == "uzn" ? "uz" : lang);
                 var r = loc[key];
-                return r.ResourceNotFound ? key : r.Value;
+                if (r.ResourceNotFound) return key;
+                return lang == "uzn" ? Jumbo.Shared.UzbekAlphabet.ToNew(r.Value) : r.Value;       // the new alphabet: the Uzbek text, converted
             }
             finally { CultureInfo.CurrentUICulture = saved; }
         }
@@ -62,7 +63,7 @@ public static class LegalPages
           .Append("</style></head><body>");
 
         sb.Append("<div class=\"top\"><a href=\"/\">").Append(E(T("Tq_GoSite"))).Append(" →</a><span class=\"lang\">");
-        foreach (var code in new[] { "ru", "en", "uz", "tr" })
+        foreach (var code in new[] { "ru", "en", "uz", "uzn", "tr" })
             sb.Append("<a href=\"").Append(path).Append("?lang=").Append(code).Append("\"").Append(code == lang ? " class=\"on\"" : "").Append(">").Append(code.ToUpperInvariant()).Append("</a>");
         sb.Append("</span></div>");
 

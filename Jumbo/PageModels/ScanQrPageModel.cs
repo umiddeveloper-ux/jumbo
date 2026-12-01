@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Jumbo.ApiClient;
 using Jumbo.Resources.Strings;
+using Jumbo.Services;
 
 namespace Jumbo.PageModels;
 
@@ -30,7 +31,7 @@ public partial class ScanQrPageModel : ObservableObject
         try
         {
             await _apiClient.ConfirmQrLoginAsync(sessionId);
-            await AppShell.DisplaySnackbarAsync(AppResources.QrConfirmedMessage);
+            await AppShell.DisplaySnackbarAsync(LocalizationManager.Get("QrConfirmedMessage"));
             await Task.Delay(1000);
             await Shell.Current.GoToAsync("..");
         }
