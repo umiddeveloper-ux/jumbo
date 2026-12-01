@@ -80,7 +80,7 @@
     <value>Lug'at</value>
   </data>
   <data name="DictionaryTitle" xml:space="preserve">
-    <value>Tarjimalar</value>
+    <value>Lug‘at</value>
   </data>
   <data name="FirstName" xml:space="preserve">
     <value>Ismingiz</value>
@@ -257,10 +257,10 @@
     <value>{0}-kitob</value>
   </data>
   <data name="Dictionary_PageTitle" xml:space="preserve">
-    <value>Tarjimalar — Jumbo</value>
+    <value>Lug‘at — Jumbo</value>
   </data>
   <data name="Dictionary_Heading" xml:space="preserve">
-    <value>📖 Tarjimalar</value>
+    <value>📖 Lug‘at</value>
   </data>
   <data name="Dictionary_SearchPlaceholder" xml:space="preserve">
     <value>So'z yoki raqam bo'yicha qidirish…</value>

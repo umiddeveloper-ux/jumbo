@@ -18,6 +18,8 @@ public class UzbekAlphabetTests
     [InlineData("O‘ZBEK", "ÖZBEK")]
     [InlineData("G‘alaba", "Ğalaba")]
     [InlineData("kechirasiz", "keçirasiz")]
+    [InlineData("Lug‘at", "Luğat")]                                // the dictionary of the tab bar
+    [InlineData("📖 Lug‘at", "📖 Luğat")]
     [InlineData("Salom! Men Tomman.", "Salom! Men Tomman.")]    // nothing to change
     public void The_letters_become_one_sign(string old, string expected) => Assert.Equal(expected, UzbekAlphabet.ToNew(old));
 
