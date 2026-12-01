@@ -72,11 +72,11 @@ public partial class RegistrationPageModel : ObservableObject
     public RegistrationPageModel(LpApiClient api)
     {
         _api = api;
-        // The defaults: study English, translate to Uzbek. The screen keeps its language until the learner picks a translation language
-        // (or finishes: the account's interface language is the translation language).
+        // The defaults: study English, translate to the language of the screen (the language of the screen and the translation language always go together;
+        // Uzbek when the screen is in a language that is not on the list).
         _initializing = true;
         StudyLanguage = StudyLanguages.First(l => l.Code == "en");
-        TranslationLanguage = Languages.First(l => l.Code == "uz");
+        TranslationLanguage = Languages.FirstOrDefault(l => l.Code == LocalizationService.CurrentCode) ?? Languages.First(l => l.Code == "uz");
         _initializing = false;
 #if DEBUG
         // Screenshots / manual checks: JUMBO_STEP=3 opens the wizard on that step.
@@ -87,6 +87,15 @@ public partial class RegistrationPageModel : ObservableObject
         {
             OnPropertyChanged(nameof(StepTitle));
             OnPropertyChanged(nameof(StepOfText));
+
+            // The switcher on top changed the language of the screen: the translation language goes with it (they are always the same).
+            var option = Languages.FirstOrDefault(l => l.Code == LocalizationService.CurrentCode);
+            if (option is not null && TranslationLanguage?.Code != option.Code)
+            {
+                _initializing = true;          // the screen already has this language: do not switch it again
+                TranslationLanguage = option;
+                _initializing = false;
+            }
         });
     }
 

@@ -6,7 +6,7 @@
 
 @* Interface language switch. Shows the current code ("RU"); an invisible native <select> on top opens the
    system picker with the full names, which is accessible and works well on phones.
-   The choice is remembered in the "jumbo-lang" cookie (guests) and in the profile (signed-in players);
+   The choice is remembered in the "jumbo-lang" cookie (guests) and in the profile (signed-in players: the interface AND the translation language);
    the page then reloads so every string is rendered in the new language. *@
 <label class="lang-switch @Class" title="@Loc["Lang_Switch"]">
     <span class="lang-ico" aria-hidden="true">🌐</span>
@@ -37,7 +37,10 @@
         {
             try
             {
+                // the interface language and the translation language go together (as in the settings): the words are translated into the language of the screen
                 user.AppLanguageId = id;
+                user.TranslationLanguageId = id;
+                Prefs.Update(id, Prefs.StudyLangId, id);
                 await UserState.UpdateUserAsync(user);
             }
             catch
