@@ -3,7 +3,7 @@
 @inject LivesService Lives
 @inject AppLocalizer Loc
 
-@* The lives (and the LP) are over: a 5-hour block with a count-down. When the time is up the 5 lives come back (the LP stays as it is:
+@* The lives (and the LP) are over: a block (Jumbo.Shared.LifeLimits.BlockHours hours) with a count-down. When the time is up the lives come back (LifeLimits.MaxLives) (the LP stays as it is:
    0 when it was spent) and the game that showed this notice carries on (OnUnlocked). *@
 <div class="block-notice" role="alert">
     <Tiger Mood="sad" Size="104" />

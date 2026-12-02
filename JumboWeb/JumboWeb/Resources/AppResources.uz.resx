@@ -2465,7 +2465,7 @@
     <value>Parolni yashirish</value>
   </data>
   <data name="Block_Title" xml:space="preserve">
-    <value>5 soatlik blok</value>
+    <value>24 soatlik blok</value>
   </data>
   <data name="Block_SubAll" xml:space="preserve">
     <value>Jonlar va JO tugadi. Vaqt tugagach {0} ta jon qaytadi, JO esa 0 bo'lib qoladi.</value>
@@ -2645,7 +2645,7 @@
     <value>+1 jon darhol</value>
   </data>
   <data name="Market_Eff_refill" xml:space="preserve">
-    <value>Barcha 5 jon darhol</value>
+    <value>Barcha 3 jon darhol</value>
   </data>
   <data name="Market_Eff_shield" xml:space="preserve">
     <value>O'yindagi keyingi xato hech narsa olmaydi</value>
@@ -2684,7 +2684,7 @@
     <value>Sizda allaqachon eng ko'pi bor.</value>
   </data>
   <data name="Market_Err_WOULD_BLOCK" xml:space="preserve">
-    <value>Hozir bo'lmaydi: jon ham, JO ham qolmaydi va 5 soatlik blokirovka boshlanadi.</value>
+    <value>Hozir bo'lmaydi: jon ham, JO ham qolmaydi va 24 soatlik blokirovka boshlanadi.</value>
   </data>
   <data name="Market_WebNote" xml:space="preserve">
     <value>Saytda ko'rinadi</value>
@@ -3029,7 +3029,7 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
     <value>Barcha kitoblar, mavzular va o‘yinlar</value>
   </data>
   <data name="PP_B2" xml:space="preserve">
-    <value>5 ta jon: xatolar jon, keyin JO sarflaydi</value>
+    <value>3 ta jon: xatolar jon, keyin JO sarflaydi</value>
   </data>
   <data name="PP_B3" xml:space="preserve">
     <value>Reyting, mukofotlar va do‘kon</value>
@@ -3638,7 +3638,7 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
     <value>Jonlar tugadi</value>
   </data>
   <data name="LivesOut_Text" xml:space="preserve">
-    <value>Endi har bir xato uchun JO ballari yechiladi. Ular ham tugasa, o'yin 5 soatga yopiladi.</value>
+    <value>Endi har bir xato uchun JO ballari yechiladi. Ular ham tugasa, o'yin 24 soatga yopiladi.</value>
   </data>
   <data name="LivesOut_Ok" xml:space="preserve">
     <value>Tushunarli</value>

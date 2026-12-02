@@ -2534,7 +2534,7 @@
     <value>Şifreyi gizle</value>
   </data>
   <data name="Block_Title" xml:space="preserve">
-    <value>5 saatlik engel</value>
+    <value>24 saatlik engel</value>
   </data>
   <data name="Block_SubAll" xml:space="preserve">
     <value>Canların ve JO'n bitti. Süre dolunca {0} canın geri gelir; JO 0 kalır.</value>
@@ -2714,7 +2714,7 @@
     <value>Hemen +1 can</value>
   </data>
   <data name="Market_Eff_refill" xml:space="preserve">
-    <value>Hemen 5 canın tamamı</value>
+    <value>Hemen 3 canın tamamı</value>
   </data>
   <data name="Market_Eff_shield" xml:space="preserve">
     <value>Oyundaki bir sonraki hata hiçbir şey götürmez</value>
@@ -2753,7 +2753,7 @@
     <value>Zaten sahip olabileceğinin en fazlasına sahipsin.</value>
   </data>
   <data name="Market_Err_WOULD_BLOCK" xml:space="preserve">
-    <value>Şimdi olmaz: canların ve JO'n sıfır kalır, 5 saatlik engel başlar.</value>
+    <value>Şimdi olmaz: canların ve JO'n sıfır kalır, 24 saatlik engel başlar.</value>
   </data>
   <data name="Market_WebNote" xml:space="preserve">
     <value>Sitede görünür</value>
@@ -3098,7 +3098,7 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
     <value>Tüm kitaplar, konular ve oyunlar</value>
   </data>
   <data name="PP_B2" xml:space="preserve">
-    <value>5 can: hatalar önce canları, sonra JO'yi azaltır</value>
+    <value>3 can: hatalar önce canları, sonra JO'yi azaltır</value>
   </data>
   <data name="PP_B3" xml:space="preserve">
     <value>Sıralama, ödüller ve market</value>
@@ -3707,7 +3707,7 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
     <value>Canlar bitti</value>
   </data>
   <data name="LivesOut_Text" xml:space="preserve">
-    <value>Artık bir hata JO puanlarını azaltır. JO de bitince oyun 5 saat bekler.</value>
+    <value>Artık bir hata JO puanlarını azaltır. JO de bitince oyun 24 saat bekler.</value>
   </data>
   <data name="LivesOut_Ok" xml:space="preserve">
     <value>Anladım</value>

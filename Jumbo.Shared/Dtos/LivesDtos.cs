@@ -9,7 +9,7 @@ public class LivesStateDto
     public int Lives { get; set; }
     public int LpPoints { get; set; }
 
-    /// <summary>When the lives come back (the block of 5 hours); null when there is no block.</summary>
+    /// <summary>When the lives come back (the block of LifeLimits.BlockHours hours); null when there is no block.</summary>
     public DateTime? LifeRegenAt { get; set; }
 
     public int ShieldCount { get; set; }

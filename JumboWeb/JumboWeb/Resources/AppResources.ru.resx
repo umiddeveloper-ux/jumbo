@@ -2534,13 +2534,13 @@
     <value>Скрыть пароль</value>
   </data>
   <data name="Block_Title" xml:space="preserve">
-    <value>Блокировка на 5 часов</value>
+    <value>Блокировка на 24 часа</value>
   </data>
   <data name="Block_SubAll" xml:space="preserve">
-    <value>Жизни и JO закончились. Когда время выйдет, вернутся {0} жизней, а JO останется 0.</value>
+    <value>Жизни и JO закончились. Когда время выйдет, жизни вернутся: {0}, а JO останется 0.</value>
   </data>
   <data name="Block_SubLives" xml:space="preserve">
-    <value>Жизни закончились. Когда время выйдет, вернутся {0} жизней.</value>
+    <value>Жизни закончились. Когда время выйдет, жизни вернутся: {0}.</value>
   </data>
   <data name="Block_GateFailed" xml:space="preserve">
     <value>Проверка не пройдена: жизни закончились.</value>
@@ -2714,7 +2714,7 @@
     <value>+1 жизнь сразу</value>
   </data>
   <data name="Market_Eff_refill" xml:space="preserve">
-    <value>Все 5 жизней сразу</value>
+    <value>Все 3 жизни сразу</value>
   </data>
   <data name="Market_Eff_shield" xml:space="preserve">
     <value>Следующая ошибка в игре ничего не отнимет</value>
@@ -2753,7 +2753,7 @@
     <value>У вас уже максимум.</value>
   </data>
   <data name="Market_Err_WOULD_BLOCK" xml:space="preserve">
-    <value>Сейчас нельзя: у вас останется 0 жизней и 0 JO, и начнётся блокировка на 5 часов.</value>
+    <value>Сейчас нельзя: у вас останется 0 жизней и 0 JO, и начнётся блокировка на 24 часа.</value>
   </data>
   <data name="Market_WebNote" xml:space="preserve">
     <value>Видно на сайте</value>
@@ -3098,7 +3098,7 @@
     <value>Все книги, темы и игры</value>
   </data>
   <data name="PP_B2" xml:space="preserve">
-    <value>5 жизней: за ошибки тратятся жизни, потом JO</value>
+    <value>3 жизни: за ошибки тратятся жизни, потом JO</value>
   </data>
   <data name="PP_B3" xml:space="preserve">
     <value>Рейтинг, награды и магазин</value>
@@ -3707,7 +3707,7 @@
     <value>Жизни закончились</value>
   </data>
   <data name="LivesOut_Text" xml:space="preserve">
-    <value>Теперь за каждую ошибку будут списываться очки JO. Когда и они закончатся, игра закроется на 5 часов.</value>
+    <value>Теперь за каждую ошибку будут списываться очки JO. Когда и они закончатся, игра закроется на 24 часа.</value>
   </data>
   <data name="LivesOut_Ok" xml:space="preserve">
     <value>Понятно</value>

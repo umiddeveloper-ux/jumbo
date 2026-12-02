@@ -18,7 +18,7 @@ public class User
 
     public int? TranslationLanguageId2 { get; set; }
 
-    public int LifeCount { get; set; } = 5;
+    public int LifeCount { get; set; } = LifeLimits.MaxLives;
 
     public int CurrentBookId { get; set; } = 1;
 

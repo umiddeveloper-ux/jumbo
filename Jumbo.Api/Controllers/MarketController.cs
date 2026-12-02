@@ -18,7 +18,7 @@ namespace Jumbo.Api.Controllers;
 [RequireAccessToken]
 public class MarketController(AppDbContext db, ICurrentUserService currentUser) : ControllerBase
 {
-    public const int MaxLives = 5, MaxShields = 3, MaxFreezes = 2;
+    public const int MaxLives = Jumbo.Shared.LifeLimits.MaxLives, MaxShields = 3, MaxFreezes = 2;
 
     private static readonly string[] Worn = ["frame", "avatar", "badge", "theme", "pet"];
 

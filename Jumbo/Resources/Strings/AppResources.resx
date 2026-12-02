@@ -1247,7 +1247,7 @@
     <value>Hide password</value>
   </data>
   <data name="Block_Title" xml:space="preserve">
-    <value>5-hour block</value>
+    <value>24-hour block</value>
   </data>
   <data name="Block_SubAll" xml:space="preserve">
     <value>Your lives and JO are over. When the time is up you get {0} lives back; the JO stays 0.</value>
@@ -1385,7 +1385,7 @@
     <value>+1 life at once</value>
   </data>
   <data name="Market_Eff_refill" xml:space="preserve">
-    <value>All 5 lives at once</value>
+    <value>All 3 lives at once</value>
   </data>
   <data name="Market_Eff_shield" xml:space="preserve">
     <value>The next mistake in a game costs nothing</value>
@@ -1424,7 +1424,7 @@
     <value>You already have the most you can keep.</value>
   </data>
   <data name="Market_Err_WOULD_BLOCK" xml:space="preserve">
-    <value>Not now: you would be left with no lives and no JO, and the 5-hour block would start.</value>
+    <value>Not now: you would be left with no lives and no JO, and the 24-hour block would start.</value>
   </data>
   <data name="Market_WebNote" xml:space="preserve">
     <value>Visible on the website</value>
@@ -1869,7 +1869,7 @@ We do not use the data for advertising and we do not sell it.</value>
     <value>The lives are over</value>
   </data>
   <data name="LivesOut_Text" xml:space="preserve">
-    <value>From now on a mistake takes JO points. When the JO are gone too, the game waits 5 hours.</value>
+    <value>From now on a mistake takes JO points. When the JO are gone too, the game waits 24 hours.</value>
   </data>
   <data name="LivesOut_Ok" xml:space="preserve">
     <value>Got it</value>

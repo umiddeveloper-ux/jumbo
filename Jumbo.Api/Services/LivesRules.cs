@@ -10,10 +10,10 @@ namespace Jumbo.Api.Services;
 /// </summary>
 public static class LivesRules
 {
-    public const int MaxLives = 5;
+    public const int MaxLives = Jumbo.Shared.LifeLimits.MaxLives;
 
     /// <summary>When the lives are gone and the LP too (or only the lives, in a check), they come back after this many hours.</summary>
-    public const int BlockHours = 5;
+    public const int BlockHours = Jumbo.Shared.LifeLimits.BlockHours;
 
     /// <summary>The LP a wrong answer costs when the lives are gone.</summary>
     public const int MistakeLpCost = 2;
@@ -34,6 +34,10 @@ public static class LivesRules
             return true;
         }
 
+        // the limit was lowered (5 → 3): a learner who has more lives than the limit is brought down to it
+        var clamped = user.LifeCount > MaxLives;
+        if (clamped) user.LifeCount = MaxLives;
+
         // no lives and no timer (old data): the block starts now, otherwise the lives would never come back
         if (user.LifeCount <= 0 && user.LifeExpirationDate == default)
         {
@@ -47,12 +51,12 @@ public static class LivesRules
             user.LifeExpirationDate = default;
             return true;
         }
-        return false;
+        return clamped;
     }
 
     /// <summary>
     /// A wrong answer. A shield takes it; otherwise a life goes, and when there are none the LP go (not in a check, livesOnly).
-    /// When both are gone the block of 5 hours starts. Returns whether the learner can go on.
+    /// When both are gone the block starts (LifeLimits.BlockHours). Returns whether the learner can go on.
     /// </summary>
     public static bool Mistake(User user, bool livesOnly, DateTime now)
     {
@@ -77,7 +81,7 @@ public static class LivesRules
             user.LpPoints = Math.Max(0, user.LpPoints - MistakeLpCost);
         }
 
-        // both are gone: the block of 5 hours starts now
+        // both are gone: the block starts now
         if (!wasEmpty && user.LifeCount <= 0 && user.LpPoints <= 0) user.LifeExpirationDate = now.AddHours(BlockHours);
         return CanPlay(user, livesOnly);
     }

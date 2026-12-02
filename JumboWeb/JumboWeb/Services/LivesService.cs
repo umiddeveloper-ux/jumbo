@@ -6,8 +6,8 @@ namespace JumboWeb.Services;
 
 public partial class LivesService : ObservableObject
 {
-    public const int MaxLives  = 5;
-    private const int RegenHours = 5;
+    public const int MaxLives  = Jumbo.Shared.LifeLimits.MaxLives;
+    private const int RegenHours = Jumbo.Shared.LifeLimits.BlockHours;
 
     private readonly LpApiClient _apiClient;
 
@@ -116,7 +116,7 @@ public partial class LivesService : ObservableObject
     }
 
     /// <summary>
-    /// A mistake. The server counts it (a shield, a life, the LP, the block of 5 hours) and answers with the numbers; returns true when the learner
+    /// A mistake. The server counts it (a shield, a life, the LP, the block of 24 hours) and answers with the numbers; returns true when the learner
     /// can go on. livesOnly: the check that opens a book - only the lives count there. Without a connection the mistake is not counted.
     /// </summary>
     public async Task<bool> TakeDamageAsync(bool livesOnly = false)
