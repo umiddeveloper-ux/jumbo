@@ -223,12 +223,12 @@ public class ExamReportTests(ApiFactory api) : IClassFixture<ApiFactory>
 
         var team = (await ReportAsync(rig)).Teams.Single(t => t.TeamName == a.Name);
         Assert.Equal(1, team.Attempts);
-        Assert.Equal(75, team.PupilRows[0].BestPercent);
+        Assert.Equal(75, team.PupilRows[0].Percents[0]);
     }
 
     // ── the pupil table ─────────────────────────────────────────────────────
     [Fact]
-    public async Task The_pupil_table_has_the_best_first_the_ones_without_an_exam_last_and_the_right_numbers()
+    public async Task The_pupil_table_is_the_teachers_table_with_a_column_per_book_the_most_words_first_and_the_figures_of_the_LAST_exam()
     {
         var rig = await NewSchoolAsync();
         var a = await AddTeamAsync(rig, "A", 4);
@@ -237,7 +237,7 @@ public class ExamReportTests(ApiFactory api) : IClassFixture<ApiFactory>
         var e1 = await NewExamAsync(a, yesterday);
         var e2 = await NewExamAsync(a, Today);
 
-        // p2: two attempts, best 90 % (yesterday), the last one 60 % (today)
+        // p2: two attempts in book 1: 90 % yesterday, then 60 % today - the LAST one (60 %) is shown, not the best
         await AttemptAsync(a, p2.UserId, e1, 1, 18, 20, Noon(yesterday));
         await AttemptAsync(a, p2.UserId, e2, 1, 12, 20, Noon(Today));
         // p3: one attempt, 100 % in book 2
@@ -245,21 +245,37 @@ public class ExamReportTests(ApiFactory api) : IClassFixture<ApiFactory>
         // p1: one attempt, 50 %; p4: none
         await AttemptAsync(a, p1.UserId, e2, 1, 10, 20, Noon(Today));
 
-        var rows = (await ReportAsync(rig)).Teams.Single().PupilRows;
+        var team = (await ReportAsync(rig)).Teams.Single();
+        var rows = team.PupilRows;
+        // the most words first (p3 300, p2 180, p1 150), the pupil without an exam last
         Assert.Equal(new[] { p3.Name, p2.Name, p1.Name, p4.Name }, rows.Select(r => r.Name).ToArray());
+        Assert.All(rows, r => { Assert.Equal(Jumbo.Shared.Course.BookCount, r.Words.Count); Assert.Equal(Jumbo.Shared.Course.BookCount, r.Percents.Count); });
 
         var r2 = rows.Single(r => r.Name == p2.Name);
-        Assert.Equal(2, r2.Exams);
-        Assert.Equal(90, r2.BestPercent);
-        Assert.Equal(60, r2.LastPercent);
+        Assert.Equal(60, r2.Percents[0]);
+        Assert.Equal(180, r2.Words[0]);
+        Assert.Null(r2.Words[1]);
+        Assert.Equal(180, r2.WordsTotal);
         Assert.Equal(Today, r2.LastDate);
 
+        var r3 = rows.Single(r => r.Name == p3.Name);
+        Assert.Null(r3.Words[0]);
+        Assert.Equal(300, r3.Words[1]);
+
         var r4 = rows.Single(r => r.Name == p4.Name);
-        Assert.Equal(0, r4.Exams);
-        Assert.Null(r4.BestPercent);
-        Assert.Null(r4.LastPercent);
+        Assert.All(r4.Words, w => Assert.Null(w));
         Assert.Null(r4.LastDate);
         Assert.Equal(0, r4.WordsTotal);
+
+        Assert.Equal(Today, team.LastExamDate);
+    }
+
+    [Fact]
+    public async Task A_team_without_an_exam_has_no_last_exam_date()
+    {
+        var rig = await NewSchoolAsync();
+        await AddTeamAsync(rig, "A", 2);
+        Assert.Null((await ReportAsync(rig)).Teams.Single().LastExamDate);
     }
 
     [Fact]
@@ -347,7 +363,7 @@ public class ExamReportTests(ApiFactory api) : IClassFixture<ApiFactory>
 
         var team = (await ReportAsync(rig, "week")).Teams.Single();
         Assert.Equal(1, team.Attempts);
-        Assert.Equal(1, team.PupilRows.Count(r => r.Exams > 0));
+        Assert.Equal(1, team.Participants);
     }
 
     // ── totals ──────────────────────────────────────────────────────────────
@@ -381,33 +397,33 @@ public class ExamReportTests(ApiFactory api) : IClassFixture<ApiFactory>
         Assert.Equal(55, report.Teams.Single(t => t.TeamName == b.Name).AvgPercent);    // (75 + 35) / 2
     }
 
-    // ── the numbers are the teacher's numbers ───────────────────────────────
+    // ── the same table as the teacher's, with the LAST exam instead of the best ──
     [Fact]
-    public async Task The_words_learned_are_exactly_the_numbers_of_the_teachers_own_team_exam_report()
+    public async Task The_words_are_the_teachers_table_but_by_the_last_exam_of_each_book_not_the_best()
     {
         var rig = await NewSchoolAsync();
         var a = await AddTeamAsync(rig, "A", 3);
         var exam = await NewExamAsync(a, Today);
-        var old = await NewExamAsync(a, Today.AddDays(-200));            // long ago: outside the period, still counted in the words (all time)
+        var old = await NewExamAsync(a, Today.AddDays(-200));            // long ago: an old exam, not the last one of the book
 
-        await AttemptAsync(a, a.Pupils[0].UserId, exam, 1, 17, 20, Noon(Today));                   // book 1: 85 %
-        await AttemptAsync(a, a.Pupils[0].UserId, old, 1, 20, 20, Noon(Today.AddDays(-200)));      // book 1: 100 % (the best of the book)
+        await AttemptAsync(a, a.Pupils[0].UserId, exam, 1, 17, 20, Noon(Today));                   // book 1: 85 % (the last)
+        await AttemptAsync(a, a.Pupils[0].UserId, old, 1, 20, 20, Noon(Today.AddDays(-200)));      // book 1: 100 % (the best, but old)
         await AttemptAsync(a, a.Pupils[0].UserId, exam, 3, 7, 20, Noon(Today));                    // book 3: 35 %
         await AttemptAsync(a, a.Pupils[1].UserId, exam, 2, 13, 20, Noon(Today));                   // book 2: 65 %
 
         var report = (await ReportAsync(rig)).Teams.Single();
 
-        var teacher = await a.TeacherClient.GetFromJsonAsync<ExamTeamReportDto>($"/api/teacher/exams/teams/{a.ClassId}");
-        Assert.NotNull(teacher);
-        Assert.Equal(a.Pupils.Count, teacher.Pupils.Count);
-        foreach (var row in teacher.Pupils)
-        {
-            var director = report.PupilRows.Single(r => r.Name == row.Name);
-            Assert.Equal(row.Words.Sum(w => w ?? 0), director.WordsTotal);
-        }
-        // by hand for the first pupil: 300 x 100 % + 300 x 35 % = 300 + 105
-        Assert.Equal(405, report.PupilRows.Single(r => r.Name == a.Pupils[0].Name).WordsTotal);
+        // by hand for the first pupil: 300 x 85 % + 300 x 35 % = 255 + 105 (the teacher's table, by the best result, has 300 + 105)
+        var first = report.PupilRows.Single(r => r.Name == a.Pupils[0].Name);
+        Assert.Equal(255, first.Words[0]);
+        Assert.Equal(105, first.Words[2]);
+        Assert.Equal(360, first.WordsTotal);
         Assert.Equal(195, report.PupilRows.Single(r => r.Name == a.Pupils[1].Name).WordsTotal);
         Assert.Equal(0, report.PupilRows.Single(r => r.Name == a.Pupils[2].Name).WordsTotal);
+
+        // the teacher's own report still shows the best result of the book
+        var teacher = await a.TeacherClient.GetFromJsonAsync<ExamTeamReportDto>($"/api/teacher/exams/teams/{a.ClassId}");
+        Assert.NotNull(teacher);
+        Assert.Equal(405, teacher.Pupils.Single(r => r.Name == a.Pupils[0].Name).Words.Sum(w => w ?? 0));
     }
 }

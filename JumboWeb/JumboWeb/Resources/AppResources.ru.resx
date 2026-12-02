@@ -2077,7 +2077,13 @@
     <value>В этой команде пока нет учеников.</value>
   </data>
   <data name="XR_Scope" xml:space="preserve">
-    <value>Экзамены по коду учителя, ученики подтверждены учителем. «Итого слов» — выученные слова по всем книгам (лучший результат каждой книги × 300) за всё время.</value>
+    <value>Экзамены по коду учителя, ученики подтверждены учителем. В каждой книге — результат ПОСЛЕДНЕГО экзамена ученика по ней; «Итого слов» — слова всех книг (этот результат × 300).</value>
+  </data>
+  <data name="XR_NoExamYet" xml:space="preserve">
+    <value>Экзаменов ещё не было.</value>
+  </data>
+  <data name="XR_LastExam" xml:space="preserve">
+    <value>Последний экзамен: {0}</value>
   </data>
   <data name="XR_ToActivity" xml:space="preserve">
     <value>← Отчёт об активности</value>

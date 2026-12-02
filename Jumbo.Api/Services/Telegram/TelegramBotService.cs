@@ -272,7 +272,7 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
 
         var report = await examReports.BuildSchoolAsync(school, "month");
         var link = await ActiveReportLinkAsync(school.SchoolId, me.UserId);
-        await telegram.SendAsync(chatId, ExamReportMessage.Build(report, lang), ExamReportMessage.Buttons(lang, _o.SiteUrl, link.Token, report.Period.Key));
+        await telegram.SendAsync(chatId, ExamReportMessage.Build(report, lang), ExamReportMessage.Buttons(lang, _o.SiteUrl, link.Token));
     }
 
     // /absent: who has not practised for 3+ days, on demand.
@@ -610,7 +610,7 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
           .Append($"{_o.SiteUrl.TrimEnd('/')}/r/{link.Token}");
         // the exams of the school by teams (with the names of the pupils), behind the same link
         sb.Append("\n\n").Append(TelegramTexts.Get(c.Lang, "digest_examlink")).Append('\n')
-          .Append($"{_o.SiteUrl.TrimEnd('/')}/r/{link.Token}/exams?period=month");
+          .Append($"{_o.SiteUrl.TrimEnd('/')}/r/{link.Token}/exams");
 
         var result = await telegram.SendAsync(chatId, sb.ToString());
         if (result == SendResult.Sent && period == "week")

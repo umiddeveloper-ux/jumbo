@@ -48,22 +48,10 @@ public static class ExamReportMessage
         return sb.ToString();
     }
 
-    /// <summary>The inline buttons: the report of the period shown, and the other two periods.</summary>
-    public static object Buttons(string lang, string siteUrl, string token, string shownPeriod)
+    /// <summary>The inline button that opens the report page (it shows the latest exam of every pupil, so it has no period of its own).</summary>
+    public static object Buttons(string lang, string siteUrl, string token)
     {
-        string Url(string period) => $"{siteUrl.TrimEnd('/')}/r/{token}/exams?period={period}";
-        var open = new { text = TelegramTexts.Get(lang, "examreport_btn"), url = Url(shownPeriod) };
-        var others = new[] { "week", "month", "term" }
-            .Where(p => p != shownPeriod)
-            .Select(p => new { text = PeriodLabel(lang, p), url = Url(p) })
-            .ToArray();
-        return new { inline_keyboard = new object[] { new[] { open }, others } };
+        var open = new { text = TelegramTexts.Get(lang, "examreport_btn"), url = $"{siteUrl.TrimEnd('/')}/r/{token}/exams" };
+        return new { inline_keyboard = new object[] { new[] { open } } };
     }
-
-    private static string PeriodLabel(string lang, string period) => period switch
-    {
-        "week" => TelegramTexts.Get(lang, "examreport_btn_week"),
-        "term" => TelegramTexts.Get(lang, "examreport_btn_term"),
-        _ => lang switch { "uz" or "uzn" => "Oy", "en" => "Month", _ => "Месяц" }
-    };
 }

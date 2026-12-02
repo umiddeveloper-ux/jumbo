@@ -165,8 +165,6 @@ public static class TelegramTexts
         ["examreport_weak"] = ["⚠️ Слабее всех: {0} — {1}%", "⚠️ Eng past natija: {0} — {1}%", "⚠️ Lowest: {0} — {1}%"],
         ["examreport_silent"] = ["Без экзаменов за период: {0}", "Davrda imtihonsiz: {0}", "No exams in the period: {0}"],
         ["examreport_btn"] = ["📄 Открыть отчёт", "📄 Hisobotni ochish", "📄 Open the report"],
-        ["examreport_btn_week"] = ["За неделю", "Hafta", "Week"],
-        ["examreport_btn_term"] = ["Учебный год", "O'quv yili", "School year"],
         ["digest_examlink"] = [
             "Отчёт по экзаменам по командам (с именами учеников):",
             "Jamoalar bo'yicha imtihon hisoboti (o'quvchilar ismlari bilan):",

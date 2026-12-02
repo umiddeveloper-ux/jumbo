@@ -2008,7 +2008,13 @@
     <value>Bu jamoada hali o'quvchilar yo'q.</value>
   </data>
   <data name="XR_Scope" xml:space="preserve">
-    <value>O'qituvchi kodi bilan topshirilgan imtihonlar, o'qituvchi tasdiqlagan o'quvchilar. «Jami so'z» — barcha kitoblar bo'yicha o'rganilgan so'zlar (har bir kitobning eng yaxshi natijasi × 300), butun vaqt uchun.</value>
+    <value>O'qituvchi kodi bilan topshirilgan imtihonlar, o'qituvchi tasdiqlagan o'quvchilar. Har bir kitobda o'quvchining shu kitob bo'yicha OXIRGI imtihoni natijasi ko'rsatilgan; «Jami so'z» — barcha kitoblardagi so'zlar (shu natija × 300).</value>
+  </data>
+  <data name="XR_NoExamYet" xml:space="preserve">
+    <value>Hali imtihon bo'lmagan.</value>
+  </data>
+  <data name="XR_LastExam" xml:space="preserve">
+    <value>Oxirgi imtihon: {0}</value>
   </data>
   <data name="XR_ToActivity" xml:space="preserve">
     <value>← Faollik hisoboti</value>

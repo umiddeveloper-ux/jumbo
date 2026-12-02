@@ -73,14 +73,18 @@ public class ExamReportPupilDto
 {
     public string Name { get; set; } = null!;
 
-    // In the period: the attempts, the best and the last result (%), and the day of the last one.
-    public int Exams { get; set; }
-    public int? BestPercent { get; set; }
-    public int? LastPercent { get; set; }
-    public DateOnly? LastDate { get; set; }
+    // Like the teacher's team exam report (a column per book, then the total), but the figures are those of the LAST exam of the pupil in each book,
+    // not the best one. All time. Both lists have one item per book (Course.BookCount); null = no exam in that book.
+    public List<int?> Percents { get; set; } = new();
 
-    // All the books together, all time: the words learned (WordsPerBook x the best result of every book), as in the teacher's team exam report.
+    // The words learned in each book: WordsPerBook x the result of the last exam of the book.
+    public List<int?> Words { get; set; } = new();
+
+    // All the books together (the sum of Words).
     public int WordsTotal { get; set; }
+
+    // The day of the pupil's latest exam (any book), app-day.
+    public DateOnly? LastDate { get; set; }
 }
 
 public class ExamReportTeamDto
@@ -95,7 +99,10 @@ public class ExamReportTeamDto
     // The exams in which pupils of this team took part in the period, oldest first.
     public List<ExamReportExamDto> Exams { get; set; } = new();
 
-    // Pupils with an exam in the period first (the best first), then the others (a dash in the table).
+    // The day of the team's latest exam (all time), app-day; null when the team has not taken one.
+    public DateOnly? LastExamDate { get; set; }
+
+    // Every approved pupil of the team, the most words learned first, like the teacher's team exam report (a dash for a book without an exam).
     public List<ExamReportPupilDto> PupilRows { get; set; } = new();
 }
 

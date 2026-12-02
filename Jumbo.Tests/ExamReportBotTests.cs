@@ -57,8 +57,7 @@ public class ExamReportBotTests
         foreach (var lang in TelegramTexts.Languages)
             foreach (var key in new[]
             {
-                "examreport_p_week", "examreport_p_month", "examreport_p_term", "examreport_none", "examreport_btn", "examreport_btn_week",
-                "examreport_btn_term", "digest_examlink"
+                "examreport_p_week", "examreport_p_month", "examreport_p_term", "examreport_none", "examreport_btn", "digest_examlink"
             })
                 Assert.False(string.IsNullOrWhiteSpace(TelegramTexts.Get(lang, key)), $"{lang}/{key}");
     }
@@ -123,16 +122,13 @@ public class ExamReportBotTests
 
     // ── the buttons ─────────────────────────────────────────────────────────
     [Fact]
-    public void The_buttons_open_the_report_of_the_shown_period_first_and_the_other_two_after()
+    public void The_one_button_opens_the_report_page()
     {
-        var json = JsonSerializer.Serialize(ExamReportMessage.Buttons("en", "https://jumbo.uz/", "TOKEN123", "month"));
+        var json = JsonSerializer.Serialize(ExamReportMessage.Buttons("en", "https://jumbo.uz/", "TOKEN123"));
         using var doc = JsonDocument.Parse(json);
         var rows = doc.RootElement.GetProperty("inline_keyboard").EnumerateArray().ToList();
 
-        var open = rows[0].EnumerateArray().Single();
-        Assert.Equal("https://jumbo.uz/r/TOKEN123/exams?period=month", open.GetProperty("url").GetString());
-
-        var others = rows[1].EnumerateArray().Select(b => b.GetProperty("url").GetString()).ToList();
-        Assert.Equal(new[] { "https://jumbo.uz/r/TOKEN123/exams?period=week", "https://jumbo.uz/r/TOKEN123/exams?period=term" }, others);
+        var open = Assert.Single(rows).EnumerateArray().Single();
+        Assert.Equal("https://jumbo.uz/r/TOKEN123/exams", open.GetProperty("url").GetString());
     }
 }

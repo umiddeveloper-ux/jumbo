@@ -38,8 +38,8 @@ public class ExamReportService(AppDbContext db)
             .ToListAsync();
         var pupilIds = pupils.Select(p => p.UserId).ToList();
 
-        // all-time best result per pupil and book: the "words learned" column (the same helper as the teacher's report)
-        var best = await ExamStats.BestByPupilAndBookAsync(db, classIds);
+        // all-time result of the LAST exam per pupil and book: the book columns of the pupil table (the teacher's report shows the best one, here it is the last)
+        var last = await ExamStats.LastByPupilAndBookAsync(db, classIds);
 
         // the attempts of the period (a little slack in the query for the UTC+5 day, the exact day is checked below)
         var since = DateTime.SpecifyKind(period.From.ToDateTime(TimeOnly.MinValue) - AppOffset - TimeSpan.FromHours(1), DateTimeKind.Utc);
@@ -67,25 +67,27 @@ public class ExamReportService(AppDbContext db)
             var team = pupils.Where(p => p.ClassId == c.ClassId).ToList();
             var mine = attempts.Where(a => a.ClassId == c.ClassId).ToList();
 
+            DateTime? teamLast = null;
             var rows = team.Select(p =>
             {
-                var own = mine.Where(a => a.UserId == p.UserId).OrderBy(a => a.TakenAt).ToList();
-                var last = own.Count == 0 ? null : own[^1];
-                best.TryGetValue(p.UserId, out var byBook);
-                return new ExamReportPupilDto
+                var row = new ExamReportPupilDto { Name = p.Name };
+                last.TryGetValue(p.UserId, out var byBook);
+                for (var b = 1; b <= Jumbo.Shared.Course.BookCount; b++)
                 {
-                    Name = p.Name,
-                    Exams = own.Count,
-                    BestPercent = own.Count == 0 ? null : own.Max(a => Round(a.Percent)),
-                    LastPercent = last is null ? null : Round(last.Percent),
-                    LastDate = last?.Day,
-                    WordsTotal = ExamStats.WordsTotal(byBook)
-                };
+                    if (byBook is not null && byBook.TryGetValue(b, out var r))
+                    {
+                        row.Percents.Add(Round(r.Ratio * 100));
+                        row.Words.Add(ExamStats.WordsOf(r.Ratio));
+                        if (row.LastDate is null || DayOf(r.TakenAt) > row.LastDate) row.LastDate = DayOf(r.TakenAt);
+                        if (teamLast is null || r.TakenAt > teamLast) teamLast = r.TakenAt;
+                    }
+                    else { row.Percents.Add(null); row.Words.Add(null); }
+                }
+                row.WordsTotal = row.Words.Sum(w => w ?? 0);
+                return row;
             })
-            // the pupils who took an exam first, the best first; then the others
-            .OrderByDescending(r => r.Exams > 0)
-            .ThenByDescending(r => r.BestPercent ?? -1)
-            .ThenByDescending(r => r.WordsTotal)
+            // the most words learned first, like the teacher's team exam report
+            .OrderByDescending(r => r.WordsTotal)
             .ThenBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
@@ -114,6 +116,7 @@ public class ExamReportService(AppDbContext db)
                 Attempts = mine.Count,
                 AvgPercent = AvgPercent(mine),
                 Exams = heldExams,
+                LastExamDate = teamLast is { } tl ? DayOf(tl) : null,
                 PupilRows = rows
             });
         }
