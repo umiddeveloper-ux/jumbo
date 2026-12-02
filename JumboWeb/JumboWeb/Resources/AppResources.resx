@@ -3781,4 +3781,5 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="JoIntro_Line" xml:space="preserve"><value>{0}: +{1} JO</value></data>
   <data name="JoIntro_Spend" xml:space="preserve"><value>Collect JO and spend them in the market: lives, frames and other rewards.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Lives: {0}. A mistake costs one life. When they are gone, wait {1} h or buy a life with JO.</value></data>
+  <data name="Strip_StudyLang" xml:space="preserve"><value>Studying: {0}</value></data>
 </root>

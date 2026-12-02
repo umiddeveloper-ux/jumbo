@@ -14,10 +14,14 @@ public static class UserLanguagePrefs
     // Language 3: translation shown as hints/answers
     public static int TransLangId => Preferences.Default.Get("trans_lang_id", 3); // default: Uzbek
 
+    /// <summary>The languages were saved (the settings, the profile read at start): the title bar draws the flag of the studied language again.</summary>
+    public static event Action? Changed;
+
     public static void Save(int appLangId, int studyLangId, int transLangId)
     {
         Preferences.Default.Set("app_lang_id",   appLangId);
         Preferences.Default.Set("study_lang_id", studyLangId);
         Preferences.Default.Set("trans_lang_id", transLangId);
+        Changed?.Invoke();
     }
 }

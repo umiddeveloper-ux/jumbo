@@ -3712,4 +3712,5 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="JoIntro_Line" xml:space="preserve"><value>{0}: +{1} JO</value></data>
   <data name="JoIntro_Spend" xml:space="preserve"><value>JO to‘pla va do‘konda sarfla: jonlar, ramkalar va boshqa mukofotlar.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Jonlar: {0} ta. Xato bitta jonni oladi. Ular tugasa, {1} soat kutasan yoki jonni JO evaziga sotib olasan.</value></data>
+  <data name="Strip_StudyLang" xml:space="preserve"><value>O‘rganilayotgan til: {0}</value></data>
 </root>

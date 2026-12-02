@@ -31,6 +31,7 @@ namespace Jumbo
 
             UpdateLivesDisplay();
             UpdateThemeIcon();
+            UserLanguagePrefs.Changed += () => MainThread.BeginInvokeOnMainThread(UpdateStudyFlag);       // the studied language was changed (settings) or read from the profile
             _livesService.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName is nameof(LivesService.Lives) or nameof(LivesService.LpPoints) or nameof(LivesService.Streak) or nameof(LivesService.CurrentBook) or nameof(LivesService.RegenCountdown) or nameof(LivesService.Initialized) or nameof(LivesService.ShieldCount) or nameof(LivesService.FreezeCount) or nameof(LivesService.AvatarSvg) or nameof(LivesService.FirstName) or nameof(LivesService.Plan))
@@ -143,6 +144,17 @@ namespace Jumbo
             AvatarButton.Initial = _livesService.FirstName;
             PlanCoinView.Plan = _livesService.Plan;
             AvatarBox.IsVisible = UserSession.IsRegistered;
+            UpdateStudyFlag();
+        }
+
+        // The flag of the studied language at the left of the right part of the title bar (nothing before the learner is signed in).
+        private void UpdateStudyFlag()
+        {
+            var language = UserLanguagePrefs.StudyLangId;
+            var svg = Jumbo.Shared.LanguageFlags.Svg(language);
+            StudyFlagBox.IsVisible = UserSession.IsRegistered && svg.Length > 0;
+            if (StudyFlag.Svg != svg) StudyFlag.Svg = svg;
+            SemanticProperties.SetDescription(StudyFlagBox, Jumbo.Shared.Languages.Autonym(language));
         }
 
         private async void OnAvatarTapped(object? sender, TappedEventArgs e)

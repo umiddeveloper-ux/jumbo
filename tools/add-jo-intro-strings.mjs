@@ -18,6 +18,7 @@ const T = {
     en: 'Collect JO and spend them in the market: lives, frames and other rewards.',
     uz: 'JO to‘pla va do‘konda sarfla: jonlar, ramkalar va boshqa mukofotlar.',
     tr: 'JO biriktir ve markette harca: canlar, çerçeveler ve diğer ödüller.' },
+  Strip_StudyLang: { ru: 'Изучаемый язык: {0}', en: 'Studying: {0}', uz: 'O‘rganilayotgan til: {0}', tr: 'Öğrenilen dil: {0}' },
   JoIntro_Lives: {
     ru: 'Жизней: {0}. Ошибка стоит одну жизнь. Когда они закончатся, нужно подождать {1} ч или купить жизнь за JO.',
     en: 'Lives: {0}. A mistake costs one life. When they are gone, wait {1} h or buy a life with JO.',

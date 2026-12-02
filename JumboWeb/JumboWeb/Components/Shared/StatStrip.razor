@@ -5,12 +5,18 @@
 @inject PlayerStatsService Stats
 @inject NavigationManager Nav
 @inject AppLocalizer Loc
+@inject UserPreferencesService Prefs
 
 @* The learner's strip under the top bar of every page: lives, LP points, the book they are in, the level and the streak. *@
 @if (_ready && UserState.IsRegistered && !UserState.HidesLessons)
 {
     @* the same line as the title bar of the app: a picture with a small number at its lower right corner; the level is a dark plate *@
     <div class="stat-strip" role="status">
+        @* the flag of the language that is studied (English - the United Kingdom, Russian - Russia ...): the first thing in the strip *@
+        @if (Jumbo.Shared.LanguageFlags.Svg(Prefs.StudyLangId) is { Length: > 0 } flag)
+        {
+            <span class="stat-chip flag" title="@Loc.Format("Strip_StudyLang", Jumbo.Shared.Languages.Autonym(Prefs.StudyLangId))" role="img" aria-label="@Loc.Format("Strip_StudyLang", Jumbo.Shared.Languages.Autonym(Prefs.StudyLangId))">@((MarkupString)flag)</span>
+        }
         <span class="stat-chip book" title="@Loc.Format("Strip_BookHint", Stats.CurrentBook)">
             <img class="stat-ico" src="icons/ic_book.svg" alt="" /><b>@Stats.CurrentBook</b>
         </span>
@@ -52,6 +58,7 @@
         if (!firstRender) return;
 
         await UserState.EnsureLoadedAsync();
+        await Prefs.EnsureLoadedAsync();
         if (UserState.IsRegistered && !UserState.HidesLessons)
         {
             if (!Lives.Initialized) await Lives.InitAsync();
@@ -60,6 +67,7 @@
 
         Lives.PropertyChanged += OnLivesChanged;
         Nav.LocationChanged += OnLocationChanged;
+        Prefs.Changed += OnPrefsChanged;
         _subscribed = true;
         _ready = true;
         StateHasChanged();
@@ -70,6 +78,8 @@
     }
 
     private void OnLivesChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    private void OnPrefsChanged() => InvokeAsync(StateHasChanged);
 
     // Progress changes while the learner plays: the book and the streak are read again on every page change.
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
@@ -102,5 +112,6 @@
         if (!_subscribed) return;
         Lives.PropertyChanged -= OnLivesChanged;
         Nav.LocationChanged -= OnLocationChanged;
+        Prefs.Changed -= OnPrefsChanged;
     }
 }

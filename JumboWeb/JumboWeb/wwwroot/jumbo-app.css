@@ -283,3 +283,8 @@
 .jo-games b { white-space: nowrap; color: var(--lp-primary-text); font-weight: 900; }
 .jo-note { margin: 0 0 8px; font-size: 0.95rem; line-height: 1.35; color: var(--lp-text); }
 .jo-lives { padding: 8px 12px; border-radius: 14px; background: var(--inset-bg); border: 1.5px solid var(--inset-border); }
+
+/* the flag of the studied language in the strip (StatStrip): a small flag of 3:2 with a light edge, before the book */
+.stat-chip.flag { display: inline-flex; align-items: center; }
+.stat-chip.flag svg { display: block; width: 27px; height: 18px; border-radius: 4px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55), 0 1px 3px rgba(0, 0, 0, 0.3); }
+.lp-header .stat-chip.flag { align-items: center; margin-right: 2px; }

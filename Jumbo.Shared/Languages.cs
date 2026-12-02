@@ -20,6 +20,9 @@ public static class Languages
     /// <summary>The short code of a language (the interface language code of the site and the app).</summary>
     public static string Code(int id) => id switch { Russian => "ru", Uzbek => "uz", Turkish => "tr", UzbekNew => UzbekNewShortName, _ => "en" };
 
+    /// <summary>The name of a language in that language (for a tooltip and a screen reader); empty for an unknown id.</summary>
+    public static string Autonym(int id) => id switch { English => "English", Russian => "Русский", Uzbek => "O'zbekcha", UzbekNew => "Özbekça", Turkish => "Türkçe", _ => string.Empty };
+
     /// <summary>The id of a short code (English when the code is unknown).</summary>
     public static int Id(string? code) => code?.ToLowerInvariant() switch { "ru" => Russian, "uz" => Uzbek, "tr" => Turkish, UzbekNewShortName => UzbekNew, _ => English };
 

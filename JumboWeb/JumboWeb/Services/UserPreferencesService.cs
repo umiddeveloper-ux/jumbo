@@ -17,6 +17,9 @@ public class UserPreferencesService
     public int StudyLangId { get; private set; } = 1;
     public int TransLangId { get; private set; } = 3;
 
+    /// <summary>The languages changed (the settings saved, the profile read): the strip with the flag of the studied language draws itself again.</summary>
+    public event Action? Changed;
+
     public UserPreferencesService(LpApiClient apiClient)
     {
         _apiClient = apiClient;
@@ -39,6 +42,7 @@ public class UserPreferencesService
             TransLangId = user.TranslationLanguageId > 0 ? user.TranslationLanguageId : 3;
         }
         _loaded = true;
+        Changed?.Invoke();
     }
 
     public void Update(int appLangId, int studyLangId, int transLangId)
@@ -47,5 +51,6 @@ public class UserPreferencesService
         StudyLangId = studyLangId;
         TransLangId = transLangId;
         _loaded = true;
+        Changed?.Invoke();
     }
 }

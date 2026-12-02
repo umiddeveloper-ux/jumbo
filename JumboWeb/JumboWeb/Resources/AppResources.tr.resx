@@ -3781,4 +3781,5 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="JoIntro_Line" xml:space="preserve"><value>{0}: +{1} JO</value></data>
   <data name="JoIntro_Spend" xml:space="preserve"><value>JO biriktir ve markette harca: canlar, çerçeveler ve diğer ödüller.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Can: {0}. Hata bir can götürür. Bitince {1} saat bekle ya da JO ile can satın al.</value></data>
+  <data name="Strip_StudyLang" xml:space="preserve"><value>Öğrenilen dil: {0}</value></data>
 </root>
