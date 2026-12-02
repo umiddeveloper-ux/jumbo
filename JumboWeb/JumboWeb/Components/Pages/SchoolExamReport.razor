@@ -75,12 +75,12 @@ else
                             @foreach (var team in _r.Teams)
                             {
                                 <tr>
-                                    <td class="name">@team.TeamName</td>
-                                    <td>@(team.TeacherName ?? "—")</td>
-                                    <td class="num">@team.Pupils</td>
-                                    <td class="num">@team.Participants/@team.Pupils</td>
-                                    <td class="num">@team.Attempts</td>
-                                    <td class="num">@Percent(team.AvgPercent)</td>
+                                    <td class="name" data-label="@Loc["RP_ColTeam"]">@team.TeamName</td>
+                                    <td data-label="@Loc["XR_ColTeacher"]">@(team.TeacherName ?? "—")</td>
+                                    <td class="num" data-label="@Loc["XR_ColPupils"]">@team.Pupils</td>
+                                    <td class="num" data-label="@Loc["XR_Participation"]">@team.Participants/@team.Pupils</td>
+                                    <td class="num" data-label="@Loc["XR_Attempts"]">@team.Attempts</td>
+                                    <td class="num" data-label="@Loc["XR_AvgResult"]">@Percent(team.AvgPercent)</td>
                                 </tr>
                             }
                         </tbody>
@@ -125,13 +125,13 @@ else
                                 {
                                     n++;
                                     <tr>
-                                        <td class="num">@n</td>
-                                        <td class="name">@p.Name</td>
-                                        <td class="num">@(p.Exams > 0 ? p.Exams.ToString() : "—")</td>
-                                        <td class="num">@PercentChip(p.BestPercent)</td>
-                                        <td class="num">@PercentChip(p.LastPercent)</td>
-                                        <td class="num">@(p.LastDate is { } d ? Fmt(d) : "—")</td>
-                                        <td class="num te-total-col"><b>@p.WordsTotal</b></td>
+                                        <td class="num xr-n" data-label="#">@n</td>
+                                        <td class="name" data-label="@Loc["TE_ColPupil"]">@p.Name</td>
+                                        <td class="num" data-label="@Loc["XR_ColExams"]">@(p.Exams > 0 ? p.Exams.ToString() : "—")</td>
+                                        <td class="num" data-label="@Loc["XR_ColBest"]">@PercentChip(p.BestPercent)</td>
+                                        <td class="num" data-label="@Loc["XR_ColLast"]">@PercentChip(p.LastPercent)</td>
+                                        <td class="num" data-label="@Loc["XR_ColDate"]">@(p.LastDate is { } d ? Fmt(d) : "—")</td>
+                                        <td class="num te-total-col" data-label="@Loc["TE_ColTotal"]"><b>@p.WordsTotal</b></td>
                                     </tr>
                                 }
                             </tbody>
@@ -161,11 +161,11 @@ else
                                 @foreach (var e in team.Exams)
                                 {
                                     <tr>
-                                        <td>@Fmt(e.Date)</td>
-                                        <td>@(e.TeacherName ?? "—")</td>
-                                        <td class="num">@e.Questions</td>
-                                        <td class="num">@e.Participants</td>
-                                        <td class="num">@PercentChip(e.AvgPercent)</td>
+                                        <td data-label="@Loc["XR_ColDate"]">@Fmt(e.Date)</td>
+                                        <td data-label="@Loc["XR_ColTeacher"]">@(e.TeacherName ?? "—")</td>
+                                        <td class="num" data-label="@Loc["XR_ColQuestions"]">@e.Questions</td>
+                                        <td class="num" data-label="@Loc["XR_Participation"]">@e.Participants</td>
+                                        <td class="num" data-label="@Loc["XR_AvgResult"]">@PercentChip(e.AvgPercent)</td>
                                     </tr>
                                 }
                             </tbody>

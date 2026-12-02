@@ -71,7 +71,16 @@ button.tc-back { padding: 0; font-family: inherit; font-size: inherit; backgroun
 .te-table-wrap { overflow-x: auto; border-radius: 16px; border: 2px solid var(--lp-border); background: var(--lp-surface); }
 .te-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .te-table th, .te-table td { padding: 10px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--lp-border); }
-.te-table th { font-size: 0.78rem; font-weight: 900; text-transform: uppercase; color: var(--lp-muted); }
+.te-table th { font-size: 0.78rem; font-weight: 900; text-transform: uppercase; color: var(--lp-muted); white-space: normal; vertical-align: bottom; line-height: 1.2; }
+/* Phones: the headers and the names wrap onto the next line and the cells are tighter, so that the longer Uzbek and Turkish words fit without a sideways scroll
+   (the wrapper still scrolls when even this is not enough). */
+@media (max-width: 640px) {
+    .te-table { font-size: 0.84rem; }
+    .te-table th, .te-table td { padding: 8px 6px; }
+    .te-table th { font-size: 0.64rem; letter-spacing: -0.01em; hyphens: auto; overflow-wrap: break-word; }
+    .te-table td { white-space: normal; overflow-wrap: break-word; }
+    .te-table td.num, .te-table td .pct { white-space: nowrap; }
+}
 .te-table tr:last-child td { border-bottom: 0; }
 .te-table .num { text-align: right; }
 .te-table .name { font-weight: 800; }

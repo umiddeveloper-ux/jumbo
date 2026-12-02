@@ -141,7 +141,7 @@ else
             else
             {
                 <div class="te-table-wrap">
-                    <table class="te-table">
+                    <table class="te-table te-cards">
                         <thead>
                             <tr>
                                 <th>@Loc["TE_ColPupil"]</th>
@@ -157,13 +157,13 @@ else
                             @foreach (var r in _current.Results)
                             {
                                 <tr>
-                                    <td class="name">@r.Name</td>
-                                    <td>@(r.ClassName ?? "—")</td>
-                                    <td class="num">@r.BookNumber</td>
-                                    <td class="num ok">@r.CorrectCount</td>
-                                    <td class="num bad">@r.WrongCount</td>
-                                    <td class="num pct">@r.Percent%</td>
-                                    <td class="num">@When(r.TakenAt)</td>
+                                    <td class="name" data-label="@Loc["TE_ColPupil"]">@r.Name</td>
+                                    <td data-label="@Loc["TE_ColTeam"]">@(r.ClassName ?? "—")</td>
+                                    <td class="num" data-label="@Loc["TE_ColBook"]">@r.BookNumber</td>
+                                    <td class="num ok" data-label="✓">@r.CorrectCount</td>
+                                    <td class="num bad" data-label="✗">@r.WrongCount</td>
+                                    <td class="num pct" data-label="%">@r.Percent%</td>
+                                    <td class="num" data-label="@Loc["TE_ColWhen"]">@When(r.TakenAt)</td>
                                 </tr>
                             }
                         </tbody>

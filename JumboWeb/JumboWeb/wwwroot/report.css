@@ -110,6 +110,19 @@ a.lp-btn.lp-btn-full { display: flex; align-items: center; justify-content: cent
     .xr-table th, .xr-table td { padding: 8px 8px; font-size: 0.85rem; }
     .xr-table th { white-space: normal; }
 }
+/* phones: a row becomes a card (the column name on the left, the value on the right), so that the long Uzbek and Turkish column names never
+   push the table sideways; the name of the team / pupil / the date is the title of the card */
+@media screen and (max-width: 640px) {
+    .xr-table, .xr-table tbody, .te-cards, .te-cards tbody { display: block; }
+    .xr-table thead, .te-cards thead { display: none; }
+    .xr-table tr, .te-cards tr { display: block; padding: 8px 12px; border-bottom: 1px solid var(--lp-border); }
+    .xr-table tr:last-child, .te-cards tr:last-child { border-bottom: 0; }
+    .xr-table td, .te-cards td { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; white-space: normal; text-align: right; font-size: 0.88rem; }
+    .xr-table td::before, .te-cards td::before { content: attr(data-label); flex: 0 1 auto; min-width: 0; text-align: left; font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; color: var(--lp-muted); }
+    .xr-table td.name, .te-cards td.name { justify-content: flex-start; padding-bottom: 5px; font-size: 1rem; text-align: left; }
+    .xr-table td.name::before, .te-cards td.name::before, .xr-table td.xr-n { display: none; }
+    .xr-table td.te-total-col { margin-top: 2px; }
+}
 /* print: every team starts on a new page, the table head repeats and a row is never split */
 @media print {
     .xr-team { break-before: page; page-break-before: always; }
