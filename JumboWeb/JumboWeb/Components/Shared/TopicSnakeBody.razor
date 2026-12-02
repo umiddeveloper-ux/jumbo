@@ -31,7 +31,7 @@
         var st = StateOf(topic);
         var parts = PartsOf(topic);
         bool leftLane = p.Index % 2 == 0;
-        <button type="button" class="snake-node @st @(IsLocked(topic) ? "locked" : "")" title="@topic.SubjectName"
+        <button type="button" class="snake-node @st @(IsLocked(topic) ? "locked" : "")" title="@Loc.Topic(topic)"
                 style="left: @Inv(p.X / W * 100)%; top: @Inv(p.Y / g.Height * 100)%; width: @Inv(Node / W * 100)%" @onclick="() => Open(topic)">
             @if (st == "current")
             {
@@ -47,7 +47,7 @@
                 <span class="gp-chip gp-node" title="@Loc.Format("GP_Badge", left.Done, left.Total)">@left.Done/@left.Total</span>
             }
         </button>
-        <span class="snake-name side @(leftLane ? "l" : "r") @st" style="left: @Inv(p.LabelX / W * 100)%; top: @Inv(p.Y / g.Height * 100)%; width: @Inv(p.LabelW / W * 100)%">@topic.SubjectName</span>
+        <span class="snake-name side @(leftLane ? "l" : "r") @st" style="left: @Inv(p.LabelX / W * 100)%; top: @Inv(p.Y / g.Height * 100)%; width: @Inv(p.LabelW / W * 100)%">@Loc.Topic(topic)</span>
     }
 </div>
 

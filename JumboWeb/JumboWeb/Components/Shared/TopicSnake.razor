@@ -26,7 +26,7 @@
 
 @if (_needToPass is not null)
 {
-    <TopicLockedDialog CurrentName="@_needToPass.SubjectName" OnClose="CloseLocked" OnGo="GoToCurrent" />
+    <TopicLockedDialog CurrentName="@Loc.Topic(_needToPass)" OnClose="CloseLocked" OnGo="GoToCurrent" />
 }
 
 @code {
