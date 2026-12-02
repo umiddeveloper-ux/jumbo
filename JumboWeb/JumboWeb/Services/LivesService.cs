@@ -34,12 +34,11 @@ public partial class LivesService : ObservableObject
     public string Plan { get; private set; } = Jumbo.Shared.Plans.Bronze;
     public bool Unlimited => Jumbo.Shared.Plans.NoLimits(Plan);
 
-    public bool CanPlay  => Lives > 0 || LpPoints > 0;
-    public bool IsBlocked => Lives <= 0 && LpPoints <= 0;
+    // A learner plays while there is a life; the JO points are not a second chance (a mistake never takes them): no lives = the block.
+    public bool CanPlay  => Lives > 0;
+    public bool IsBlocked => Lives <= 0;
 
-    public string LivesDisplay => Lives > 0
-        ? $"❤️ {Lives}"
-        : LpPoints > 0 ? $"🖤 0  💰{PointsFormat.Compact(LpPoints)}" : "🖤 0";
+    public string LivesDisplay => Lives > 0 ? $"❤️ {Lives}" : "🖤 0";
 
     public string LpDisplay => $"💰 {PointsFormat.Compact(LpPoints)} JO";
 
@@ -70,9 +69,6 @@ public partial class LivesService : ObservableObject
             return $"{(int)remaining.TotalHours}ч {remaining.Minutes:D2}м";
         }
     }
-
-    /// <summary>The last life was lost and the learner has LP left: mistakes now cost LP. The layout shows a notice.</summary>
-    public event Action? LivesRanOut;
 
     public LivesService(LpApiClient apiClient)
     {
@@ -116,7 +112,7 @@ public partial class LivesService : ObservableObject
     }
 
     /// <summary>
-    /// A mistake. The server counts it (a shield, a life, the LP, the block of 24 hours) and answers with the numbers; returns true when the learner
+    /// A mistake. The server counts it (a shield, a life, the block of 24 hours when the last life is gone; never the JO points) and answers with the numbers; returns true when the learner
     /// can go on. livesOnly: the check that opens a book - only the lives count there. Without a connection the mistake is not counted.
     /// </summary>
     public async Task<bool> TakeDamageAsync(bool livesOnly = false)
@@ -126,10 +122,7 @@ public partial class LivesService : ObservableObject
         {
             var state = await _apiClient.ReportMistakeAsync(livesOnly);
             if (state is null) return CanPlay;
-            int before = Lives;
             Apply(state);
-            // the last life is gone but there is LP: from now on a mistake takes LP (the learner is told once, when it happens)
-            if (!livesOnly && before > 0 && state.Lives <= 0 && state.LpPoints > 0) LivesRanOut?.Invoke();
             return state.CanPlay;
         }
         catch { return CanPlay; }

@@ -81,12 +81,44 @@ public class LivesRulesTests
     }
 
     [Fact]
-    public void Without_lives_the_JO_are_spent_and_the_block_starts_only_when_both_are_gone()
+    public void A_mistake_never_takes_JO_points_whatever_the_lives()
     {
-        var user = Learner(lives: 0, lp: 3, until: Now.AddHours(24));
-        Assert.True(LivesRules.Mistake(user, livesOnly: false, Now));        // JO 3 -> 1
-        Assert.Equal(1, user.LpPoints);
-        Assert.False(LivesRules.Mistake(user, livesOnly: false, Now));       // JO 1 -> 0: both gone, the block of 24 hours starts again
+        var user = Learner(lives: 3, lp: 40);
+        for (var i = 0; i < 3; i++) LivesRules.Mistake(user, livesOnly: false, Now);
+        Assert.Equal(0, user.LifeCount);
+        Assert.Equal(40, user.LpPoints);                                      // the JO are untouched
+        Assert.Equal(Now.AddHours(24), user.LifeExpirationDate);             // and the learner waits: JO are not a second chance
+        Assert.False(LivesRules.CanPlay(user, livesOnly: false));
+        Assert.False(LivesRules.CanPlay(user, livesOnly: true));
+    }
+
+    [Fact]
+    public void Without_lives_a_mistake_changes_nothing_and_a_shield_is_not_wasted()
+    {
+        var user = Learner(lives: 0, lp: 40, until: Now.AddHours(10));
+        user.ShieldCount = 2;
+        Assert.False(LivesRules.Mistake(user, livesOnly: false, Now));
+        Assert.Equal(2, user.ShieldCount);
+        Assert.Equal(40, user.LpPoints);
+        Assert.Equal(Now.AddHours(10), user.LifeExpirationDate);              // the running block is not restarted
+    }
+
+    [Fact]
+    public void A_shield_takes_a_mistake_while_there_are_lives()
+    {
+        var user = Learner(lives: 3);
+        user.ShieldCount = 1;
+        Assert.True(LivesRules.Mistake(user, livesOnly: false, Now));
+        Assert.Equal(3, user.LifeCount);
+        Assert.Equal(0, user.ShieldCount);
+    }
+
+    [Fact]
+    public void A_learner_who_has_no_lives_and_no_timer_gets_the_block_of_24_hours_even_with_JO()
+    {
+        var user = Learner(lives: 0, lp: 500);                                // the state of the old rule: lives gone, JO being spent
+        Assert.True(LivesRules.Regen(user, Now));
         Assert.Equal(Now.AddHours(24), user.LifeExpirationDate);
+        Assert.Equal(500, user.LpPoints);
     }
 }

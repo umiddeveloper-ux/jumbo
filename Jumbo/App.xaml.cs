@@ -27,7 +27,8 @@ namespace Jumbo
             var awardWatcher = IPlatformApplication.Current.Services.GetRequiredService<AwardWatcher>();
             var adService = IPlatformApplication.Current.Services.GetRequiredService<AdService>();
             var welcomeService = IPlatformApplication.Current.Services.GetRequiredService<WelcomeService>();
-            var window = new Window(new AppShell(livesService, awardWatcher, adService, welcomeService));
+            var joIntroService = IPlatformApplication.Current.Services.GetRequiredService<JoIntroService>();
+            var window = new Window(new AppShell(livesService, awardWatcher, adService, welcomeService, joIntroService));
 #if WINDOWS
             // Handy for checking the phone layout on a PC: set JUMBO_PHONE=1 to open a phone-sized window.
             if (Environment.GetEnvironmentVariable("JUMBO_PHONE") == "1")

@@ -271,3 +271,15 @@
 @keyframes wb-pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .wb-overlay, .wb-card { animation: none; } }
 @media (max-width: 400px) { .wb-card { padding: 14px 16px 18px; } .wb-course { gap: 12px; padding: 10px; } .wb-ring { width: 80px; height: 80px; } }
+
+/* the window that explains the JO at the first game (JoIntroDialog; the frame is the one of the welcome-back window) */
+.jo-card { max-width: 400px; text-align: left; }
+.jo-card .wb-tiger { justify-content: center; }
+.jo-card .wb-title { text-align: center; }
+.jo-intro { margin: 8px 0 10px; font-size: 1.02rem; font-weight: 700; }
+.jo-games { list-style: none; margin: 0 0 12px; padding: 8px 12px; border-radius: 18px; background: var(--lp-primary-soft); }
+.jo-games li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-weight: 700; }
+.jo-games li + li { border-top: 1px dashed var(--lp-border); }
+.jo-games b { white-space: nowrap; color: var(--lp-primary-text); font-weight: 900; }
+.jo-note { margin: 0 0 8px; font-size: 0.95rem; line-height: 1.35; color: var(--lp-text); }
+.jo-lives { padding: 8px 12px; border-radius: 14px; background: var(--inset-bg); border: 1.5px solid var(--inset-border); }

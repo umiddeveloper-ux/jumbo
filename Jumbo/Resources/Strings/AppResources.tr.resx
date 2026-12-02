@@ -1966,4 +1966,9 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Advisor_tip_3" xml:space="preserve"><value>Yeni kelimelerden önce dünkü kelimeleri tekrar et: böylece uzun süre akılda kalırlar.</value></data>
   <data name="Advisor_tip_4" xml:space="preserve"><value>«Sırayı hatırla» oyunu hafızanı çalıştırır. Kelimeler tanıdık olunca dene.</value></data>
   <data name="Advisor_mistake_words" xml:space="preserve"><value>En çok hata yaptığın kelimeler: {0}. Onları bir kez daha dene.</value></data>
+  <data name="JoIntro_Title" xml:space="preserve"><value>Jumbo olmoslari (JO)</value></data>
+  <data name="JoIntro_Intro" xml:space="preserve"><value>JO, Jumbo’nun puanlarıdır. Kazandığın her oyun için onları alırsın:</value></data>
+  <data name="JoIntro_Line" xml:space="preserve"><value>{0}: +{1} JO</value></data>
+  <data name="JoIntro_Spend" xml:space="preserve"><value>JO biriktir ve markette harca: canlar, çerçeveler ve diğer ödüller.</value></data>
+  <data name="JoIntro_Lives" xml:space="preserve"><value>Can: {0}. Hata bir can götürür. Bitince {1} saat bekle ya da JO ile can satın al.</value></data>
 </root>

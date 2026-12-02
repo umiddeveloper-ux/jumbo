@@ -15,9 +15,6 @@ public static class LivesRules
     /// <summary>When the lives are gone and the LP too (or only the lives, in a check), they come back after this many hours.</summary>
     public const int BlockHours = Jumbo.Shared.LifeLimits.BlockHours;
 
-    /// <summary>The LP a wrong answer costs when the lives are gone.</summary>
-    public const int MistakeLpCost = 2;
-
     /// <summary>The LP for a won game, by the game: the shared table (Jumbo.Shared.GameRewards), the same numbers the website and the app show.</summary>
     public static IReadOnlyDictionary<string, int> GameRewards => Jumbo.Shared.GameRewards.ByGameType;
 
@@ -55,38 +52,30 @@ public static class LivesRules
     }
 
     /// <summary>
-    /// A wrong answer. A shield takes it; otherwise a life goes, and when there are none the LP go (not in a check, livesOnly).
-    /// When both are gone the block starts (LifeLimits.BlockHours). Returns whether the learner can go on.
+    /// A wrong answer. A shield takes it; otherwise a life goes, and when the last one is gone the block starts (LifeLimits.BlockHours hours; silver and gold
+    /// are never blocked). The JO points are NOT touched by a mistake: they are earned for won games and spent in the market only. Returns whether the
+    /// learner can go on.
     /// </summary>
     public static bool Mistake(User user, bool livesOnly, DateTime now)
     {
         if (Unlimited(user, now)) { Regen(user, now); return true; }
 
         Regen(user, now);
-        bool wasEmpty = user.LifeCount <= 0 && user.LpPoints <= 0;
+        if (user.LifeCount <= 0) return false;                  // blocked already: nothing more to take (a shield is not used up for nothing)
 
-        if (user.ShieldCount > 0 && (user.LifeCount > 0 || (!livesOnly && user.LpPoints > 0)))
+        if (user.ShieldCount > 0)
         {
             user.ShieldCount--;
-            return CanPlay(user, livesOnly);
+            return true;
         }
 
-        if (user.LifeCount > 0)
-        {
-            user.LifeCount--;
-            if (user.LifeCount == 0 && user.LifeExpirationDate == default) user.LifeExpirationDate = now.AddHours(BlockHours);
-        }
-        else if (!livesOnly && user.LpPoints > 0)
-        {
-            user.LpPoints = Math.Max(0, user.LpPoints - MistakeLpCost);
-        }
-
-        // both are gone: the block starts now
-        if (!wasEmpty && user.LifeCount <= 0 && user.LpPoints <= 0) user.LifeExpirationDate = now.AddHours(BlockHours);
-        return CanPlay(user, livesOnly);
+        user.LifeCount--;
+        if (user.LifeCount <= 0) user.LifeExpirationDate = now.AddHours(BlockHours);      // the last life is gone: the block starts now
+        return user.LifeCount > 0;
     }
 
-    public static bool CanPlay(User user, bool livesOnly) => livesOnly ? user.LifeCount > 0 : user.LifeCount > 0 || user.LpPoints > 0;
+    /// <summary>A learner can play while there is a life (the JO points are not a second chance any more). livesOnly is kept for the callers that still send it.</summary>
+    public static bool CanPlay(User user, bool livesOnly) => user.LifeCount > 0;
 
     public static LivesStateDto State(User user, DateTime now, bool canPlay, int lpAwarded = 0) => new()
     {

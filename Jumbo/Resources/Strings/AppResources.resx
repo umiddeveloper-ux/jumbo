@@ -1969,4 +1969,9 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Advisor_tip_3" xml:space="preserve"><value>Repeat yesterday’s words before the new ones: that makes them stick for long.</value></data>
   <data name="Advisor_tip_4" xml:space="preserve"><value>The game “Remember the order” trains your memory. Try it when the words are already familiar.</value></data>
   <data name="Advisor_mistake_words" xml:space="preserve"><value>You made the most mistakes in these words: {0}. Try them once more.</value></data>
+  <data name="JoIntro_Title" xml:space="preserve"><value>Jumbo olmoslari (JO)</value></data>
+  <data name="JoIntro_Intro" xml:space="preserve"><value>JO are Jumbo’s points. You earn them for every game you win:</value></data>
+  <data name="JoIntro_Line" xml:space="preserve"><value>{0}: +{1} JO</value></data>
+  <data name="JoIntro_Spend" xml:space="preserve"><value>Collect JO and spend them in the market: lives, frames and other rewards.</value></data>
+  <data name="JoIntro_Lives" xml:space="preserve"><value>Lives: {0}. A mistake costs one life. When they are gone, wait {1} h or buy a life with JO.</value></data>
 </root>

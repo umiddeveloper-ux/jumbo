@@ -1965,4 +1965,9 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Advisor_tip_3" xml:space="preserve"><value>Yangi so‘zlardan oldin kechagilarini takrorlang: shunda ular uzoq eslab qolinadi.</value></data>
   <data name="Advisor_tip_4" xml:space="preserve"><value>«Tartibni eslab qol» o‘yini xotirani mashq qildiradi. So‘zlar tanish bo‘lganda sinab ko‘ring.</value></data>
   <data name="Advisor_mistake_words" xml:space="preserve"><value>Eng ko‘p xato qilgan so‘zlaringiz: {0}. Ularni yana bir bor sinab ko‘ring.</value></data>
+  <data name="JoIntro_Title" xml:space="preserve"><value>Jumbo olmoslari (JO)</value></data>
+  <data name="JoIntro_Intro" xml:space="preserve"><value>JO — Jumbo ballari. Har bir yutgan o‘yining uchun ularni olasan:</value></data>
+  <data name="JoIntro_Line" xml:space="preserve"><value>{0}: +{1} JO</value></data>
+  <data name="JoIntro_Spend" xml:space="preserve"><value>JO to‘pla va do‘konda sarfla: jonlar, ramkalar va boshqa mukofotlar.</value></data>
+  <data name="JoIntro_Lives" xml:space="preserve"><value>Jonlar: {0} ta. Xato bitta jonni oladi. Ular tugasa, {1} soat kutasan yoki jonni JO evaziga sotib olasan.</value></data>
 </root>

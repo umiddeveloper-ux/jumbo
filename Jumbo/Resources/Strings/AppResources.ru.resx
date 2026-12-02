@@ -1965,4 +1965,9 @@
   <data name="Advisor_tip_3" xml:space="preserve"><value>Перед новыми словами повтори вчерашние: так они запоминаются надолго.</value></data>
   <data name="Advisor_tip_4" xml:space="preserve"><value>Игра «Запомни порядок» тренирует память. Попробуй её, когда слова уже знакомы.</value></data>
   <data name="Advisor_mistake_words" xml:space="preserve"><value>В этих словах ты чаще всего ошибался: {0}. Попробуй их ещё раз.</value></data>
+  <data name="JoIntro_Title" xml:space="preserve"><value>Jumbo olmoslari (JO)</value></data>
+  <data name="JoIntro_Intro" xml:space="preserve"><value>JO — это очки Jumbo. Ты зарабатываешь их за каждую выигранную игру:</value></data>
+  <data name="JoIntro_Line" xml:space="preserve"><value>{0}: +{1} JO</value></data>
+  <data name="JoIntro_Spend" xml:space="preserve"><value>Копи JO и трать их в магазине: на жизни, рамки и другие награды.</value></data>
+  <data name="JoIntro_Lives" xml:space="preserve"><value>Жизней: {0}. Ошибка стоит одну жизнь. Когда они закончатся, нужно подождать {1} ч или купить жизнь за JO.</value></data>
 </root>

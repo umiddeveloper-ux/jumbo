@@ -13,7 +13,7 @@
     {
         <p class="block-failed">@Loc["Block_GateFailed"]</p>
     }
-    <p class="block-sub">@Loc.Format(Lives.LpPoints > 0 ? "Block_SubLives" : "Block_SubAll", Lives.MaxLivesCount)</p>
+    <p class="block-sub">@Loc.Format("Block_SubLives", Lives.MaxLivesCount)</p>
     <button type="button" class="lp-btn lp-btn-full" @onclick="OnBack">@Loc["Common_Back"]</button>
 </div>
 

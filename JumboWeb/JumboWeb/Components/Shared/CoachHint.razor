@@ -3,6 +3,7 @@
 @inject IJSRuntime JS
 @inject AppLocalizer Loc
 @inject UserStateService UserState
+@inject NavigationManager Nav
 @inject LpApiClient ApiClient
 
 @* Spotlight hints (wwwroot/coach.js): the page goes dark and only the element to tap stays light, with a bubble from Jumbo. A page puts this component
@@ -56,6 +57,7 @@
     {
         if (!force)
         {
+            await WaitForJoIntroAsync();
             if (!await JS.InvokeAsync<bool>("lp.coach.canShow", Id, Max)) return false;
             if (Newcomer && !await IsNewcomerAsync()) return false;
         }
@@ -69,6 +71,15 @@
             steps = Steps.Select(s => new { selector = s.Selector, text = Loc[s.TextKey], first = s.First, until = s.Until, wait = s.Wait }).ToArray()
         };
         return await JS.InvokeAsync<bool>("lp.coach.show", o);
+    }
+
+    // The first game of a learner opens the window about the JO first (JoIntroDialog): the spotlight waits until it is closed (at most a minute).
+    private async Task WaitForJoIntroAsync()
+    {
+        if (!Jumbo.Shared.JoIntro.IsGamePath(Nav.ToBaseRelativePath(Nav.Uri))) return;
+        await UserState.EnsureLoadedAsync();
+        if (UserState.CurrentUser is not { } user || user.Role != Jumbo.Shared.Entities.UserRole.Learner || UserState.HidesLessons) return;
+        for (var i = 0; i < 120 && !await JS.InvokeAsync<bool>("lp.jo.seen", user.UserId); i++) await Task.Delay(500);
     }
 
     // The first start: a signed-in learner who has not learned a word yet (the same numbers as the welcome-back dialog, inverted).

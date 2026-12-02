@@ -74,10 +74,6 @@ public class MarketController(AppDbContext db, ICurrentUserService currentUser) 
         if (user.LpPoints < market.Price) return BadRequest(new { error = "NOT_ENOUGH" });
         if (Limit(user, market.Kind) is { } limit) return BadRequest(new { error = limit });
 
-        // LP are the reserve that keeps the 5-hour block away: a purchase must not leave a learner with neither lives nor LP.
-        int livesAfter = market.Kind == "refill" ? MaxLives : market.Kind == "life" ? user.LifeCount + 1 : user.LifeCount;
-        if (livesAfter <= 0 && user.LpPoints - market.Price <= 0) return BadRequest(new { error = "WOULD_BLOCK" });
-
         user.LpPoints -= market.Price;
         switch (market.Kind)
         {
@@ -98,7 +94,7 @@ public class MarketController(AppDbContext db, ICurrentUserService currentUser) 
                 await Wear(user, market);                      // a worn thing is worn as soon as it is bought
                 break;
         }
-        // lives are back: the 5-hour clock is not needed
+        // lives are back: the block clock is not needed
         if (user.LifeCount > 0) user.LifeExpirationDate = default;
 
         await db.SaveChangesAsync();

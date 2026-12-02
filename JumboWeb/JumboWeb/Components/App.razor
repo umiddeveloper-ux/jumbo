@@ -480,6 +480,24 @@
                 },
                 scrollEnd: function () { var el = document.getElementById("adv-msgs"); if (el) el.scrollTop = el.scrollHeight; }
             },
+            // The window that explains the JO at the first game (JoIntroDialog): seen once per learner and browser; the page does not scroll behind it, Esc closes it.
+            jo: {
+                _ref: null, _onKey: null,
+                seen: function (id) { try { return localStorage.getItem("lp.jo." + id) === "1"; } catch (e) { return false; } },
+                mark: function (id) { try { localStorage.setItem("lp.jo." + id, "1"); } catch (e) { } },
+                open: function (ref) {
+                    this._ref = ref;
+                    document.body.style.overflow = "hidden";
+                    this._onKey = function (e) { if (e.key === "Escape" && lp.jo._ref) lp.jo._ref.invokeMethodAsync("CloseAsync"); };
+                    document.addEventListener("keydown", this._onKey);
+                    var b = document.getElementById("jo-close"); if (b) b.focus();
+                },
+                close: function () {
+                    document.body.style.overflow = "";
+                    if (this._onKey) document.removeEventListener("keydown", this._onKey);
+                    this._onKey = null; this._ref = null;
+                }
+            },
             focusExamInput: function (i) {
                 var el = document.querySelectorAll('.exam-quiz-input')[i];
                 if (el) el.focus();

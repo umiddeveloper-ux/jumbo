@@ -83,6 +83,7 @@ public static class CoachMarks
         _running = true;
         try
         {
+            await JoIntroService.WaitUntilDoneAsync();                   // the first game opens the window about the JO first: the hints come after it
             // wait (at most 25 s) until the page shows what the hints point at
             // (the page has no window for a moment while it is being opened: that is no reason to give up)
             for (int i = 0; i < 80 && !(ready() && page.Window is not null); i++) await Task.Delay(300);

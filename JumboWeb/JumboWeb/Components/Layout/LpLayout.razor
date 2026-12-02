@@ -49,6 +49,7 @@
 
         @if (!_isRegisterPage) { <AwardPopup /> }
         @if (!_isRegisterPage) { <WelcomeBackDialog /> }
+        @if (!_isRegisterPage) { <JoIntroDialog /> }
 
         @if (UserState.IsRegistered && !_isRegisterPage && !IsStaff)
         {

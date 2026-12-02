@@ -1,0 +1,102 @@
+@using Jumbo.Shared
+@using JumboWeb.Services
+@implements IDisposable
+@inject UserStateService UserState
+@inject AppLocalizer Loc
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+@* The first time a learner enters a game: a window that says what the JO (Jumbo olmoslari) are, how many each game gives and what they are for (and, for the
+   free version, how the lives work). Once per learner and browser (localStorage lp.jo.<id>). The spotlight hints of the game wait until it is closed
+   (CoachHint). It never shows outside a game, for a teacher, or when nothing can be read. *@
+@if (_open)
+{
+    <div class="wb-overlay jo-overlay" @onclick="CloseAsync">
+        <div class="wb-card jo-card" role="dialog" aria-modal="true" aria-labelledby="jo-title" @onclick:stopPropagation>
+            <div class="wb-tiger"><Tiger Mood="cheer" Size="84" /></div>
+            <h2 id="jo-title" class="wb-title">💎 @Loc["JoIntro_Title"]</h2>
+            <p class="jo-intro">@Loc["JoIntro_Intro"]</p>
+            <ul class="jo-games">
+                @foreach (var g in JoIntro.Games)
+                {
+                    <li><span>@Loc[g.TitleKey]</span><b>+@GameRewards.Of(g.GameType) JO</b></li>
+                }
+            </ul>
+            <p class="jo-note">@Loc["JoIntro_Spend"]</p>
+            @if (!Plans.NoLimits(UserState.CurrentPlan))
+            {
+                <p class="jo-note jo-lives">❤️ @Loc.Format("JoIntro_Lives", LifeLimits.MaxLives, LifeLimits.BlockHours)</p>
+            }
+            <button type="button" id="jo-close" class="lp-btn lp-btn-full wb-close" @onclick="CloseAsync">@Loc["Hint_Ok"]</button>
+        </div>
+    </div>
+}
+
+@code {
+    private bool _open;
+    private bool _needOpen;
+    private bool _checking;
+    private int _userId;
+    private DotNetObjectReference<JoIntroDialog>? _ref;
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await TryShowAsync();
+        if (_needOpen && _open)
+        {
+            _needOpen = false;
+            _ref ??= DotNetObjectReference.Create(this);
+            try { await JS.InvokeVoidAsync("lp.jo.open", _ref); } catch { }
+        }
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (_open && !JoIntro.IsGamePath(Nav.ToBaseRelativePath(Nav.Uri))) _ = CloseAsync(markSeen: false);     // the learner left before reading it: it comes next time
+        else _ = InvokeAsync(TryShowAsync);
+    }
+
+    private async Task TryShowAsync()
+    {
+        if (_open || _checking || !JoIntro.IsGamePath(Nav.ToBaseRelativePath(Nav.Uri))) return;
+        _checking = true;
+        try
+        {
+            await UserState.EnsureLoadedAsync();
+            var user = UserState.CurrentUser;
+            if (user is null || user.Role != Jumbo.Shared.Entities.UserRole.Learner || UserState.HidesLessons) return;
+            if (await JS.InvokeAsync<bool>("lp.jo.seen", user.UserId)) return;
+            _userId = user.UserId;
+            _open = true;
+            _needOpen = true;
+            StateHasChanged();
+        }
+        catch { /* an explanation is never worth an error */ }
+        finally { _checking = false; }
+    }
+
+    [JSInvokable]
+    public Task CloseAsync() => CloseAsync(markSeen: true);
+
+    private async Task CloseAsync(bool markSeen)
+    {
+        if (!_open) return;
+        _open = false;
+        try
+        {
+            if (markSeen) await JS.InvokeVoidAsync("lp.jo.mark", _userId);
+            await JS.InvokeVoidAsync("lp.jo.close");
+        }
+        catch { }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        if (_open) { try { _ = JS.InvokeVoidAsync("lp.jo.close"); } catch { } }
+        _ref?.Dispose();
+    }
+}

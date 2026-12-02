@@ -41,12 +41,11 @@ public partial class LivesService : ObservableObject
 
     public string Level => Jumbo.Shared.LanguageLevels.ForBook(CurrentBook);
 
-    public bool CanPlay => Unlimited || Lives > 0 || LpPoints > 0;
-    public bool IsBlocked => !Unlimited && Lives <= 0 && LpPoints <= 0;
+    // A learner plays while there is a life; the JO points are not a second chance (a mistake never takes them): no lives = the block.
+    public bool CanPlay => Unlimited || Lives > 0;
+    public bool IsBlocked => !Unlimited && Lives <= 0;
 
-    public string LivesDisplay => Lives > 0
-        ? $"❤️ {Lives}"
-        : LpPoints > 0 ? $"🖤 0  💰{LpPoints}" : "🖤 0";
+    public string LivesDisplay => Lives > 0 ? $"❤️ {Lives}" : "🖤 0";
 
     public string LpDisplay => $"💎 {PointsFormat.Compact(LpPoints)} JO";
 
@@ -64,7 +63,7 @@ public partial class LivesService : ObservableObject
 
     // The text of the block panel: the clock, then what comes back when it is over (the lives; the LP stay as they are).
     public string RegenMessage =>
-        RegenCountdown + "\n\n" + LocalizationManager.Format(LpPoints > 0 ? "Block_SubLives" : "Block_SubAll", MaxLives);
+        RegenCountdown + "\n\n" + LocalizationManager.Format("Block_SubLives", MaxLives);
 
     private IDispatcherTimer? _clock;
 
@@ -156,19 +155,9 @@ public partial class LivesService : ObservableObject
     }
 
     /// <summary>
-    /// A mistake. The server counts it (a shield, a life, the LP, the block of 24 hours) and answers with the numbers; returns true when the learner
-    /// can go on. livesOnly: the check that opens a book - only the lives count there. Without a connection the mistake is not counted.
+    /// A mistake. The server counts it (a shield, a life, the block of 24 hours when the last life is gone; never the JO points) and answers with the numbers;
+    /// returns true when the learner can go on. livesOnly is kept for the callers. Without a connection the mistake is not counted.
     /// </summary>
-    private static async Task TellLivesOutAsync()
-    {
-        try
-        {
-            if (Shell.Current is { } shell)
-                await MainThread.InvokeOnMainThreadAsync(() => shell.DisplayAlertAsync("💔 " + LocalizationManager.Get("LivesOut_Title"), LocalizationManager.Get("LivesOut_Text"), LocalizationManager.Get("LivesOut_Ok")));
-        }
-        catch { /* the notice is a help: never break the game */ }
-    }
-
     public async Task<bool> TakeDamageAsync(bool livesOnly = false)
     {
         if (Unlimited) return true;           // silver / gold: nothing is lost
@@ -176,10 +165,7 @@ public partial class LivesService : ObservableObject
         {
             var state = await _apiClient.ReportMistakeAsync(livesOnly);
             if (state is null) return CanPlay;
-            int before = Lives;
             Apply(state);
-            // the last life is gone but there is LP: from now on a mistake takes LP (the learner is told once, when it happens)
-            if (!livesOnly && before > 0 && state.Lives <= 0 && state.LpPoints > 0) await TellLivesOutAsync();
             return state.CanPlay;
         }
         catch { return CanPlay; }
