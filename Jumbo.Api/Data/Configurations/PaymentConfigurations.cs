@@ -19,6 +19,20 @@ public class PaymentOrderConfiguration : IEntityTypeConfiguration<PaymentOrder>
     }
 }
 
+public class ClickTransactionConfiguration : IEntityTypeConfiguration<ClickTransaction>
+{
+    public void Configure(EntityTypeBuilder<ClickTransaction> builder)
+    {
+        builder.HasKey(x => x.ClickTransactionId);
+        builder.HasOne<PaymentOrder>().WithMany().HasForeignKey(x => x.PaymentOrderId).OnDelete(DeleteBehavior.Restrict);
+
+        // the same Prepare of Click (a repeat) finds the same row
+        builder.HasIndex(x => x.ClickTransId).IsUnique();
+        // an order has at most ONE live Click payment
+        builder.HasIndex(x => x.PaymentOrderId).IsUnique().HasFilter("state IN (1, 2)");
+    }
+}
+
 public class PaymeTransactionConfiguration : IEntityTypeConfiguration<PaymeTransaction>
 {
     public void Configure(EntityTypeBuilder<PaymeTransaction> builder)

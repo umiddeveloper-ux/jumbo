@@ -111,9 +111,9 @@ public sealed class PaymeRig : IDisposable
     }
 
     /// <summary>An order of the learner through the site's API; returns its number and the amount in so'm.</summary>
-    public async Task<(long orderId, long amountSum, string checkoutUrl)> NewOrderAsync(HttpClient learner, string plan = Plans.Silver, string period = Plans.Month, string lang = "en")
+    public async Task<(long orderId, long amountSum, string checkoutUrl)> NewOrderAsync(HttpClient learner, string plan = Plans.Silver, string period = Plans.Month, string lang = "en", string? provider = null)
     {
-        var response = await learner.PostAsJsonAsync("/api/payments/orders", new CreatePaymentOrderRequest { Plan = plan, Period = period, Lang = lang });
+        var response = await learner.PostAsJsonAsync("/api/payments/orders", new CreatePaymentOrderRequest { Plan = plan, Period = period, Lang = lang, Provider = provider });
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         var o = (await response.Content.ReadFromJsonAsync<CreatePaymentOrderResponse>())!;
         return (o.OrderId, o.AmountSum, o.CheckoutUrl);

@@ -32,6 +32,10 @@ public class ApiFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("Payme__PackageCode", "1234567");
         Environment.SetEnvironmentVariable("Payme__VatPercent", "12");
         Environment.SetEnvironmentVariable("Payme__CheckIp", "false");
+        // the Click payment: throwaway values of the tests
+        Environment.SetEnvironmentVariable("Click__ServiceId", ClickRig.ServiceId);
+        Environment.SetEnvironmentVariable("Click__MerchantId", ClickRig.MerchantId);
+        Environment.SetEnvironmentVariable("Click__SecretKey", ClickRig.SecretKey);
         Directory.CreateDirectory(_emptyContentRoot);
     }
 

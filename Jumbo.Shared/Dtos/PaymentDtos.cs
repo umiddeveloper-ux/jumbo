@@ -8,6 +8,15 @@ public class PaymentsConfigDto
 
     /// <summary>The cash register id is set, so a checkout link can be made. The button needs both.</summary>
     public bool MerchantConfigured { get; set; }
+
+    /// <summary>Click is switched on and has everything for a pay link (service id, merchant id, secret key): the site shows the Click button.</summary>
+    public bool ClickEnabled { get; set; }
+}
+
+public static class PaymentProviders
+{
+    public const string Payme = "payme";
+    public const string Click = "click";
 }
 
 public class CreatePaymentOrderRequest
@@ -17,6 +26,9 @@ public class CreatePaymentOrderRequest
 
     /// <summary>The language of the Payme page: ru | uz | en (anything else becomes en).</summary>
     public string? Lang { get; set; }
+
+    /// <summary>"payme" (default when empty) or "click": whose page the learner is sent to.</summary>
+    public string? Provider { get; set; }
 }
 
 public class CreatePaymentOrderResponse
@@ -59,4 +71,8 @@ public class AdminPaymentDto
     public string? PaymeId { get; set; }
     public int? PaymeState { get; set; }
     public int? PaymeReason { get; set; }
+
+    /// <summary>The newest Click payment of the order, if any: our id, and 1 prepared / 2 completed / -1 cancelled.</summary>
+    public long? ClickId { get; set; }
+    public int? ClickState { get; set; }
 }

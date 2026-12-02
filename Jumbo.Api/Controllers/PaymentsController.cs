@@ -1,5 +1,6 @@
 using Jumbo.Api.Auth;
 using Jumbo.Api.Data;
+using Jumbo.Api.Services.Click;
 using Jumbo.Api.Services.Payme;
 using Jumbo.Shared;
 using Jumbo.Shared.Dtos;
@@ -25,16 +26,24 @@ public class PaymentsController(AppDbContext db, ICurrentUserService currentUser
     {
         var opts = PaymeOptions.From(config);
         Response.Headers.CacheControl = "no-store";
-        return new PaymentsConfigDto { Enabled = opts.Enabled, MerchantConfigured = opts.MerchantConfigured };
+        return new PaymentsConfigDto
+        {
+            Enabled = opts.Enabled, MerchantConfigured = opts.MerchantConfigured,
+            ClickEnabled = ClickOptions.From(config).CanTakePayments,
+        };
     }
 
-    /// <summary>Errors: PAYMENTS_OFF, BAD_PLAN, BAD_PERIOD, NO_PRICE, HIGHER_ACTIVE, TOO_MANY.</summary>
+    /// <summary>Errors: PAYMENTS_OFF, BAD_PROVIDER, BAD_PLAN, BAD_PERIOD, NO_PRICE, HIGHER_ACTIVE, TOO_MANY.</summary>
     [HttpPost("orders")]
     [RequireAccessToken]
     public async Task<ActionResult<CreatePaymentOrderResponse>> CreateOrder(CreatePaymentOrderRequest request)
     {
+        var provider = string.IsNullOrWhiteSpace(request.Provider) ? PaymentProviders.Payme : request.Provider.Trim().ToLowerInvariant();
+        if (provider is not (PaymentProviders.Payme or PaymentProviders.Click)) return BadRequest(new { error = "BAD_PROVIDER" });
         var opts = PaymeOptions.From(config);
-        if (!opts.Enabled || !opts.MerchantConfigured) return Conflict(new { error = "PAYMENTS_OFF" });
+        var clickOpts = ClickOptions.From(config);
+        var on = provider == PaymentProviders.Click ? clickOpts.CanTakePayments : opts.Enabled && opts.MerchantConfigured;
+        if (!on) return Conflict(new { error = "PAYMENTS_OFF" });
 
         var plan = Plans.Normalize(request.Plan);
         if (plan == Plans.Bronze || !string.Equals(request.Plan, plan, StringComparison.OrdinalIgnoreCase)) return BadRequest(new { error = "BAD_PLAN" });
@@ -66,7 +75,9 @@ public class PaymentsController(AppDbContext db, ICurrentUserService currentUser
         return new CreatePaymentOrderResponse
         {
             OrderId = order.PaymentOrderId, AmountSum = order.AmountSum,
-            CheckoutUrl = opts.CheckoutLink(order.PaymentOrderId, order.AmountSum * 100, PaymeOptions.PageLang(request.Lang)),
+            CheckoutUrl = provider == PaymentProviders.Click
+                ? clickOpts.PayLink(order.PaymentOrderId, order.AmountSum)
+                : opts.CheckoutLink(order.PaymentOrderId, order.AmountSum * 100, PaymeOptions.PageLang(request.Lang)),
         };
     }
 

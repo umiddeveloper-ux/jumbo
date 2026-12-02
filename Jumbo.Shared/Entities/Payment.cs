@@ -81,6 +81,43 @@ public class PaymeTransaction
     public long CancelTimeMs { get; set; }
 }
 
+/// <summary>
+/// A payment of an order through Click (the Shop API: Click calls Prepare, then Complete). Our id is the <c>merchant_prepare_id</c> that Prepare
+/// answers with and Complete brings back. An order has at most one live transaction (state 1 or 2).
+/// </summary>
+public class ClickTransaction
+{
+    public long ClickTransactionId { get; set; }
+
+    /// <summary>The id Click gave the payment (<c>click_trans_id</c>); a repeated Prepare finds the same row by it.</summary>
+    public long ClickTransId { get; set; }
+
+    /// <summary>The id of the payment document at Click (<c>click_paydoc_id</c>), 0 when Click did not send it.</summary>
+    public long ClickPaydocId { get; set; }
+
+    public long PaymentOrderId { get; set; }
+
+    /// <summary>The amount in so'm (Click sends it as 50000.00; the order has whole so'm).</summary>
+    public long AmountSum { get; set; }
+
+    /// <summary>1 prepared, 2 completed, -1 cancelled (Click said the payment failed, or a newer payment replaced it).</summary>
+    public int State { get; set; } = ClickStates.Prepared;
+
+    /// <summary>Click's error code when it cancelled the payment (the <c>error</c> of Complete), null otherwise.</summary>
+    public int? ClickError { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? CompletedAt { get; set; }
+    public DateTime? CancelledAt { get; set; }
+}
+
+public static class ClickStates
+{
+    public const int Prepared = 1;
+    public const int Completed = 2;
+    public const int Cancelled = -1;
+}
+
 public static class PaymeStates
 {
     public const int Created = 1;

@@ -131,19 +131,7 @@ public class PaymeService(AppDbContext db, IConfiguration config, TimeProvider c
         var user = await db.Users.SingleAsync(u => u.UserId == userId);
 
         // the same rules as buying from the balance (PlansController.Purchase)
-        var now = NowUtc;
-        var inForce = Plans.Effective(user.Plan, user.PlanUntil, now);
-        if (Plans.Rank(inForce) > Plans.Rank(order.Plan)) throw PaymeException.CannotPerform();
-        var from = Plans.PeriodStart(inForce, order.Plan, user.PlanUntil, now);
-        var until = DateTime.SpecifyKind(Plans.AddPeriod(from, order.Period), DateTimeKind.Utc);
-
-        order.PlanBefore = user.Plan;
-        order.PlanUntilBefore = user.PlanUntil;
-        order.PlanUntilAfter = until;
-        order.PaidAt = now;
-        order.Status = PaymentOrderStatus.Paid;
-        user.Plan = order.Plan;
-        user.PlanUntil = until;
+        if (!PaymentOrderActions.TryActivate(user, order, NowUtc)) throw PaymeException.CannotPerform();
 
         t.State = PaymeStates.Completed;
         t.PerformTimeMs = NowMs;
@@ -173,7 +161,7 @@ public class PaymeService(AppDbContext db, IConfiguration config, TimeProvider c
             {
                 await LockUserAsync(userId);
                 var user = await db.Users.SingleAsync(u => u.UserId == userId);
-                RevokePeriod(user, order);
+                PaymentOrderActions.RevokePeriod(user, order, NowUtc);
             }
             Cancel(t, order, PaymeStates.CancelledAfterCompletion, reason);
         }
@@ -250,6 +238,12 @@ public class PaymeService(AppDbContext db, IConfiguration config, TimeProvider c
         var live = await db.PaymeTransactions.AnyAsync(t => t.PaymentOrderId == order.PaymentOrderId && (t.State == PaymeStates.Created || t.State == PaymeStates.Completed));
         if (live) throw creating ? PaymeException.CannotPerform() : PaymeException.OrderWaiting();
 
+        // ... or a payment through Click (the order is one payment, whoever takes it)
+        var clickCutoff = NowUtc - Click.ClickService.PrepareHold;
+        var clickLive = await db.ClickTransactions.AnyAsync(t => t.PaymentOrderId == order.PaymentOrderId
+            && (t.State == ClickStates.Completed || (t.State == ClickStates.Prepared && t.CreatedAt > clickCutoff)));
+        if (clickLive) throw creating ? PaymeException.CannotPerform() : PaymeException.OrderWaiting();
+
         // the version must still be possible to buy (a higher one may have been bought meanwhile)
         if (order.UserId is not { } userId) throw PaymeException.OrderNotPayable();
         var user = await db.Users.AsNoTracking().Where(u => u.UserId == userId).Select(u => new { u.Plan, u.PlanUntil }).SingleOrDefaultAsync();
@@ -270,31 +264,12 @@ public class PaymeService(AppDbContext db, IConfiguration config, TimeProvider c
         order.Status = state == PaymeStates.CancelledAfterCompletion ? PaymentOrderStatus.Cancelled : PaymentOrderStatus.New;
     }
 
-    /// <summary>
-    /// Takes back what the payment gave. When the version still ends where the payment made it end, the learner gets exactly what he had before;
-    /// when it was lengthened afterwards, one period is taken off the end.
-    /// </summary>
-    private void RevokePeriod(User user, PaymentOrder order)
-    {
-        if (user.PlanUntil is not { } until) return;
-        if (order.PlanUntilAfter is { } after && until == after)
-        {
-            user.Plan = order.PlanBefore ?? Plans.Bronze;
-            user.PlanUntil = order.PlanUntilBefore;
-            return;
-        }
-        var back = Plans.SubtractPeriod(until, order.Period);
-        user.PlanUntil = back;
-        if (back <= NowUtc) user.Plan = Plans.Bronze;
-    }
-
     private static object CreateAnswer(PaymeTransaction t) => new { create_time = t.CreateTimeMs, transaction = t.PaymeTransactionId.ToString(), state = t.State };
     private static object PerformAnswer(PaymeTransaction t) => new { transaction = t.PaymeTransactionId.ToString(), perform_time = t.PerformTimeMs, state = t.State };
     private static object CancelAnswer(PaymeTransaction t) => new { transaction = t.PaymeTransactionId.ToString(), cancel_time = t.CancelTimeMs, state = t.State };
 
     /// <summary>The name of the sale on the receipt (Uzbek: the receipt is read by the buyer and the tax office here).</summary>
-    public static string ItemTitle(string plan, string period) =>
-        $"Jumbo {(plan == Plans.Gold ? "Gold" : "Silver")} — {(period == Plans.Year ? "1 yillik" : "1 oylik")} obuna";
+    public static string ItemTitle(string plan, string period) => PaymentOrderActions.ItemTitle(plan, period);
 
     // ---- locks and errors --------------------------------------------------------------------------------------------------------------
 

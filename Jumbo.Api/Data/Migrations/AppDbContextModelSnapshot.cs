@@ -275,6 +275,66 @@ namespace Jumbo.Api.Data.Migrations
                     b.ToTable("balance_transactions", (string)null);
                 });
 
+            modelBuilder.Entity("Jumbo.Shared.Entities.ClickTransaction", b =>
+                {
+                    b.Property<long>("ClickTransactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("click_transaction_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("ClickTransactionId"));
+
+                    b.Property<long>("AmountSum")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_sum");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<int?>("ClickError")
+                        .HasColumnType("integer")
+                        .HasColumnName("click_error");
+
+                    b.Property<long>("ClickPaydocId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("click_paydoc_id");
+
+                    b.Property<long>("ClickTransId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("click_trans_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("PaymentOrderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("payment_order_id");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer")
+                        .HasColumnName("state");
+
+                    b.HasKey("ClickTransactionId")
+                        .HasName("pk_click_transactions");
+
+                    b.HasIndex("ClickTransId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_click_transactions_click_trans_id");
+
+                    b.HasIndex("PaymentOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_click_transactions_payment_order_id")
+                        .HasFilter("state IN (1, 2)");
+
+                    b.ToTable("click_transactions", (string)null);
+                });
+
             modelBuilder.Entity("Jumbo.Shared.Entities.ExamMistake", b =>
                 {
                     b.Property<int>("ExamMistakeId")
@@ -2073,6 +2133,16 @@ namespace Jumbo.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_balance_transactions_users_user_id");
+                });
+
+            modelBuilder.Entity("Jumbo.Shared.Entities.ClickTransaction", b =>
+                {
+                    b.HasOne("Jumbo.Shared.Entities.PaymentOrder", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_click_transactions_payment_orders_payment_order_id");
                 });
 
             modelBuilder.Entity("Jumbo.Shared.Entities.ExamMistake", b =>

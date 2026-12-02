@@ -342,7 +342,7 @@ else
                         <b>#@p.OrderId</b> <span>@(p.UserName ?? "—")</span>
                         <span>@p.Plan / @p.Period</span>
                         <b>@Jumbo.Shared.Money.Format(p.AmountSum)</b>
-                        <span class="reg-help">@p.Status@(p.PaymeState is { } st ? $" · Payme {st}" : "")@(p.PaymeReason is { } rs ? $" ({rs})" : "")</span>
+                        <span class="reg-help">@p.Status@(p.PaymeState is { } st ? $" · Payme {st}" : "")@(p.PaymeReason is { } rs ? $" ({rs})" : "")@(p.ClickState is { } cs ? $" · Click {cs}" : "")</span>
                     </div>
                 }
             </section>

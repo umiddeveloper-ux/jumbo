@@ -25,14 +25,19 @@ public class AdminPaymentsController(AppDbContext db) : ControllerBase
         var transactions = (await db.PaymeTransactions.AsNoTracking().Where(t => ids.Contains(t.PaymentOrderId)).ToListAsync())
             .GroupBy(t => t.PaymentOrderId).ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.PaymeTransactionId).First());
 
+        var clicks = (await db.ClickTransactions.AsNoTracking().Where(t => ids.Contains(t.PaymentOrderId)).ToListAsync())
+            .GroupBy(t => t.PaymentOrderId).ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.ClickTransactionId).First());
+
         return orders.Select(o =>
         {
             transactions.TryGetValue(o.PaymentOrderId, out var t);
+            clicks.TryGetValue(o.PaymentOrderId, out var c);
             return new AdminPaymentDto
             {
                 OrderId = o.PaymentOrderId, UserId = o.UserId, UserName = o.UserId is { } u && names.TryGetValue(u, out var n) ? n : null,
                 Plan = o.Plan, Period = o.Period, AmountSum = o.AmountSum, Status = o.Status, CreatedAt = o.CreatedAt, PaidAt = o.PaidAt,
                 PaymeId = t?.PaymeId, PaymeState = t?.State, PaymeReason = t?.Reason,
+                ClickId = c?.ClickTransactionId, ClickState = c?.State,
             };
         }).ToList();
     }

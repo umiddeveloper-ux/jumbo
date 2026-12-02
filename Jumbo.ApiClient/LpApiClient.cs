@@ -385,9 +385,9 @@ public class LpApiClient(HttpClient http)
         await http.GetFromJsonAsync<PaymentsConfigDto>("api/payments/config") ?? new PaymentsConfigDto();
 
     /// <summary>Makes an order for a version and a period; the API answers with an error code (PAYMENTS_OFF, NO_PRICE, HIGHER_ACTIVE, TOO_MANY...) that is thrown as the message.</summary>
-    public async Task<CreatePaymentOrderResponse> CreatePaymentOrderAsync(string plan, string period, string lang)
+    public async Task<CreatePaymentOrderResponse> CreatePaymentOrderAsync(string plan, string period, string lang, string provider = PaymentProviders.Payme)
     {
-        var response = await http.PostAsJsonAsync("api/payments/orders", new CreatePaymentOrderRequest { Plan = plan, Period = period, Lang = lang });
+        var response = await http.PostAsJsonAsync("api/payments/orders", new CreatePaymentOrderRequest { Plan = plan, Period = period, Lang = lang, Provider = provider });
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException((await response.Content.ReadFromJsonAsync<ErrorResponse>())?.Error ?? response.StatusCode.ToString());
         return (await response.Content.ReadFromJsonAsync<CreatePaymentOrderResponse>())!;
