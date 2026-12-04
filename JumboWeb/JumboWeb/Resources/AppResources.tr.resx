@@ -548,7 +548,7 @@
     <value>Lütfen bir resim dosyası seç.</value>
   </data>
   <data name="Register_AvatarTooLarge" xml:space="preserve">
-    <value>Resim çok büyük (en fazla 1 MB).</value>
+    <value>Resim çok büyük (en fazla 10 MB).</value>
   </data>
   <data name="Login_PageTitle" xml:space="preserve">
     <value>Giriş — Jumbo</value>

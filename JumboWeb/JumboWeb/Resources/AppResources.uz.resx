@@ -548,7 +548,7 @@
     <value>Rasm faylini tanlang.</value>
   </data>
   <data name="Register_AvatarTooLarge" xml:space="preserve">
-    <value>Rasm juda katta (maks. 1 MB).</value>
+    <value>Rasm juda katta (maks. 10 MB).</value>
   </data>
   <data name="Login_PageTitle" xml:space="preserve">
     <value>Kirish — Jumbo</value>

@@ -548,7 +548,7 @@
     <value>Please choose an image file.</value>
   </data>
   <data name="Register_AvatarTooLarge" xml:space="preserve">
-    <value>Image is too large (max 1 MB).</value>
+    <value>Image is too large (max 10 MB).</value>
   </data>
   <data name="Login_PageTitle" xml:space="preserve">
     <value>Login — Jumbo</value>

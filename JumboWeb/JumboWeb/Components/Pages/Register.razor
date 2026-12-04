@@ -105,7 +105,7 @@
 
                     <div class="avatar-upload-row">
                         <label class="avatar-upload-label">
-                            <InputFile OnChange="OnAvatarFileSelected" accept="image/*" class="avatar-upload-input" />
+                            <InputFile @ref="_avatarInput" OnChange="OnAvatarFileSelected" accept="image/*" class="avatar-upload-input" />
                             @Loc["Register_AvatarUploadLabel"]
                         </label>
                         @if (_selectedPresetIndex == -1 && !string.IsNullOrEmpty(_model.AvatarSvg))
@@ -181,8 +181,9 @@
     // The team picked from the lists (its school comes with it); the teacher confirms it later.
     private int? _classId;
 
-    // Base64 inflates size by ~33%; keep the raw upload small enough to clear the API's MaxAvatarLength check.
-    private const long MaxAvatarUploadBytes = 1024 * 1024;
+    // The picture may be up to 10 MB; the browser reads it and makes a small one (256 px) of it (lp.avatarFromFile), so only that goes to the server.
+    private const long MaxAvatarUploadBytes = 10 * 1024 * 1024;
+    private InputFile? _avatarInput;
 
     private string _phoneHint = string.Empty;
 
@@ -313,11 +314,15 @@
             return;
         }
 
-        await using var stream = file.OpenReadStream(MaxAvatarUploadBytes);
-        using var ms = new MemoryStream();
-        await stream.CopyToAsync(ms);
+        string? small = null;
+        try { if (_avatarInput?.Element is { } el) small = await JS.InvokeAsync<string?>("lp.avatarFromFile", el); } catch { }
+        if (string.IsNullOrEmpty(small))
+        {
+            _avatarError = Loc["Register_AvatarInvalidType"];          // the browser could not read it as a picture
+            return;
+        }
 
-        _model.AvatarSvg = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+        _model.AvatarSvg = small;
         _selectedPresetIndex = -1;
     }
 

@@ -289,6 +289,23 @@
                 u.rate = 0.85;
                 window.speechSynthesis.speak(u);
             },
+            // The picture chosen in <input type=file> (up to 10 MB) as a small square data: URL (256 px, the middle of the picture), made in the browser.
+            // null when the file is not a picture the browser can open.
+            avatarFromFile: async function (input) {
+                try {
+                    var file = input && input.files && input.files[0];
+                    if (!file) return null;
+                    var bmp = await createImageBitmap(file);
+                    var side = Math.min(bmp.width, bmp.height), size = Math.min(256, side);
+                    var c = document.createElement('canvas');
+                    c.width = c.height = size;
+                    c.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+                    if (bmp.close) bmp.close();
+                    var url = c.toDataURL('image/webp', 0.9);
+                    if (url.indexOf('data:image/webp') !== 0) url = c.toDataURL('image/png');
+                    return url;
+                } catch (e) { return null; }
+            },
             speechAvailable: function () { return 'speechSynthesis' in window; },
             // A tap on a word / letter / number, handled here in the browser (onclick="lp.tap(this)", data-say, data-lang, data-letter) instead of through the
             // server: the sound starts INSIDE the tap (iPhones refuse a voice that starts later, after a round trip to the server) and it works even when
