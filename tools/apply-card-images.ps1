@@ -1,9 +1,11 @@
 # Puts the pictures of the printed cards (made by tools/import-card-images.mjs, file .local-test/card-images.sql) into the PRODUCTION database.
 # Only the pictures change (table svg_images); users, progress and words stay. A copy of the database is made first, on the server.
-# Run in PowerShell from anywhere:  .\tools\apply-card-images.ps1
+# Run in PowerShell from anywhere:  .\tools\apply-card-images.ps1 [-SqlFile .local-test\card-images-book1.sql]
+# (-SqlFile: the file of one book, made by  node tools/import-card-images.mjs <out.sql> --book=1 )
+param([string]$SqlFile = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$sql = Join-Path $root '.local-test\card-images.sql'
+$sql = if ($SqlFile) { (Resolve-Path $SqlFile).Path } else { Join-Path $root '.local-test\card-images.sql' }
 if (-not (Test-Path $sql)) { throw "No file ${sql}: run  node tools/import-card-images.mjs  first" }
 $key = Join-Path $HOME '.ssh\jumbo_deploy'
 $server = 'ubuntu@46.8.195.183'
