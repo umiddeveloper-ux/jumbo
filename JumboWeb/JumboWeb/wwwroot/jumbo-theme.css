@@ -1118,7 +1118,8 @@ img.stat-ico { width: 14px; height: 14px; }
 @media (min-width: 768px) {
     .book-medal.on { width: 100%; max-width: 168px; margin: -14px 0 -16px; }
     .book-medal.on .book-chip-ico { position: absolute; left: 50%; top: 50%; width: 54%; max-width: none; transform: translate(-50%, -52%); margin: 0; }
-    .book-medal.on .bk-star, .book-medal.on .book-medal-tick { display: none; }
+    .book-medal.on .bk-star, .book-medal.on:not(.ring) .book-medal-tick { display: none; }
+    .book-medal.on.ring { width: 64px; max-width: none; margin: -8px 0 -6px; }
 }
 
 /* A locked topic of the snake */

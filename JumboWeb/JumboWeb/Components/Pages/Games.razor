@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @using JumboWeb.Services
 @inject LpApiClient ApiClient
+@inject FrameAssets Frames
 @inject AppLocalizer Loc
 @inject NavigationManager Nav
 @inject GameProgressService GameProgress
@@ -47,7 +48,16 @@ else
                 var b = bn;
                 var pct = BookPercent(_game, b);
                 <button type="button" class="book-chip @(b == _book ? "selected" : "") @(pct >= 100 ? "done" : "")" @onclick="() => SelectBookAsync(b)">
-                    <span class="book-chip-num">@(pct >= 100 ? "✓" : b.ToString())</span>
+                    @if (pct >= 100)
+                    {
+                        @* a finished book: the round ring of its award frame with a tick (no rectangle) *@
+                        <span class="book-medal on ring">
+                            <span class="book-medal-tick" aria-hidden="true">✓</span>
+                            <img class="book-medal-frame" src="@Frames.Url("ring", b)" alt="" decoding="async" />
+                        </span>
+                    }
+                    <span class="book-chip-num">@b</span>
+                    <span class="book-chip-title">@(pct >= 100 ? "✓ " : "")@Loc.Format("Common_BookLabel", b)</span>
                     <span class="book-chip-bar"><span style="width: @(pct)%"></span></span>
                 </button>
             }

@@ -101,16 +101,21 @@
                                                     BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
                                                 <Border.Triggers>
                                                     <DataTrigger TargetType="Border" Binding="{Binding IsDone}" Value="True">
-                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SuccessSoftLight}, Dark={StaticResource SuccessSoftDark}}" />
-                                                        <Setter Property="Stroke" Value="{DynamicResource Success}" />
+                                                        <!-- a finished book: the round ring of its award frame with the tick inside, no rectangle -->
+                                                        <Setter Property="BackgroundColor" Value="Transparent" />
+                                                        <Setter Property="Stroke" Value="Transparent" />
                                                     </DataTrigger>
                                                     <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                                         <Setter Property="BackgroundColor" Value="{DynamicResource PrimarySoft}" />
                                                         <Setter Property="Stroke" Value="{DynamicResource Primary}" />
                                                     </DataTrigger>
                                                 </Border.Triggers>
-                                                <Label Text="{Binding Label}" FontFamily="NunitoBlack" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center"
-                                                       TextColor="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}" />
+                                                <Grid>
+                                                    <ctl:SvgPicture FileUrl="{Binding RingUrl}" IsVisible="{Binding IsDone}" WidthRequest="56" HeightRequest="56" RenderSize="168"
+                                                                    HorizontalOptions="Center" VerticalOptions="Center" />
+                                                    <Label Text="{Binding Label}" FontFamily="NunitoBlack" FontSize="20" HorizontalOptions="Center" VerticalOptions="Center"
+                                                           TextColor="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}" />
+                                                </Grid>
                                             </Border>
                                             <ProgressBar Progress="{Binding Percent, Converter={StaticResource PercentToFraction}}"
                                                          ProgressColor="{DynamicResource Success}" HeightRequest="6" />

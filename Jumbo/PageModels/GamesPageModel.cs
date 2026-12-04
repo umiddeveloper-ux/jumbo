@@ -28,6 +28,7 @@ public partial class GameBookChip : ObservableObject
     [ObservableProperty] private int _percent;
     [ObservableProperty] private bool _isSelected;
     public bool IsDone => Percent >= 100;
+    public string RingUrl => $"/frames/ring-{Math.Clamp(Number, 1, 14):00}.svg";     // the ring of the award frame of the book, drawn round a finished one
     public string Label => IsDone ? "✓" : Number.ToString();
     partial void OnPercentChanged(int value) { OnPropertyChanged(nameof(IsDone)); OnPropertyChanged(nameof(Label)); }
 }
