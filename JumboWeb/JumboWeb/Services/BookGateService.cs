@@ -1,6 +1,6 @@
 namespace JumboWeb.Services;
 
-// The check that opens a book: three games (Find, Listen, Sequence) played over the words of ALL topics of the previous book.
+// The check that opens a book: three games (Find, Listen, Build the phrase) played over the words of ALL topics of the previous book.
 // The games are the ordinary topic games; with "?gate=N" in their address they take the words from book N - 1, report the win here
 // instead of marking a topic, and lead back to the check page. The steps passed live as long as the circuit does.
 public class BookGateService
@@ -23,11 +23,11 @@ public class BookGateService
 
     public static string GateUrl(int target) => $"/little-polyglot/unlock/{target}";
 
-    // Step 1: Find, 2: Listen, 3: Sequence. The topic id in the address is 0: the words come from the book.
+    // Step 1: Find, 2: Listen, 3: Build the phrase - the same three games as the topics of the snake. The topic id in the address is 0: the words come from the book.
     public static string StepUrl(int step, int target) => step switch
     {
         1 => $"/little-polyglot/games/findme/0?gate={target}",
         2 => $"/little-polyglot/games/listen/0?gate={target}",
-        _ => $"/little-polyglot/games/sequence/0?gate={target}"
+        _ => $"/little-polyglot/games/phrase/0?gate={target}"
     };
 }

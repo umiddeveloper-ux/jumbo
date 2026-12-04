@@ -290,6 +290,29 @@
                 window.speechSynthesis.speak(u);
             },
             speechAvailable: function () { return 'speechSynthesis' in window; },
+            // A tap on a word / letter / number, handled here in the browser (onclick="lp.tap(this)", data-say, data-lang, data-letter) instead of through the
+            // server: the sound starts INSIDE the tap (iPhones refuse a voice that starts later, after a round trip to the server) and it works even when
+            // the connection to the server is slow or blocked (the page opened from a QR code in a camera / messenger browser). The tapped element is lit for a moment.
+            tap: function (el) {
+                try {
+                    var say = el.getAttribute('data-say');
+                    if (!say) return;
+                    document.querySelectorAll('.lp-tapped').forEach(function (x) { x.classList.remove('lp-tapped', 'tq-on', 'on'); });
+                    var lit = el.closest('li') || el;
+                    lit.classList.add('lp-tapped', lit.tagName === 'LI' ? 'tq-on' : 'on');
+                    setTimeout(function () { lit.classList.remove('lp-tapped', 'tq-on', 'on'); }, 1600);
+                    lp.speak(say, el.getAttribute('data-lang') || 'en-US', el.getAttribute('data-letter') || undefined);
+                } catch (e) { }
+            },
+            // Called inside the tap of "Listen to all": an empty, silent phrase lets the browser (iPhone) say the next ones that the server asks for.
+            unlock: function () {
+                try {
+                    if (!('speechSynthesis' in window)) return;
+                    var u = new SpeechSynthesisUtterance(' ');
+                    u.volume = 0;
+                    window.speechSynthesis.speak(u);
+                } catch (e) { }
+            },
             // The level test: says the lines one after another (a short pause between them); true when the last one was said.
             // cancelLines() (or a new call) stops it.
             speakLines: async function (lines, lang) {

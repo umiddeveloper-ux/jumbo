@@ -89,12 +89,13 @@ public class WordsController(AppDbContext db, SeedDataService seedDataService, I
 
     // A random sample from every topic of a book (the check that opens the next book).
     [HttpGet("by-book")]
-    public async Task<ActionResult<List<Word>>> GetByBook([FromQuery] int bookNumber, [FromQuery] int languageId, [FromQuery] int count = 12)
+    public async Task<ActionResult<List<Word>>> GetByBook([FromQuery] int bookNumber, [FromQuery] int languageId, [FromQuery] int count = 12, [FromQuery] bool withExample = false)
     {
         count = Math.Clamp(count, 1, 60);
         var subjectIds = db.Subjects.AsNoTracking().Where(s => s.BookId == bookNumber).Select(s => s.SubjectId);
+        // withExample: only words that have an example sentence of two words or more (the game "Build the phrase")
         return await db.Words.AsNoTracking()
-            .Where(w => subjectIds.Contains(w.SubjectId) && w.LanguageId == languageId)
+            .Where(w => subjectIds.Contains(w.SubjectId) && w.LanguageId == languageId && (!withExample || (w.Example != null && w.Example.Contains(" "))))
             .OrderBy(_ => EF.Functions.Random())
             .Take(count)
             .ToListAsync();

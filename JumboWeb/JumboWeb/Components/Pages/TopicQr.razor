@@ -37,7 +37,7 @@
                 <h1 class="tq-title">@Loc.Topic(_subject)</h1>
                 @if (_rows.Count > 0)
                 {
-                    <button type="button" class="lp-btn lp-btn-sm @(_playing ? "lp-btn-outline" : "")" @onclick="PlayAllAsync">
+                    <button type="button" class="lp-btn lp-btn-sm @(_playing ? "lp-btn-outline" : "")" ontouchend="lp.unlock()" @onclick="PlayAllAsync">
                         @(_playing ? "■ " + Loc["Zero_Stop"] : "▶ " + Loc["Zero_PlayAll"])
                     </button>
                 }
@@ -61,8 +61,9 @@
                         <span class="topic-word-num">@r.Number</span>
                         <span class="topic-word-study">@r.Word</span>
                         <span class="topic-word-trans">@r.Translation</span>
+                        @* the sound starts in the browser, inside the tap (see lp.tap): it works on an iPhone and without a fast connection to the server *@
                         <button type="button" class="topic-word-speak" title="@Loc["ListenGame_SpeakTitle"]" aria-label="@Loc["ListenGame_SpeakTitle"]"
-                                @onclick="() => SpeakAsync(idx)">🔊</button>
+                                data-say="@r.Word" data-lang="@SpeechCode" onclick="lp.tap(this)">🔊</button>
                     </li>
                 }
             </ul>
@@ -120,13 +121,6 @@
         catch (HttpRequestException) { /* shown as "not found" */ }
 
         _loaded = true;
-    }
-
-    private async Task SpeakAsync(int index)
-    {
-        await StopAsync();
-        _active = index;
-        try { await JS.InvokeVoidAsync("lp.speak", _rows[index].Word, SpeechCode); } catch { }
     }
 
     // "Listen to all": the words one after another, the one that is read is lit.

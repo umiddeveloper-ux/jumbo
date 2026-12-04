@@ -12,6 +12,7 @@
 @inject AppLocalizer Loc
 @inject NavigationManager Nav
 @inject GameProgressService Progress
+@inject BookGateService Gates
 @using Jumbo.Shared
 @using Jumbo.Shared.Dtos
 
@@ -27,12 +28,12 @@
     {
         <span class="coach"></span>
     }
-    <CoachHint Id="phrase" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && _round is not null)" Round="@_round?.Word" Steps="PhraseHint" />
+    <CoachHint Id="phrase" Help="true" Active="@(!Blocked && !_isBusy && _offer is null && !_hasNoData && !_isGameOver && !_isGameWon && _round is not null && Gate == 0)" Round="@_round?.Word" Steps="PhraseHint" />
 </div>
 
 @if (Blocked)
 {
-    <BlockNotice Failed="@(false)" OnBack="GoBack" OnUnlocked="AfterUnlockAsync" />
+    <BlockNotice Failed="@(Gate > 0)" OnBack="GoBack" OnUnlocked="AfterUnlockAsync" />
 }
 else if (_isBusy)
 {
@@ -61,7 +62,10 @@ else if (_isGameWon)
     <div class="game-result-card">
         <div class="game-result-icon"><Tiger Mood="cheer" Size="160" /></div>
         <div class="game-result-title">@Loc["PhraseGame_Won"]</div>
-        <div class="game-result-sub">@Loc.Format("Common_LpEarned", LpReward)</div>
+        @if (Gate == 0)
+        {
+            <div class="game-result-sub">@Loc.Format("Common_LpEarned", LpReward)</div>
+        }
         <button class="lp-btn lp-btn-full" @onclick="GoBack">@Loc["Common_Continue"]</button>
     </div>
 }
@@ -124,13 +128,24 @@ else if (_round is not null)
     // The word that comes next in the phrase (only it is lit by the spotlight hint).
     private Tile? NextTile => _placed.Count < _target.Count ? _bank.FirstOrDefault(x => !x.Placed && x.Text == _target[_placed.Count]) : null;
 
-    // No lives and no LP: the 5-hour block.
-    private bool Blocked => Lives.IsBlocked;
+    // No lives and no LP: the 5-hour block. In the check that opens a book only the lives count.
+    private bool Blocked => Lives.IsBlocked || (Gate > 0 && Lives.Lives <= 0);
+
+    // A mistake costs a life; in the check only the lives count, and without them the check is failed (its steps start again).
+    private async Task<bool> HitAsync()
+    {
+        var ok = await Lives.TakeDamageAsync(livesOnly: Gate > 0);
+        if (!ok && Gate > 0) Gates.Reset(Gate);
+        return ok;
+    }
 
     private const int MaxRounds = 15;
     private static readonly int LpReward = Jumbo.Shared.GameRewards.Of("Phrase");
 
     [Parameter] public int SubjectId { get; set; }
+
+    // >0: played as a step of the check that opens this book (phrases of the previous book, no topic progress)
+    [SupplyParameterFromQuery(Name = "gate")] public int Gate { get; set; }
     private TigerCoach? _coach;
     private DotNetObjectReference<PhraseGame>? _self;
     private bool _dragAttached;
@@ -242,7 +257,7 @@ else if (_round is not null)
     // After every right phrase: the round the learner is at now (best effort).
     private void SaveProgress()
     {
-        if (_isGameWon || _isGameOver || _rounds.Count == 0) return;
+        if (Gate > 0 || _isGameWon || _isGameOver || _rounds.Count == 0) return;
         Progress.Save(GameProgressRules.Phrase, SubjectId, new PhraseState
         {
             Lang = Prefs.StudyLangId,
@@ -272,9 +287,12 @@ else if (_round is not null)
 
         await Lives.CheckRegenAsync();
 
-        if (offerResume && await TryOfferAsync()) return;
+        if (offerResume && Gate == 0 && await TryOfferAsync()) return;
 
-        var words = await ApiClient.GetAllWordsBySubjectAndLanguageAsync(SubjectId, Prefs.StudyLangId);
+        // the check that opens a book: phrases from ALL topics of the previous book
+        var words = Gate > 0
+            ? await ApiClient.GetWordsByBookAsync(Gate - 1, Prefs.StudyLangId, 60, withExample: true)
+            : await ApiClient.GetAllWordsBySubjectAndLanguageAsync(SubjectId, Prefs.StudyLangId);
         var withExample = words.Where(HasExample).OrderBy(_ => Random.Shared.Next()).Take(MaxRounds).ToList();
         if (withExample.Count == 0) { _hasNoData = true; _isBusy = false; return; }
 
@@ -372,9 +390,13 @@ else if (_round is not null)
             _step++;
             if (_step >= _rounds.Count)
             {
-                await ApiClient.EnsureWordsExistAsync(_rounds.Select(r => r.WordId));
-                Lives.Apply(await ApiClient.MarkGameWonAsync(SubjectId, "Phrase"));      // the server gives the LP (LpReward is only what is shown)
-                _doneBook = await ApiClient.GetBookIfTopicDoneAsync(SubjectId);          // all three games won: "Continue" goes to the snake
+                if (Gate > 0) Gates.Pass(Gate, 3);
+                else
+                {
+                    await ApiClient.EnsureWordsExistAsync(_rounds.Select(r => r.WordId));
+                    Lives.Apply(await ApiClient.MarkGameWonAsync(SubjectId, "Phrase"));      // the server gives the LP (LpReward is only what is shown)
+                    _doneBook = await ApiClient.GetBookIfTopicDoneAsync(SubjectId);          // all three games won: "Continue" goes to the snake
+                }
                 _isGameWon = true;
             }
             else
@@ -387,12 +409,12 @@ else if (_round is not null)
         {
             _coach?.Oops();
             Attempts.Record(_round!.WordId, "Phrase", false);
-            bool canPlay = await Lives.TakeDamageAsync();
+            bool canPlay = await HitAsync();
             await Task.Delay(500);
             if (!canPlay)
             {
                 _isGameOver = true;
-                _ = Progress.DeleteAsync(GameProgressRules.Phrase, SubjectId);        // the game is lost: a new one starts next time
+                if (Gate == 0) _ = Progress.DeleteAsync(GameProgressRules.Phrase, SubjectId);        // the game is lost: a new one starts next time
                 return;
             }
             _interactive = true;           // the red / green marks stay until the next move
@@ -430,6 +452,7 @@ else if (_round is not null)
     private void GoBack()
     {
         _ = JS.InvokeVoidAsync("lp.stopSpeech");
+        if (Gate > 0) { Nav.NavigateTo(BookGateService.GateUrl(Gate), replace: true); return; }
         if (_isGameWon && _doneBook is { } book) { Nav.NavigateTo($"/little-polyglot/book/{book}"); return; }
         _ = JS.InvokeVoidAsync("lp.goBack", "/little-polyglot");
     }

@@ -69,7 +69,7 @@ public partial class BookGatePageModel : ObservableObject
             {
                 Number = s,
                 Label = LocalizationManager.Format("Gate_Step", s),
-                Name = LocalizationManager.Get(s switch { 1 => "Game_FindMeTitle", 2 => "Game_ListenTitle", _ => "Game_SequenceTitle" }),
+                Name = LocalizationManager.Get(s switch { 1 => "Game_FindMeTitle", 2 => "Game_ListenTitle", _ => "Game_PhraseTitle" }),
                 State = done ? "done" : s == next ? "current" : "future",
                 ButtonText = LocalizationManager.Get(_gate.PassedCount(Book) == 0 ? "Gate_Start" : "Gate_Next") + " →",
                 DoneText = LocalizationManager.Get("Gate_Passed")

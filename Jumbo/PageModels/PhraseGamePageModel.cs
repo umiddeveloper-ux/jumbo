@@ -33,6 +33,7 @@ public partial class PhraseSlot : ObservableObject
 /// stay, so they can be moved around.
 /// </summary>
 [QueryProperty(nameof(SubjectId), "subjectId")]
+[QueryProperty(nameof(GateBook), "gate")]
 public partial class PhraseGamePageModel : ObservableObject
 {
     private const int MaxRounds = 15;
@@ -41,11 +42,12 @@ public partial class PhraseGamePageModel : ObservableObject
     private readonly LpApiClient _apiClient;
     private readonly ModalErrorHandler _errorHandler;
     private readonly GameProgressService _progressService;
+    private readonly BookGateService _gate;
     private CancellationTokenSource? _ttsCts;
 
     public LivesService LivesService { get; }
     public GameCoach Coach { get; } = new();
-    public string RewardText => LocalizationManager.Format("Common_LpEarned", LpReward);
+    public string RewardText => GateBook > 0 ? string.Empty : LocalizationManager.Format("Common_LpEarned", LpReward);
 
     private record Round(int WordId, string SvgHtml, string Word, string WordTranslation, string Phrase, string Prompt, int Number = 0, string Level = "");
 
@@ -79,8 +81,8 @@ public partial class PhraseGamePageModel : ObservableObject
     /// <summary>Where the word that comes next in the phrase stands in the bank (the spotlight hint lights only it), or -1.</summary>
     public int HintIndex { get { if (_placed.Count >= _target.Count) return -1; var next = _target[_placed.Count]; for (int i = 0; i < Bank.Count; i++) if (Bank[i].Text == next) return i; return -1; } }
 
-    // No lives and no LP: the 5-hour block (the lock panel with the clock).
-    public bool IsLocked => LivesService.IsBlocked;
+    // No lives and no LP: the 5-hour block (the lock panel with the clock). In the check that opens a book only the lives count.
+    public bool IsLocked => LivesService.IsBlocked || (GateBook > 0 && LivesService.Lives <= 0);
     private bool _wasLocked;
     private void OnLivesChanged()
     {
@@ -89,11 +91,20 @@ public partial class PhraseGamePageModel : ObservableObject
         else if (_wasLocked) { _wasLocked = false; _ = LoadGameAsync(); }     // the block is over: the game starts
     }
 
+    // A mistake costs a life; in the check only the lives count, and without them the check is failed (its steps start again).
+    private async Task<bool> HitAsync()
+    {
+        var ok = await LivesService.TakeDamageAsync(livesOnly: GateBook > 0);
+        if (!ok && GateBook > 0) _gate.Reset(GateBook);
+        return ok;
+    }
+
     // the answers of the game go to the answer log (the memory of the adviser), in batches
     private readonly Jumbo.ApiClient.AttemptLog _attempts;
 
-    public PhraseGamePageModel(LpApiClient apiClient, LivesService livesService, ModalErrorHandler errorHandler, GameProgressService progressService, Jumbo.ApiClient.AttemptLog attempts)
+    public PhraseGamePageModel(LpApiClient apiClient, LivesService livesService, ModalErrorHandler errorHandler, GameProgressService progressService, Jumbo.ApiClient.AttemptLog attempts, BookGateService gate)
     {
+        _gate = gate;
         _apiClient = apiClient;
         _attempts = attempts;
         _progressService = progressService;
@@ -103,6 +114,16 @@ public partial class PhraseGamePageModel : ObservableObject
         {
             if (e.PropertyName is nameof(LivesService.Lives) or nameof(LivesService.LpPoints)) MainThread.BeginInvokeOnMainThread(OnLivesChanged);
         };
+    }
+
+    // >0: played as a step of the check that opens this book (see BookGateService)
+    [ObservableProperty] private int _gateBook;
+
+    partial void OnGateBookChanged(int value)
+    {
+        OnPropertyChanged(nameof(IsLocked));
+        OnPropertyChanged(nameof(RewardText));
+        if (value > 0) _ = LoadGameAsync();
     }
 
     partial void OnSubjectIdChanged(int value)
@@ -127,14 +148,17 @@ public partial class PhraseGamePageModel : ObservableObject
             int transLangId = UserLanguagePrefs.TransLangId;
 
             // Only words that have an example sentence (in the language being studied) can make a round.
-            var words = await _apiClient.GetAllWordsBySubjectAndLanguageAsync(SubjectId, studyLangId);
+            // the check that opens a book: phrases from ALL topics of the previous book
+            var words = GateBook > 0
+                ? await _apiClient.GetWordsByBookAsync(GateBook - 1, studyLangId, 60, withExample: true)
+                : await _apiClient.GetAllWordsBySubjectAndLanguageAsync(SubjectId, studyLangId);
             var withExample = words
                 .Where(w => !string.IsNullOrWhiteSpace(w.Example) && w.Example!.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 2)
                 .OrderBy(_ => Random.Shared.Next()).Take(MaxRounds).ToList();
             if (withExample.Count == 0) { HasNoData = true; return; }
 
             // A game the learner left half way: "Continue" / "Start over".
-            if (await TryResumeAsync(words, studyLangId, transLangId)) return;
+            if (GateBook == 0 && await TryResumeAsync(words, studyLangId, transLangId)) return;
 
             await _apiClient.PrefetchWordsAsync(withExample, transLangId);        // all pictures and translations at once
             foreach (var w in withExample) _rounds.Add(await BuildRoundAsync(w, transLangId));
@@ -200,7 +224,7 @@ public partial class PhraseGamePageModel : ObservableObject
     // After every right phrase: the round the learner is at now (best effort).
     private void SaveProgress()
     {
-        if (IsGameWon || IsGameOver || _rounds.Count == 0) return;
+        if (GateBook > 0 || IsGameWon || IsGameOver || _rounds.Count == 0) return;
         _progressService.Save(Jumbo.Shared.GameProgressRules.Phrase, SubjectId, new Jumbo.Shared.PhraseState
         {
             Lang = UserLanguagePrefs.StudyLangId,
@@ -302,9 +326,13 @@ public partial class PhraseGamePageModel : ObservableObject
                 Progress = 1;
                 IsGameWon = true;
                 IsPlaying = false;
-                await _apiClient.EnsureWordsExistAsync(_rounds.Select(r => r.WordId).ToList());
-                LivesService.Apply(await _apiClient.MarkGameWonAsync(SubjectId, "Phrase"));      // the server gives the LP (LpReward is only what is shown)
-                _topicDone = await _apiClient.GetBookIfTopicDoneAsync(SubjectId) is not null;      // all three games won: "Continue" goes to the snake
+                if (GateBook > 0) _gate.Pass(GateBook, 3);
+                else
+                {
+                    await _apiClient.EnsureWordsExistAsync(_rounds.Select(r => r.WordId).ToList());
+                    LivesService.Apply(await _apiClient.MarkGameWonAsync(SubjectId, "Phrase"));      // the server gives the LP (LpReward is only what is shown)
+                    _topicDone = await _apiClient.GetBookIfTopicDoneAsync(SubjectId) is not null;      // all three games won: "Continue" goes to the snake
+                }
             }
             else
             {
@@ -316,12 +344,12 @@ public partial class PhraseGamePageModel : ObservableObject
         {
             Coach.Oops();
             _attempts.Record(_rounds[_stepIndex].WordId, "Phrase", false);
-            bool canPlay = await LivesService.TakeDamageAsync();
+            bool canPlay = await HitAsync();
             await Task.Delay(500);
             if (!canPlay)
             {
                 IsGameOver = true; IsPlaying = false;
-                _ = _progressService.DeleteAsync(Jumbo.Shared.GameProgressRules.Phrase, SubjectId);        // the game is lost: a new one starts next time
+                if (GateBook == 0) _ = _progressService.DeleteAsync(Jumbo.Shared.GameProgressRules.Phrase, SubjectId);        // the game is lost: a new one starts next time
                 return;
             }
             IsInteractive = true;          // the red / green marks stay until the next move

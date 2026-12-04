@@ -51,9 +51,9 @@ public class LpApiClient(HttpClient http)
         await http.GetFromJsonAsync<List<Word>>(
             $"api/words/by-subject?subjectId={subjectId}&languageId={languageId}&count={count}") ?? [];
 
-    public async Task<List<Word>> GetWordsByBookAsync(int bookNumber, int languageId, int count = 12) =>
+    public async Task<List<Word>> GetWordsByBookAsync(int bookNumber, int languageId, int count = 12, bool withExample = false) =>
         await http.GetFromJsonAsync<List<Word>>(
-            $"api/words/by-book?bookNumber={bookNumber}&languageId={languageId}&count={count}") ?? [];
+            $"api/words/by-book?bookNumber={bookNumber}&languageId={languageId}&count={count}" + (withExample ? "&withExample=true" : "")) ?? [];
 
     public async Task<int> GetCurrentBookAsync() =>
         await http.GetFromJsonAsync<int>("api/progress/current-book");

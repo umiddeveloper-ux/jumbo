@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using Jumbo.Shared;
 using Jumbo.Shared.Dtos;
 using Jumbo.Shared.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Jumbo.Tests;
 
@@ -95,6 +97,33 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     [Fact]
     public async Task An_unknown_level_is_404()
         => Assert.Equal(HttpStatusCode.NotFound, (await api.CreateClient().GetAsync("/api/placement/block/C2")).StatusCode);
+
+    // The check that opens a book plays "Build the phrase" over the previous book: only words with an example of two words or more come back.
+    [Fact]
+    public async Task The_words_of_a_book_can_be_asked_for_with_an_example_sentence_only()
+    {
+        var client = api.CreateClient();
+        await client.GetAsync("/api/subjects/by-book/1");        // the book is loaded from the seed data on its first request
+
+        using var scope = api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<Jumbo.Api.Data.AppDbContext>();
+        var ids = await db.Words.Where(w => w.LanguageId == 1 && db.Subjects.Any(s => s.SubjectId == w.SubjectId && s.BookId == 1)).OrderBy(w => w.WordId).Take(3).Select(w => w.WordId).ToListAsync();
+        Assert.Equal(3, ids.Count);
+        try
+        {
+            await db.Words.Where(w => w.WordId == ids[0]).ExecuteUpdateAsync(s => s.SetProperty(w => w.Example, "I like this book."));
+            await db.Words.Where(w => w.WordId == ids[1]).ExecuteUpdateAsync(s => s.SetProperty(w => w.Example, "Book"));          // one word: not a phrase
+
+            var words = await client.GetFromJsonAsync<List<Jumbo.Shared.Entities.Word>>("/api/words/by-book?bookNumber=1&languageId=1&count=60&withExample=true");
+            Assert.Contains(words!, w => w.WordId == ids[0]);
+            Assert.DoesNotContain(words!, w => w.WordId == ids[1]);
+            Assert.All(words!, w => Assert.Contains(" ", w.Example ?? string.Empty));
+        }
+        finally
+        {
+            await db.Words.Where(w => ids.Contains(w.WordId)).ExecuteUpdateAsync(s => s.SetProperty(w => w.Example, (string?)null));
+        }
+    }
 
     [Fact]
     public async Task A_missing_recording_is_404()
