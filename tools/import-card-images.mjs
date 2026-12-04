@@ -16,9 +16,11 @@ import zlib from 'node:zlib';
 const root = path.resolve(import.meta.dirname, '..');
 const imagesDir = path.join(root, 'Jumbo.Api/SeedData/Images');
 const booksDir = path.join(root, 'Jumbo.Api/SeedData/Books');
-// usage: node tools/import-card-images.mjs [out.sql] [--from=N]   (--from: the SQL has only the words with number >= N, e.g. the new books)
+// usage: node tools/import-card-images.mjs [out.sql] [--from=N] [--book=B]   (--from: the SQL has only the words with number >= N, e.g. the new books;
+//        --book: only the zips of that book (the subfolder Images/B) are read: the other books are not touched, a few minutes instead of twelve)
 const argv = process.argv.slice(2);
 const FROM = parseInt((argv.find(a => a.startsWith('--from=')) ?? '--from=0').slice(7), 10);
+const BOOK = (argv.find(a => a.startsWith('--book=')) ?? '').slice(7);
 const outSql = path.resolve(argv.find(a => !a.startsWith('--')) ?? path.join(root, '.local-test/card-images.sql'));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'jumbo-cards-'));
 
@@ -29,6 +31,9 @@ const LAYOUTS = {
   red:   { w: 1233, h: 1085, x: 45, y: 50 },        // from the top of the card: a picture may start beside the level mark and the number
   scene: { w: 1100, h: 850, x: 111, y: 270 },       // the picture fills the card and the marks are printed over it: only the part under them
   white: { w: 1020, h: 800, x: 150, y: 320 },
+  // the cards of the new design (1299 x 2008, from December 2026): a big digit at the top centre and a bigger number circle, so the picture area starts at y=325
+  // (under both) and ends above the orange wave (its scallops start at y~1240); the background is the card red, softened like the red layout
+  fresh: { w: 1233, h: 915, x: 33, y: 325 },
 };
 const OUT_W = 420;
 function pixel(png, x, y) {
@@ -37,7 +42,10 @@ function pixel(png, x, y) {
 }
 const isWhite = p => p.every(v => v > 240);
 const isRed = p => p[0] > 150 && p[1] < 70 && p[2] < 80;
+// the width of a PNG file (the IHDR chunk): the cards of the new design are 1299 wide (the old ones have other widths)
+function pngWidth(png) { const fd = fs.openSync(png, 'r'); const b = Buffer.alloc(24); fs.readSync(fd, b, 0, 24, 0); fs.closeSync(fd); return b.readUInt32BE(16); }
 function layoutOf(png) {
+  if (pngWidth(png) === 1299) return 'fresh';
   if (isWhite(pixel(png, 150, 400)) && isWhite(pixel(png, 150, 700))) return 'white';
   // the card red beside the level mark and the number: the picture stands on the red (it may start high, between the marks); otherwise it is a scene
   return isRed(pixel(png, 70, 260)) && isRed(pixel(png, 1250, 260)) ? 'red' : 'scene';
@@ -66,7 +74,7 @@ function repairPng(file) {
   return true;
 }
 
-const zips = fs.readdirSync(imagesDir, { recursive: true }).filter(f => f.toLowerCase().endsWith('.zip')).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+const zips = fs.readdirSync(imagesDir, { recursive: true }).filter(f => f.toLowerCase().endsWith('.zip') && (!BOOK || f.split(/[\\/]/)[0] === BOOK)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 const cards = new Map();      // word id -> png path
 for (const z of zips) {
   const dir = path.join(tmp, z.replace(/[\/]/g, '_').replace(/.zip$/i, ''));
