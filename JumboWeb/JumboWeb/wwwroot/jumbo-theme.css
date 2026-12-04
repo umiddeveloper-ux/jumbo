@@ -1106,6 +1106,21 @@ img.stat-ico { width: 14px; height: 14px; }
     .book-chip.locked .book-chip-ico { color: #9CA3AF; opacity: 0.85; }
 }
 
+/* A finished book wears the round frame of its award (the same frame-NN / ring-NN as round the avatar of that book): on a computer the open book sits in the clear circle of the
+   ornament, on a phone the ring holds a tick. The frame file is 200 x 200, the clear circle is 62 % of it, the ring 72 %. */
+.book-medal { display: contents; }
+.book-medal-tick, .book-medal-frame { display: none; }
+.book-medal.on { display: block; position: relative; flex: 0 0 auto; width: 56px; aspect-ratio: 1; margin: -11px 0 -9px; }
+.book-medal.on .book-medal-frame { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.book-medal.on .book-medal-tick { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 900; line-height: 1; color: var(--lp-success-dark); }
+.book-chip.selected .book-medal-tick { color: var(--lp-on-primary); }
+.book-chip.done .book-chip-num { display: none; }
+@media (min-width: 768px) {
+    .book-medal.on { width: 100%; max-width: 168px; margin: -14px 0 -16px; }
+    .book-medal.on .book-chip-ico { position: absolute; left: 50%; top: 50%; width: 54%; max-width: none; transform: translate(-50%, -52%); margin: 0; }
+    .book-medal.on .bk-star, .book-medal.on .book-medal-tick { display: none; }
+}
+
 /* A locked topic of the snake */
 .snake-lock { position: absolute; right: -4%; bottom: -4%; font-size: clamp(12px, calc(var(--u) * 26), 22px); line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.4)); }
 .snake-node.locked .snake-disc { opacity: 0.72; filter: grayscale(0.5); }

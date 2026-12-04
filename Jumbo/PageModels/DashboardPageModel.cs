@@ -17,6 +17,8 @@ public partial class BookChip : ObservableObject
     public bool IsLocked { get; init; }                // the check over the previous book is not passed yet
     public bool IsZero => Number == 0;                 // Book 0: the alphabet and the numbers, always open, not a part of the course
     public bool IsDone => Progress >= 100;
+    /// <summary>The ring of the award frame of this book (bundled with the app), drawn round a finished book.</summary>
+    public string RingUrl => $"/frames/ring-{Math.Clamp(Number, 1, 14):00}.svg";
     public string Label => IsZero ? "ABC" : IsDone ? "✓" : Number.ToString();   // book 0 reads ABC with 123 under it
 
     [ObservableProperty]

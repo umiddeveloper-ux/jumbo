@@ -8,6 +8,7 @@
 @inject AppLocalizer Loc
 @inject NavigationManager Nav
 @inject IJSRuntime JS
+@inject FrameAssets Frames
 
 <PageTitle>@Loc["LpHome_PageTitle"]</PageTitle>
 
@@ -63,18 +64,29 @@ else
                 @if (progress > 0)
                 {
                     @* an open book: the book is under way or passed (done: with a star) *@
-                    <svg class="book-chip-ico @(progress >= 100 ? "done" : "progress")" viewBox="0 0 96 76" aria-hidden="true">
-                        <ellipse cx="48" cy="69" rx="38" ry="4.500" fill="#000" fill-opacity=".16" />
-                        <path d="M4 17C20 11 36 13 48 21 60 13 76 11 92 17V60C76 54 60 56 48 64 36 56 20 54 4 60Z" fill="currentColor" />
-                        <path d="M4 60C20 54 36 56 48 64 60 56 76 54 92 60V63C76 58 60 60 48 68 36 60 20 58 4 63Z" fill="#000" fill-opacity=".22" />
-                        <path d="M9 18C22 14 37 16 48 23V59C37 52 22 50 9 54Z" fill="var(--bk-page)" />
-                        <path d="M87 18C74 14 59 16 48 23V59C59 52 74 50 87 54Z" fill="var(--bk-page)" />
-                        <path d="M9 54C22 50 37 52 48 59M87 54C74 50 59 52 48 59" stroke="currentColor" stroke-opacity=".3" stroke-width="2" fill="none" />
-                        <path d="M16 28C23 26 31 27 41 31M16 35C23 33 31 34 41 38M16 42C23 40 31 41 41 45M80 28C73 26 65 27 55 31M80 35C73 33 65 34 55 38M80 42C73 40 65 41 55 45" stroke="currentColor" stroke-opacity=".38" stroke-width="2.600" stroke-linecap="round" fill="none" />
-                        <path d="M48 23V59" stroke="currentColor" stroke-opacity=".3" stroke-width="2.400" />
-                        <path d="M56 20h8v25l-4-4-4 4z" fill="#FF9600" />
-                        <path class="bk-star" d="M80 4l2.600 5.400 5.900.8-4.300 4.100 1 5.800L80 17.300l-5.200 2.800 1-5.800-4.300-4.100 5.900-.8z" fill="#FFC800" stroke="#E5A800" stroke-width="1" stroke-linejoin="round" />
-                    </svg>
+                    <span class="book-medal @(progress >= 100 ? "on" : "")">
+                        <svg class="book-chip-ico @(progress >= 100 ? "done" : "progress")" viewBox="0 0 96 76" aria-hidden="true">
+                            <ellipse cx="48" cy="69" rx="38" ry="4.500" fill="#000" fill-opacity=".16" />
+                            <path d="M4 17C20 11 36 13 48 21 60 13 76 11 92 17V60C76 54 60 56 48 64 36 56 20 54 4 60Z" fill="currentColor" />
+                            <path d="M4 60C20 54 36 56 48 64 60 56 76 54 92 60V63C76 58 60 60 48 68 36 60 20 58 4 63Z" fill="#000" fill-opacity=".22" />
+                            <path d="M9 18C22 14 37 16 48 23V59C37 52 22 50 9 54Z" fill="var(--bk-page)" />
+                            <path d="M87 18C74 14 59 16 48 23V59C59 52 74 50 87 54Z" fill="var(--bk-page)" />
+                            <path d="M9 54C22 50 37 52 48 59M87 54C74 50 59 52 48 59" stroke="currentColor" stroke-opacity=".3" stroke-width="2" fill="none" />
+                            <path d="M16 28C23 26 31 27 41 31M16 35C23 33 31 34 41 38M16 42C23 40 31 41 41 45M80 28C73 26 65 27 55 31M80 35C73 33 65 34 55 38M80 42C73 40 65 41 55 45" stroke="currentColor" stroke-opacity=".38" stroke-width="2.600" stroke-linecap="round" fill="none" />
+                            <path d="M48 23V59" stroke="currentColor" stroke-opacity=".3" stroke-width="2.400" />
+                            <path d="M56 20h8v25l-4-4-4 4z" fill="#FF9600" />
+                            <path class="bk-star" d="M80 4l2.600 5.400 5.900.8-4.300 4.100 1 5.800L80 17.300l-5.200 2.800 1-5.800-4.300-4.100 5.900-.8z" fill="#FFC800" stroke="#E5A800" stroke-width="1" stroke-linejoin="round" />
+                        </svg>
+                        @if (progress >= 100)
+                        {
+                            @* a finished book: the frame of its award (the round frame of that book, the same as round the avatar) round the book; a phone gets the ring with a tick *@
+                            <span class="book-medal-tick" aria-hidden="true">✓</span>
+                            <picture>
+                                <source media="(min-width: 768px)" srcset="@Frames.Url("frame", bn)" />
+                                <img class="book-medal-frame" src="@Frames.Url("ring", bn)" alt="" decoding="async" />
+                            </picture>
+                        }
+                    </span>
                 }
                 else
                 {
