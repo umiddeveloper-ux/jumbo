@@ -50,3 +50,20 @@ public class PaymeTransactionConfiguration : IEntityTypeConfiguration<PaymeTrans
         builder.HasIndex(x => new { x.State, x.CreateTimeMs });
     }
 }
+
+public class PromoCodeConfiguration : IEntityTypeConfiguration<PromoCode>
+{
+    public void Configure(EntityTypeBuilder<PromoCode> builder)
+    {
+        builder.HasKey(x => x.PromoCodeId);
+        builder.Property(x => x.Code).HasMaxLength(24);
+        builder.Property(x => x.Plan).HasMaxLength(16);
+        builder.Property(x => x.Period).HasMaxLength(16);
+        builder.Property(x => x.PlanBefore).HasMaxLength(16);
+        // a deleted account leaves the codes it made / used behind (the monthly count and the history stay), without the person
+        builder.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne<User>().WithMany().HasForeignKey(x => x.RedeemedById).OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(x => x.Code).IsUnique();
+        builder.HasIndex(x => new { x.CreatedById, x.CreatedAt });
+    }
+}

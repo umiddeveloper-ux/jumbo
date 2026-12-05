@@ -3789,4 +3789,16 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="JoIntro_Spend" xml:space="preserve"><value>Collect JO and spend them in the market: lives, frames and other rewards.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Lives: {0}. A mistake costs one life. When they are gone, wait {1} h or buy a life with JO.</value></data>
   <data name="Strip_StudyLang" xml:space="preserve"><value>Studying: {0}</value></data>
+  <data name="Promo_Title" xml:space="preserve"><value>Promo code from a teacher</value></data>
+  <data name="Promo_Hint" xml:space="preserve"><value>Your teacher gave you a code? Type it here and get a month of Silver.</value></data>
+  <data name="Promo_Placeholder" xml:space="preserve"><value>JUMBO-XXXXXX</value></data>
+  <data name="Promo_Button" xml:space="preserve"><value>Use the code</value></data>
+  <data name="Promo_Done" xml:space="preserve"><value>Done! Silver is on until {0}.</value></data>
+  <data name="Promo_Err_INVALID" xml:space="preserve"><value>There is no such code. Check it and try again.</value></data>
+  <data name="Promo_Err_USED" xml:space="preserve"><value>This code has already been used.</value></data>
+  <data name="Promo_Err_EXPIRED" xml:space="preserve"><value>This code has expired. Ask your teacher for a new one.</value></data>
+  <data name="Promo_Err_NOT_LEARNER" xml:space="preserve"><value>Codes work for pupils only.</value></data>
+  <data name="Promo_Err_HIGHER_ACTIVE" xml:space="preserve"><value>You already have Gold, which is better than Silver. The code stays free: give it to a friend.</value></data>
+  <data name="Promo_Err_TOO_MANY" xml:space="preserve"><value>Too many wrong codes. Try again in a while.</value></data>
+  <data name="Promo_Err_Other" xml:space="preserve"><value>Something went wrong. Try again.</value></data>
 </root>

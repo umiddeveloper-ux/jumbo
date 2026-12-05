@@ -46,6 +46,7 @@ builder.Services.AddScoped<Jumbo.Api.Services.Payme.PaymeService>();
 builder.Services.AddHostedService<Jumbo.Api.Services.Payme.PaymeTimeoutService>();
 // Click payment (Shop API Prepare/Complete, same orders). Keys come from the environment (Click__ServiceId, Click__SecretKey, ...); without them the API answers -1.
 builder.Services.AddScoped<Jumbo.Api.Services.Click.ClickService>();
+builder.Services.AddScoped<PromoCodeService>();      // promo codes of teachers: a month of Silver for a pupil
 builder.Services.AddScoped<PlacementSeeder>();
 builder.Services.AddScoped<TelegramNotifier>();
 builder.Services.AddScoped<WebLinkService>();

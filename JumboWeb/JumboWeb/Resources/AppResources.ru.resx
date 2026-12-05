@@ -3789,4 +3789,16 @@
   <data name="JoIntro_Spend" xml:space="preserve"><value>Копи JO и трать их в магазине: на жизни, рамки и другие награды.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Жизней: {0}. Ошибка стоит одну жизнь. Когда они закончатся, нужно подождать {1} ч или купить жизнь за JO.</value></data>
   <data name="Strip_StudyLang" xml:space="preserve"><value>Изучаемый язык: {0}</value></data>
+  <data name="Promo_Title" xml:space="preserve"><value>Промокод от учителя</value></data>
+  <data name="Promo_Hint" xml:space="preserve"><value>Учитель дал тебе код? Введи его здесь и получи месяц Серебра.</value></data>
+  <data name="Promo_Placeholder" xml:space="preserve"><value>JUMBO-XXXXXX</value></data>
+  <data name="Promo_Button" xml:space="preserve"><value>Применить код</value></data>
+  <data name="Promo_Done" xml:space="preserve"><value>Готово! Серебро включено до {0}.</value></data>
+  <data name="Promo_Err_INVALID" xml:space="preserve"><value>Такого кода нет. Проверь и попробуй ещё раз.</value></data>
+  <data name="Promo_Err_USED" xml:space="preserve"><value>Этот код уже использован.</value></data>
+  <data name="Promo_Err_EXPIRED" xml:space="preserve"><value>Срок этого кода истёк. Попроси у учителя новый.</value></data>
+  <data name="Promo_Err_NOT_LEARNER" xml:space="preserve"><value>Коды работают только для учеников.</value></data>
+  <data name="Promo_Err_HIGHER_ACTIVE" xml:space="preserve"><value>У тебя уже Золото, оно лучше Серебра. Код остаётся свободным: отдай его другу.</value></data>
+  <data name="Promo_Err_TOO_MANY" xml:space="preserve"><value>Слишком много неверных кодов. Попробуй чуть позже.</value></data>
+  <data name="Promo_Err_Other" xml:space="preserve"><value>Что-то пошло не так. Попробуй ещё раз.</value></data>
 </root>

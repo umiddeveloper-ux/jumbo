@@ -981,6 +981,82 @@ namespace Jumbo.Api.Data.Migrations
                     b.ToTable("plan_prices", (string)null);
                 });
 
+            modelBuilder.Entity("Jumbo.Shared.Entities.PromoCode", b =>
+                {
+                    b.Property<int>("PromoCodeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("promo_code_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PromoCodeId"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("CreatedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("period");
+
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("plan");
+
+                    b.Property<string>("PlanBefore")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("plan_before");
+
+                    b.Property<DateTime?>("PlanUntilAfter")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("plan_until_after");
+
+                    b.Property<DateTime?>("PlanUntilBefore")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("plan_until_before");
+
+                    b.Property<DateTime?>("RedeemedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("redeemed_at");
+
+                    b.Property<int?>("RedeemedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("redeemed_by_id");
+
+                    b.HasKey("PromoCodeId")
+                        .HasName("pk_promo_codes");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_promo_codes_code");
+
+                    b.HasIndex("RedeemedById")
+                        .HasDatabaseName("ix_promo_codes_redeemed_by_id");
+
+                    b.HasIndex("CreatedById", "CreatedAt")
+                        .HasDatabaseName("ix_promo_codes_created_by_id_created_at");
+
+                    b.ToTable("promo_codes", (string)null);
+                });
+
             modelBuilder.Entity("Jumbo.Shared.Entities.QrLoginSession", b =>
                 {
                     b.Property<Guid>("SessionId")
@@ -2274,6 +2350,21 @@ namespace Jumbo.Api.Data.Migrations
                         .HasForeignKey("PlacementPassageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_placement_questions_placement_passages_placement_passage_id");
+                });
+
+            modelBuilder.Entity("Jumbo.Shared.Entities.PromoCode", b =>
+                {
+                    b.HasOne("Jumbo.Shared.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_promo_codes_users_created_by_id");
+
+                    b.HasOne("Jumbo.Shared.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("RedeemedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_promo_codes_users_redeemed_by_id");
                 });
 
             modelBuilder.Entity("Jumbo.Shared.Entities.SchoolClass", b =>

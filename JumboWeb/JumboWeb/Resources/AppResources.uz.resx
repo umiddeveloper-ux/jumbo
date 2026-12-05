@@ -3720,4 +3720,16 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="JoIntro_Spend" xml:space="preserve"><value>JO to‘pla va do‘konda sarfla: jonlar, ramkalar va boshqa mukofotlar.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Jonlar: {0} ta. Xato bitta jonni oladi. Ular tugasa, {1} soat kutasan yoki jonni JO evaziga sotib olasan.</value></data>
   <data name="Strip_StudyLang" xml:space="preserve"><value>O‘rganilayotgan til: {0}</value></data>
+  <data name="Promo_Title" xml:space="preserve"><value>O‘qituvchidan promokod</value></data>
+  <data name="Promo_Hint" xml:space="preserve"><value>O‘qituvchingiz kod berdimi? Uni shu yerga yozing va bir oy Kumush oling.</value></data>
+  <data name="Promo_Placeholder" xml:space="preserve"><value>JUMBO-XXXXXX</value></data>
+  <data name="Promo_Button" xml:space="preserve"><value>Kodni ishlatish</value></data>
+  <data name="Promo_Done" xml:space="preserve"><value>Tayyor! Kumush {0} gacha yoqildi.</value></data>
+  <data name="Promo_Err_INVALID" xml:space="preserve"><value>Bunday kod yo‘q. Tekshirib, qayta urinib ko‘ring.</value></data>
+  <data name="Promo_Err_USED" xml:space="preserve"><value>Bu kod allaqachon ishlatilgan.</value></data>
+  <data name="Promo_Err_EXPIRED" xml:space="preserve"><value>Bu kodning muddati tugagan. O‘qituvchidan yangisini so‘rang.</value></data>
+  <data name="Promo_Err_NOT_LEARNER" xml:space="preserve"><value>Kodlar faqat o‘quvchilar uchun.</value></data>
+  <data name="Promo_Err_HIGHER_ACTIVE" xml:space="preserve"><value>Sizda Oltin bor, u Kumushdan yaxshi. Kod bo‘sh qoladi: uni do‘stingizga bering.</value></data>
+  <data name="Promo_Err_TOO_MANY" xml:space="preserve"><value>Noto‘g‘ri kodlar juda ko‘p. Birozdan keyin urinib ko‘ring.</value></data>
+  <data name="Promo_Err_Other" xml:space="preserve"><value>Nimadir xato ketdi. Qayta urinib ko‘ring.</value></data>
 </root>

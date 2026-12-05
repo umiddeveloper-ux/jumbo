@@ -3789,4 +3789,16 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="JoIntro_Spend" xml:space="preserve"><value>JO biriktir ve markette harca: canlar, çerçeveler ve diğer ödüller.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Can: {0}. Hata bir can götürür. Bitince {1} saat bekle ya da JO ile can satın al.</value></data>
   <data name="Strip_StudyLang" xml:space="preserve"><value>Öğrenilen dil: {0}</value></data>
+  <data name="Promo_Title" xml:space="preserve"><value>Öğretmenden promosyon kodu</value></data>
+  <data name="Promo_Hint" xml:space="preserve"><value>Öğretmenin sana bir kod mu verdi? Buraya yaz ve bir ay Gümüş kazan.</value></data>
+  <data name="Promo_Placeholder" xml:space="preserve"><value>JUMBO-XXXXXX</value></data>
+  <data name="Promo_Button" xml:space="preserve"><value>Kodu kullan</value></data>
+  <data name="Promo_Done" xml:space="preserve"><value>Tamam! Gümüş {0} tarihine kadar açık.</value></data>
+  <data name="Promo_Err_INVALID" xml:space="preserve"><value>Böyle bir kod yok. Kontrol edip tekrar dene.</value></data>
+  <data name="Promo_Err_USED" xml:space="preserve"><value>Bu kod daha önce kullanılmış.</value></data>
+  <data name="Promo_Err_EXPIRED" xml:space="preserve"><value>Bu kodun süresi dolmuş. Öğretmeninden yenisini iste.</value></data>
+  <data name="Promo_Err_NOT_LEARNER" xml:space="preserve"><value>Kodlar yalnızca öğrenciler için geçerli.</value></data>
+  <data name="Promo_Err_HIGHER_ACTIVE" xml:space="preserve"><value>Zaten Altın paketin var, Gümüşten daha iyi. Kod boşta kalır: bir arkadaşına ver.</value></data>
+  <data name="Promo_Err_TOO_MANY" xml:space="preserve"><value>Çok fazla yanlış kod. Biraz sonra tekrar dene.</value></data>
+  <data name="Promo_Err_Other" xml:space="preserve"><value>Bir şeyler ters gitti. Tekrar dene.</value></data>
 </root>

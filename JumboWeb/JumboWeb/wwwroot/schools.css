@@ -144,3 +144,11 @@ a.site-user-card:hover .site-user-name { text-decoration: underline; }
 .pp-tx-what { flex: 1; font-weight: 700; color: var(--lp-text); }
 .pp-tx-sum.plus { color: var(--lp-success-dark, #46a302); }
 .pp-tx-sum.minus { color: var(--lp-danger, #e5484d); }
+
+/* Promo code of a teacher on the page of the versions */
+.pp-promo-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+.pp-promo-input { flex: 1; min-width: 180px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--lp-border); background: var(--lp-bg, #fff); color: var(--lp-text); font: inherit; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.pp-promo-input:focus { outline: none; border-color: var(--lp-primary, #ff9600); }
+.pp-promo-msg { margin: 12px 0 0; font-weight: 700; line-height: 1.4; }
+.pp-promo-msg.ok { color: var(--lp-success-dark, #46a302); }
+.pp-promo-msg.err { color: var(--lp-danger, #e5484d); }

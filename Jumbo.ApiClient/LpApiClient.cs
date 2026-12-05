@@ -414,6 +414,15 @@ public class LpApiClient(HttpClient http)
         return await response.Content.ReadFromJsonAsync<PurchasePlanResponse>();
     }
 
+    /// <summary>A pupil uses the promo code of a teacher. A refusal throws with its code: INVALID, USED, EXPIRED, NOT_LEARNER, HIGHER_ACTIVE, TOO_MANY.</summary>
+    public async Task<RedeemPromoResponse?> RedeemPromoAsync(string code)
+    {
+        var response = await http.PostAsJsonAsync("api/promo/redeem", new RedeemPromoRequest { Code = code });
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException((await response.Content.ReadFromJsonAsync<ErrorResponse>())?.Error ?? response.StatusCode.ToString());
+        return await response.Content.ReadFromJsonAsync<RedeemPromoResponse>();
+    }
+
     public async Task<List<PlanPriceDto>> AdminSetPlanPricesAsync(List<PlanPriceDto> prices)
     {
         var response = await http.PutAsJsonAsync("api/admin/plan-prices", new SetPlanPricesRequest { Prices = prices });

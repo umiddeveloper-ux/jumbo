@@ -181,6 +181,26 @@ else
                     <p class="pp-note">@Loc.Format("Plan_PaidUntil", until.ToLocalTime().ToString("dd.MM.yyyy"))</p>
                 }
 
+                @if (UserState.CurrentUser?.Role == UserRole.Learner)
+                {
+                    <section class="fs-card pp-promo">
+                        <h2 class="fs-form-title">🎁 @Loc["Promo_Title"]</h2>
+                        <p class="pp-note">@Loc["Promo_Hint"]</p>
+                        <form class="pp-promo-row" @onsubmit="RedeemAsync" @onsubmit:preventDefault="true">
+                            <input class="pp-promo-input" @bind="_promoCode" @bind:event="oninput" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="@Loc["Promo_Placeholder"]" disabled="@_promoBusy" />
+                            <button type="submit" class="lp-btn" disabled="@(_promoBusy || string.IsNullOrWhiteSpace(_promoCode))">@Loc["Promo_Button"]</button>
+                        </form>
+                        @if (_promoDone.Length > 0)
+                        {
+                            <p class="pp-promo-msg ok">✅ @_promoDone</p>
+                        }
+                        @if (_promoError.Length > 0)
+                        {
+                            <p class="pp-promo-msg err">⚠️ @_promoError</p>
+                        }
+                    </section>
+                }
+
                 @if (_history.Count > 0)
                 {
                     <section class="fs-card pp-history">
@@ -267,6 +287,34 @@ else
         catch (InvalidOperationException ex) { _error = Loc[$"PP_Err_{ex.Message}"]; }
         catch (Exception ex) { _error = ex.Message; }
         finally { _busy = false; }
+    }
+
+    private string _promoCode = string.Empty, _promoDone = string.Empty, _promoError = string.Empty;
+    private bool _promoBusy;
+
+    // A pupil types the code of a teacher: a month of Silver.
+    private async Task RedeemAsync()
+    {
+        if (_promoBusy || string.IsNullOrWhiteSpace(_promoCode)) return;
+        _promoBusy = true;
+        _promoDone = _promoError = string.Empty;
+        try
+        {
+            var result = await ApiClient.RedeemPromoAsync(_promoCode.Trim());
+            if (result is not null)
+                _promoDone = Loc.Format("Promo_Done", result.PlanUntil.ToLocalTime().ToString("dd.MM.yyyy"));
+            _promoCode = string.Empty;
+            await UserState.RefreshAsync();          // Silver everywhere (the menu, the cards above)
+            await Lives.InitAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            var key = $"Promo_Err_{ex.Message}";
+            var text = Loc[key];
+            _promoError = text == key ? Loc["Promo_Err_Other"] : text;
+        }
+        catch { _promoError = Loc["Promo_Err_Other"]; }
+        finally { _promoBusy = false; }
     }
 
     private void AskAsync(string plan)

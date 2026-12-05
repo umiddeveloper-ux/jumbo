@@ -12,7 +12,7 @@ namespace Jumbo.Api.Services.Telegram;
 
 // What the bot does: connects a chat to a school (/start <code>), sends the report on request (/report) and every
 // Monday (WeeklyDigest), switches the language (/lang) and disconnects (/stop).
-public class TelegramBotService(AppDbContext db, TelegramClient telegram, ReportService reports, ExamReportService examReports, ClassStatsService stats, TelegramNotifier notifier, TelegramPupilService pupils, PupilPasswordService passwords, IOptions<TelegramOptions> options, ILogger<TelegramBotService> log)
+public class TelegramBotService(AppDbContext db, TelegramClient telegram, ReportService reports, ExamReportService examReports, ClassStatsService stats, TelegramNotifier notifier, TelegramPupilService pupils, PupilPasswordService passwords, PromoCodeService promo, IOptions<TelegramOptions> options, ILogger<TelegramBotService> log)
 {
     private static readonly TimeSpan CodeLifetime = TimeSpan.FromDays(7);
     private readonly TelegramOptions _o = options.Value;
@@ -49,6 +49,7 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
             case "/examreport": await ExamReportAsync(chatId); break;
             case "/absent": await AbsentAsync(chatId); break;
             case "/password": await PasswordAsync(chatId); break;
+            case "/promo": await PromoAsync(chatId); break;
             case "/month": await ReportAsync(chatId, "month"); break;
             case "/id": await telegram.SendAsync(chatId, $"Chat ID: {chatId}"); break;      // the owner needs it to get the alerts of the server
             case "/me": await pupils.MeAsync(chatId); break;
@@ -185,6 +186,7 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
             if (data == "play") { await telegram.AnswerCallbackAsync(info.CallbackId); await pupils.PlayAsync(info.ChatId); return; }
             if (data == "quiz") { await telegram.AnswerCallbackAsync(info.CallbackId); await pupils.QuizAsync(info.ChatId); return; }
         }
+        if (data == "pm:new") { await PromoIssueAsync(cb, id); return; }
         if (data is not null && (data == "pw" || data.StartsWith("pwc:") || data.StartsWith("pwp:") || data.StartsWith("pwy:")))
         {
             await PasswordCallbackAsync(cb, id, data);
@@ -283,6 +285,48 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
         if (me is null) { await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "staff_only")); return; }
 
         await telegram.SendAsync(chatId, await notifier.BuildAbsentAsync(lang, me) ?? TelegramTexts.Get(lang, "absent_none"));
+    }
+
+    // /promo: a teacher (a director: of the school) gives a pupil a month of Silver. The message says how many codes are left this month (as many as there are
+    // approved pupils, at most 30) and has a button that makes a code; the code is one-use and the pupil types it on the page of the versions.
+    private async Task PromoAsync(long chatId)
+    {
+        var lang = await LangOfAsync(chatId);
+        var me = await StaffOfChatAsync(chatId);
+        if (me is null) { await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "staff_only")); return; }
+
+        var quota = await promo.QuotaAsync(me);
+        if (quota.ApprovedPupils == 0) { await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "promo_none_pupils")); return; }
+        if (quota.Remaining == 0) { await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "promo_limit", quota.Total)); return; }
+
+        var keyboard = new { inline_keyboard = new[] { new[] { new { text = TelegramTexts.Get(lang, "btn_promo_new"), callback_data = "pm:new" } } } };
+        await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "promo_info", quota.Remaining, quota.Total, PromoRules.ValidDays), keyboard);
+    }
+
+    // The button of /promo: makes one code (the count is checked again under a lock, so a second tap cannot go over it).
+    private async Task PromoIssueAsync(JsonElement cb, string? callbackId)
+    {
+        if (!cb.TryGetProperty("message", out var msg)) return;
+        var chatId = msg.GetProperty("chat").GetProperty("id").GetInt64();
+        var lang = await LangOfAsync(chatId);
+        var me = await StaffOfChatAsync(chatId);
+        if (callbackId is not null) await telegram.AnswerCallbackAsync(callbackId);
+        if (me is null) { await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "staff_only")); return; }
+
+        var result = await promo.IssueAsync(me.UserId);
+        switch (result.Status)
+        {
+            case PromoIssueStatus.Ok:
+                var until = result.Code!.ExpiresAt.AddHours(5).ToString("dd.MM.yyyy");
+                await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "promo_issued", result.Code.Code, until, result.Quota.Remaining));
+                break;
+            case PromoIssueStatus.NoPupils:
+                await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "promo_none_pupils"));
+                break;
+            default:
+                await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "promo_limit", result.Quota.Total));
+                break;
+        }
     }
 
     // /password: a teacher (a director: of the school) resets the password of a pupil who forgot it. Buttons: team -> pupil -> confirm -> the
