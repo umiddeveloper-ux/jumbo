@@ -1,3 +1,4 @@
+using Jumbo.Api.Services;
 using Jumbo.Api.Auth;
 using Jumbo.Api.Data;
 using Jumbo.Shared;
@@ -42,7 +43,7 @@ public class JournalController(AppDbContext db, ICurrentUserService currentUser)
         var marks = await db.JournalMarks.AsNoTracking().Where(m => pupilIds.Contains(m.UserId) && subjectIds.Contains(m.SubjectId))
             .Select(m => new JournalMarkDto { UserId = m.UserId, SubjectId = m.SubjectId, PassedOn = m.PassedOn }).ToListAsync();
 
-        var progress = await db.UserSubjectProgresses.AsNoTracking().Where(p => pupilIds.Contains(p.UserId) && subjectIds.Contains(p.SubjectId)).ToListAsync();
+        var progress = await db.UserSubjectProgresses.AsNoTracking().Where(p => pupilIds.Contains(p.UserId) && subjectIds.Contains(p.SubjectId)).InStudiedCourse(db).ToListAsync();
         var appPassed = progress.Where(p => p.AllWon).Select(p => new JournalMarkDto { UserId = p.UserId, SubjectId = p.SubjectId }).ToList();
 
         var school = await db.Schools.AsNoTracking().Where(s => s.SchoolId == cls.SchoolId).Select(s => s.Name).SingleOrDefaultAsync();

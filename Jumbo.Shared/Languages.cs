@@ -28,4 +28,10 @@ public static class Languages
 
     /// <summary>Texts in the new alphabet are made from the old Uzbek texts: the id of the language whose strings are converted (the old Uzbek), or the same id.</summary>
     public static int TextSource(int id) => id == UzbekNew ? Uzbek : id;
+
+    /// <summary>
+    /// The language of a COURSE: what the progress (topics won, books opened, games left half way) is counted by. Every study language has its own progress; both
+    /// Uzbek alphabets are one course (a learner who changes the alphabet keeps the progress), so the new alphabet counts as the old Uzbek.
+    /// </summary>
+    public static int Course(int id) => id == UzbekNew ? Uzbek : id;
 }

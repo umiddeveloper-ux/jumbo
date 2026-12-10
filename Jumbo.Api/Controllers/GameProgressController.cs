@@ -17,11 +17,12 @@ namespace Jumbo.Api.Controllers;
 [RequireAccessToken]
 public class GameProgressController(AppDbContext db, ICurrentUserService currentUser) : ControllerBase
 {
-    private async Task<(int UserId, bool Learner)> WhoAsync()
+    // The learner's course (study language) is part of the key: the game left half way in English is not offered in Russian.
+    private async Task<(int UserId, bool Learner, int Course)> WhoAsync()
     {
         var userId = (await currentUser.GetUserIdAsync())!.Value;
-        var role = await db.Users.AsNoTracking().Where(u => u.UserId == userId).Select(u => u.Role).SingleAsync();
-        return (userId, role == UserRole.Learner);
+        var who = await db.Users.AsNoTracking().Where(u => u.UserId == userId).Select(u => new { u.Role, u.StudyLanguageId }).SingleAsync();
+        return (userId, who.Role == UserRole.Learner, Languages.Course(who.StudyLanguageId));
     }
 
     // Saves (or replaces) the saved game. One statement: it is called after every answer of a game.
@@ -32,16 +33,16 @@ public class GameProgressController(AppDbContext db, ICurrentUserService current
         if (!GameProgressRules.IsValidProgress(request.Done, request.Total)) return BadRequest(new { error = "BAD_PROGRESS" });
         if (!GameProgressRules.IsValidState(request.State)) return BadRequest(new { error = "BAD_STATE" });
 
-        var (userId, learner) = await WhoAsync();
+        var (userId, learner, course) = await WhoAsync();
         if (!learner) return NoContent();
 
         var now = DateTime.UtcNow;
         try
         {
             await db.Database.ExecuteSqlInterpolatedAsync($@"
-                INSERT INTO game_progress (user_id, game, subject_id, state, done, total, updated_at)
-                VALUES ({userId}, {request.Game}, {request.SubjectId}, {request.State}, {request.Done}, {request.Total}, {now})
-                ON CONFLICT (user_id, game, subject_id)
+                INSERT INTO game_progress (user_id, study_language_id, game, subject_id, state, done, total, updated_at)
+                VALUES ({userId}, {course}, {request.Game}, {request.SubjectId}, {request.State}, {request.Done}, {request.Total}, {now})
+                ON CONFLICT (user_id, study_language_id, game, subject_id)
                 DO UPDATE SET state = EXCLUDED.state, done = EXCLUDED.done, total = EXCLUDED.total, updated_at = EXCLUDED.updated_at");
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
@@ -63,12 +64,12 @@ public class GameProgressController(AppDbContext db, ICurrentUserService current
     public async Task<ActionResult<GameProgressDto>> Get([FromQuery] string game, [FromQuery] int subjectId)
     {
         if (!GameProgressRules.IsGame(game) || subjectId <= 0) return BadRequest(new { error = "BAD_GAME" });
-        var (userId, learner) = await WhoAsync();
+        var (userId, learner, course) = await WhoAsync();
         if (!learner) return NoContent();
 
         var cutoff = GameProgressRules.ExpiresBefore(DateTime.UtcNow);
         var row = await db.GameProgresses.AsNoTracking()
-            .Where(g => g.UserId == userId && g.Game == game && g.SubjectId == subjectId && g.UpdatedAt >= cutoff)
+            .Where(g => g.UserId == userId && g.StudyLanguageId == course && g.Game == game && g.SubjectId == subjectId && g.UpdatedAt >= cutoff)
             .Select(g => new GameProgressDto { Game = g.Game, SubjectId = g.SubjectId, State = g.State, Done = g.Done, Total = g.Total, UpdatedAt = g.UpdatedAt })
             .SingleOrDefaultAsync();
         if (row is null) return NoContent();
@@ -80,13 +81,13 @@ public class GameProgressController(AppDbContext db, ICurrentUserService current
     [HttpGet("unfinished")]
     public async Task<ActionResult<List<GameProgressSummaryDto>>> Unfinished()
     {
-        var (userId, learner) = await WhoAsync();
+        var (userId, learner, course) = await WhoAsync();
         if (!learner) return new List<GameProgressSummaryDto>();
 
         var cutoff = GameProgressRules.ExpiresBefore(DateTime.UtcNow);
         await db.GameProgresses.Where(g => g.UserId == userId && g.UpdatedAt < cutoff).ExecuteDeleteAsync();
 
-        var rows = await db.GameProgresses.AsNoTracking().Where(g => g.UserId == userId)
+        var rows = await db.GameProgresses.AsNoTracking().Where(g => g.UserId == userId && g.StudyLanguageId == course)
             .OrderByDescending(g => g.UpdatedAt)
             .Select(g => new GameProgressSummaryDto { Game = g.Game, SubjectId = g.SubjectId, Done = g.Done, Total = g.Total, UpdatedAt = g.UpdatedAt })
             .ToListAsync();
@@ -99,10 +100,10 @@ public class GameProgressController(AppDbContext db, ICurrentUserService current
     public async Task<IActionResult> Delete([FromQuery] string game, [FromQuery] int subjectId)
     {
         if (!GameProgressRules.IsGame(game) || subjectId <= 0) return BadRequest(new { error = "BAD_GAME" });
-        var (userId, learner) = await WhoAsync();
+        var (userId, learner, course) = await WhoAsync();
         if (!learner) return NoContent();
 
-        await db.GameProgresses.Where(g => g.UserId == userId && g.Game == game && g.SubjectId == subjectId).ExecuteDeleteAsync();
+        await db.GameProgresses.Where(g => g.UserId == userId && g.StudyLanguageId == course && g.Game == game && g.SubjectId == subjectId).ExecuteDeleteAsync();
         return NoContent();
     }
 }

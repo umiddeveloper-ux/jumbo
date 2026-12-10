@@ -45,7 +45,9 @@ public class AwardService(AppDbContext db)
         var has = (await db.UserAwards.AsNoTracking().Where(ua => ua.UserId == userId).Select(ua => ua.AwardsId).ToListAsync()).ToHashSet();
         if (has.Count >= awards.Count) return;
 
-        var progress = await db.UserSubjectProgresses.AsNoTracking().Where(p => p.UserId == userId).ToListAsync();
+        // the books finished in the course the learner studies now (an award, once earned, stays whatever language they study next)
+        var course = await CourseLanguage.OfAsync(db, userId);
+        var progress = await db.UserSubjectProgresses.AsNoTracking().Where(p => p.UserId == userId && p.StudyLanguageId == course).ToListAsync();
         var done = progress.Where(p => p.PartsDone >= UserSubjectProgress.Parts).Select(p => p.SubjectId).ToHashSet();
 
         var subjects = await db.Subjects.AsNoTracking().Select(s => new { s.SubjectId, s.BookId }).ToListAsync();

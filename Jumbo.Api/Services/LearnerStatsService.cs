@@ -18,8 +18,9 @@ public class LearnerStatsService(AppDbContext db, RatingService ratings)
             .ToListAsync();
         if (subjects.Count == 0) return LanguageLevels.ForBook(1);
 
+        var course = await CourseLanguage.OfAsync(db, userId);
         var won = (await db.UserSubjectProgresses.AsNoTracking()
-            .Where(p => p.UserId == userId && p.FindMeWon && p.ListenWon && (p.PhraseWon || (p.SequenceWon && p.StepsWon)))
+            .Where(p => p.UserId == userId && p.StudyLanguageId == course && p.FindMeWon && p.ListenWon && (p.PhraseWon || (p.SequenceWon && p.StepsWon)))
             .Select(p => p.SubjectId)
             .ToListAsync()).ToHashSet();
 

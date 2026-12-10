@@ -127,8 +127,8 @@ public class LearningSummaryApiTests(ApiFactory api) : IClassFixture<ApiFactory>
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             // topic 1: all three games won; topic 2: one game
-            db.UserSubjectProgresses.Add(new UserSubjectProgress { UserId = userId, SubjectId = course.Subjects[0], FindMeWon = true, ListenWon = true, PhraseWon = true });
-            db.UserSubjectProgresses.Add(new UserSubjectProgress { UserId = userId, SubjectId = course.Subjects[1], FindMeWon = true });
+            db.UserSubjectProgresses.Add(new UserSubjectProgress { UserId = userId, StudyLanguageId = Turkish, SubjectId = course.Subjects[0], FindMeWon = true, ListenWon = true, PhraseWon = true });
+            db.UserSubjectProgresses.Add(new UserSubjectProgress { UserId = userId, StudyLanguageId = Turkish, SubjectId = course.Subjects[1], FindMeWon = true });
             await db.SaveChangesAsync();
         }
 

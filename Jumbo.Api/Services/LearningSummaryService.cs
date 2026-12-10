@@ -43,7 +43,7 @@ public class LearningSummaryService(AppDbContext db, DailyProgressService daily)
         var book = await BookProgress.CurrentBookAsync(db, userId);
         var topicIds = await db.Subjects.AsNoTracking().Where(s => s.BookId == book).Select(s => s.SubjectId).ToListAsync();
         var rows = await db.UserSubjectProgresses.AsNoTracking()
-            .Where(p => p.UserId == userId && topicIds.Contains(p.SubjectId)).ToListAsync();
+            .Where(p => p.UserId == userId && p.StudyLanguageId == Languages.Course(language) && topicIds.Contains(p.SubjectId)).ToListAsync();
 
         dto.CurrentBook = book;
         dto.Level = LanguageLevels.ForBook(book);

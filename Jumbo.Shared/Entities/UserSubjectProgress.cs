@@ -1,10 +1,14 @@
 namespace Jumbo.Shared.Entities;
 
-public class UserSubjectProgress
+public class UserSubjectProgress : IPerCourse
 {
     public int Id { get; set; }
     public int UserId { get; set; }
     public int SubjectId { get; set; }
+
+    // The course the topic was played in (Jumbo.Shared.Languages.Course of the language the learner studied): every language has its own progress.
+    public int StudyLanguageId { get; set; } = Languages.English;
+
     public bool FindMeWon { get; set; }
     public bool SequenceWon { get; set; }
     public bool ListenWon { get; set; }

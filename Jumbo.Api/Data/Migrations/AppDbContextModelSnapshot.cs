@@ -484,6 +484,10 @@ namespace Jumbo.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("state");
 
+                    b.Property<int>("StudyLanguageId")
+                        .HasColumnType("integer")
+                        .HasColumnName("study_language_id");
+
                     b.Property<int>("SubjectId")
                         .HasColumnType("integer")
                         .HasColumnName("subject_id");
@@ -509,9 +513,9 @@ namespace Jumbo.Api.Data.Migrations
                     b.HasIndex("UpdatedAt")
                         .HasDatabaseName("ix_game_progress_updated_at");
 
-                    b.HasIndex("UserId", "Game", "SubjectId")
+                    b.HasIndex("UserId", "StudyLanguageId", "Game", "SubjectId")
                         .IsUnique()
-                        .HasDatabaseName("ix_game_progress_user_id_game_subject_id");
+                        .HasDatabaseName("ix_game_progress_user_id_study_language_id_game_subject_id");
 
                     b.ToTable("game_progress", (string)null);
                 });
@@ -1822,6 +1826,10 @@ namespace Jumbo.Api.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("book_number");
 
+                    b.Property<int>("StudyLanguageId")
+                        .HasColumnType("integer")
+                        .HasColumnName("study_language_id");
+
                     b.Property<DateTime>("UnlockedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("unlocked_at");
@@ -1833,9 +1841,9 @@ namespace Jumbo.Api.Data.Migrations
                     b.HasKey("UserBookUnlockId")
                         .HasName("pk_user_book_unlocks");
 
-                    b.HasIndex("UserId", "BookNumber")
+                    b.HasIndex("UserId", "StudyLanguageId", "BookNumber")
                         .IsUnique()
-                        .HasDatabaseName("ix_user_book_unlocks_user_id_book_number");
+                        .HasDatabaseName("ix_user_book_unlocks_user_id_study_language_id_book_number");
 
                     b.ToTable("user_book_unlocks", (string)null);
                 });
@@ -1965,6 +1973,10 @@ namespace Jumbo.Api.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("steps_won");
 
+                    b.Property<int>("StudyLanguageId")
+                        .HasColumnType("integer")
+                        .HasColumnName("study_language_id");
+
                     b.Property<int>("SubjectId")
                         .HasColumnType("integer")
                         .HasColumnName("subject_id");
@@ -1979,9 +1991,9 @@ namespace Jumbo.Api.Data.Migrations
                     b.HasIndex("SubjectId")
                         .HasDatabaseName("ix_user_subject_progresses_subject_id");
 
-                    b.HasIndex("UserId", "SubjectId")
+                    b.HasIndex("UserId", "StudyLanguageId", "SubjectId")
                         .IsUnique()
-                        .HasDatabaseName("ix_user_subject_progresses_user_id_subject_id");
+                        .HasDatabaseName("ix_user_subject_progresses_user_id_study_language_id_subject_id");
 
                     b.ToTable("user_subject_progresses", (string)null);
                 });

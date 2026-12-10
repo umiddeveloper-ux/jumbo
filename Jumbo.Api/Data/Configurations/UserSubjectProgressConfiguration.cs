@@ -9,7 +9,8 @@ public class UserSubjectProgressConfiguration : IEntityTypeConfiguration<UserSub
     public void Configure(EntityTypeBuilder<UserSubjectProgress> builder)
     {
         builder.HasKey(x => x.Id);
-        builder.HasIndex(x => new { x.UserId, x.SubjectId }).IsUnique();
+        // one row per learner, course (study language) and topic
+        builder.HasIndex(x => new { x.UserId, x.StudyLanguageId, x.SubjectId }).IsUnique();
         builder.Ignore(x => x.AllWon);
         builder.Ignore(x => x.PartsDone);
         builder.Ignore(x => x.PhraseCounted);

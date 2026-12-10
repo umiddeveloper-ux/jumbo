@@ -1,4 +1,5 @@
 using Jumbo.Api.Data;
+using Jumbo.Shared;
 using Jumbo.Shared.Dtos;
 using Jumbo.Shared.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -11,12 +12,13 @@ public static class StudentProgress
 {
     private const int EnglishLanguageId = 1;   // the book's word list is counted once, by its English rows
 
-    // The highest book in which the pupil has won a game or practised a word. Books are taken in order, so that is "where they are now".
+    // The highest book in which the pupil has won a game or practised a word IN THE COURSE THEY STUDY NOW (every study language has its own progress).
+    // Books are taken in order, so that is "where they are now".
     public static async Task<Dictionary<int, int>> CurrentBooksAsync(AppDbContext db, IReadOnlyCollection<int> userIds)
     {
         if (userIds.Count == 0) return new();
 
-        var byGames = await (from p in db.UserSubjectProgresses.AsNoTracking()
+        var byGames = await (from p in db.UserSubjectProgresses.AsNoTracking().InStudiedCourse(db)
                              join s in db.Subjects.AsNoTracking() on p.SubjectId equals s.SubjectId
                              where userIds.Contains(p.UserId) && (p.FindMeWon || p.SequenceWon || p.ListenWon || p.StepsWon || p.PhraseWon)
                              group s by p.UserId into g
@@ -24,7 +26,9 @@ public static class StudentProgress
         var byWords = await (from uw in db.UsersWords.AsNoTracking()
                              join w in db.Words.AsNoTracking() on uw.WordId equals w.WordId
                              join s in db.Subjects.AsNoTracking() on w.SubjectId equals s.SubjectId
+                             join u in db.Users.AsNoTracking() on uw.UserId equals u.UserId
                              where userIds.Contains(uw.UserId)
+                                   && (w.LanguageId == Languages.UzbekNew ? Languages.Uzbek : w.LanguageId) == (u.StudyLanguageId == Languages.UzbekNew ? Languages.Uzbek : u.StudyLanguageId)
                              group s by uw.UserId into g
                              select new { UserId = g.Key, Book = g.Max(s => s.BookId) }).ToListAsync();
 
@@ -50,14 +54,15 @@ public static class StudentProgress
             .ToDictionaryAsync(x => x.SubjectId, x => x.Count);
 
         // Distinct practised words per topic.
+        var course = Languages.Course(user.StudyLanguageId);
         var learnedRows = await (from uw in db.UsersWords.AsNoTracking()
                                  join w in db.Words.AsNoTracking() on uw.WordId equals w.WordId
-                                 where uw.UserId == userId
+                                 where uw.UserId == userId && (w.LanguageId == Languages.UzbekNew ? Languages.Uzbek : w.LanguageId) == course
                                  select new { w.SubjectId, w.WordId }).Distinct().ToListAsync();
         var learned = learnedRows.GroupBy(x => x.SubjectId).ToDictionary(g => g.Key, g => g.Count());
 
         var progress = await db.UserSubjectProgresses.AsNoTracking()
-            .Where(p => p.UserId == userId).ToDictionaryAsync(p => p.SubjectId);
+            .Where(p => p.UserId == userId && p.StudyLanguageId == course).ToDictionaryAsync(p => p.SubjectId);
 
         var exams = (await db.ExamResults.AsNoTracking()
             .Where(e => e.UserId == userId && e.TotalCount > 0)

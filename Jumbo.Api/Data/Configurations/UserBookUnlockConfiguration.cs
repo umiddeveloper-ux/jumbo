@@ -9,7 +9,7 @@ public class UserBookUnlockConfiguration : IEntityTypeConfiguration<UserBookUnlo
     public void Configure(EntityTypeBuilder<UserBookUnlock> builder)
     {
         builder.HasKey(x => x.UserBookUnlockId);
-        builder.HasIndex(x => new { x.UserId, x.BookNumber }).IsUnique();
+        builder.HasIndex(x => new { x.UserId, x.StudyLanguageId, x.BookNumber }).IsUnique();
 
         builder.HasOne<User>()
             .WithMany()

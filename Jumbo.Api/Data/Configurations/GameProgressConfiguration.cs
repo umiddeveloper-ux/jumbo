@@ -13,8 +13,8 @@ public class GameProgressConfiguration : IEntityTypeConfiguration<GameProgress>
         builder.Property(x => x.Game).HasMaxLength(16);
         builder.Property(x => x.State).HasColumnType("text");
 
-        // one saved game per learner, game and topic (the upsert of the API relies on it)
-        builder.HasIndex(x => new { x.UserId, x.Game, x.SubjectId }).IsUnique();
+        // one saved game per learner, course (study language), game and topic (the upsert of the API relies on it)
+        builder.HasIndex(x => new { x.UserId, x.StudyLanguageId, x.Game, x.SubjectId }).IsUnique();
         // the removal of the saved games nobody came back to
         builder.HasIndex(x => x.UpdatedAt);
 

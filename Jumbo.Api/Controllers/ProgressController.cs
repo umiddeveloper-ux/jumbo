@@ -92,7 +92,9 @@ public class ProgressController(AppDbContext db, ICurrentUserService currentUser
         return await UnlockedAsync(userId);
     }
 
-    // Called by the website when the learner has passed the three steps over book (n - 1). The previous book must be open.
+    // Called by the website / the app when the learner has passed the three steps over book (n - 1). The previous book must be open.
+    // Passing the check counts as having passed every book before it: all their topics are marked as won (so they show as passed, are open for good, and
+    // the learner is "in" the new book: the number at the top and the map follow). Everything here belongs to the course the learner studies now.
     [HttpPost("books/{bookNumber:int}/unlock")]
     public async Task<IActionResult> UnlockBook(int bookNumber)
     {
@@ -103,7 +105,22 @@ public class ProgressController(AppDbContext db, ICurrentUserService currentUser
         if (open.Contains(bookNumber)) return NoContent();
         if (!open.Contains(bookNumber - 1)) return Conflict(new { error = "PREVIOUS_LOCKED" });
 
-        db.UserBookUnlocks.Add(new UserBookUnlock { UserId = userId, BookNumber = bookNumber });
+        var course = await CourseLanguage.OfAsync(db, userId);
+        db.UserBookUnlocks.Add(new UserBookUnlock { UserId = userId, StudyLanguageId = course, BookNumber = bookNumber });
+
+        var skipped = await db.Subjects.AsNoTracking().Where(s => s.BookId < bookNumber).Select(s => s.SubjectId).ToListAsync();
+        var rows = (await db.UserSubjectProgresses.Where(p => p.UserId == userId && p.StudyLanguageId == course && skipped.Contains(p.SubjectId)).ToListAsync())
+            .ToDictionary(p => p.SubjectId);
+        foreach (var subjectId in skipped)
+        {
+            if (!rows.TryGetValue(subjectId, out var row))
+            {
+                row = new UserSubjectProgress { UserId = userId, StudyLanguageId = course, SubjectId = subjectId };
+                db.UserSubjectProgresses.Add(row);
+            }
+            row.FindMeWon = row.ListenWon = row.PhraseWon = true;          // the three games that count (the two extra games are left as they were)
+        }
+
         await db.SaveChangesAsync();
         return NoContent();
     }
@@ -133,15 +150,17 @@ public class ProgressController(AppDbContext db, ICurrentUserService currentUser
     public async Task<ActionResult<List<UserSubjectProgress>>> GetSubjects()
     {
         var userId = (await currentUser.GetUserIdAsync())!.Value;
-        return await db.UserSubjectProgresses.AsNoTracking().Where(p => p.UserId == userId).ToListAsync();
+        var course = await CourseLanguage.OfAsync(db, userId);
+        return await db.UserSubjectProgresses.AsNoTracking().Where(p => p.UserId == userId && p.StudyLanguageId == course).ToListAsync();
     }
 
     [HttpGet("subjects/{subjectId:int}")]
     public async Task<ActionResult<UserSubjectProgress>> GetSubject(int subjectId)
     {
         var userId = (await currentUser.GetUserIdAsync())!.Value;
+        var course = await CourseLanguage.OfAsync(db, userId);
         var progress = await db.UserSubjectProgresses.AsNoTracking()
-            .SingleOrDefaultAsync(p => p.UserId == userId && p.SubjectId == subjectId);
+            .SingleOrDefaultAsync(p => p.UserId == userId && p.StudyLanguageId == course && p.SubjectId == subjectId);
         return progress is null ? NotFound() : progress;
     }
 
@@ -150,10 +169,11 @@ public class ProgressController(AppDbContext db, ICurrentUserService currentUser
     {
         var userId = (await currentUser.GetUserIdAsync())!.Value;
 
-        var record = await db.UserSubjectProgresses.SingleOrDefaultAsync(p => p.UserId == userId && p.SubjectId == subjectId);
+        var course = await CourseLanguage.OfAsync(db, userId);
+        var record = await db.UserSubjectProgresses.SingleOrDefaultAsync(p => p.UserId == userId && p.StudyLanguageId == course && p.SubjectId == subjectId);
         if (record is null)
         {
-            record = new UserSubjectProgress { UserId = userId, SubjectId = subjectId };
+            record = new UserSubjectProgress { UserId = userId, StudyLanguageId = course, SubjectId = subjectId };
             db.UserSubjectProgresses.Add(record);
         }
 
@@ -170,7 +190,7 @@ public class ProgressController(AppDbContext db, ICurrentUserService currentUser
 
         // The game is won: the place the learner had saved in it is not needed any more (he starts a new round next time).
         if (GameProgressRules.KeyOfGameType(request.GameType) is { } savedKey)
-            await db.GameProgresses.Where(g => g.UserId == userId && g.Game == savedKey && g.SubjectId == subjectId).ExecuteDeleteAsync();
+            await db.GameProgresses.Where(g => g.UserId == userId && g.StudyLanguageId == course && g.Game == savedKey && g.SubjectId == subjectId).ExecuteDeleteAsync();
 
         // The LP for the win are given here (by the game, with the limits of LivesService): the clients do not send a number of LP.
         // The answer is the learner's numbers now.

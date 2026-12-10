@@ -75,7 +75,8 @@ public class AdvisorService(AppDbContext db, LearningSummaryService summary, Dai
         if (topics.Count == 0) return (0, 0);
 
         var ids = topics.Select(t => t.SubjectId).ToList();
-        var won = (await db.UserSubjectProgresses.AsNoTracking().Where(p => p.UserId == userId && ids.Contains(p.SubjectId)).ToListAsync())
+        var course = await CourseLanguage.OfAsync(db, userId);
+        var won = (await db.UserSubjectProgresses.AsNoTracking().Where(p => p.UserId == userId && p.StudyLanguageId == course && ids.Contains(p.SubjectId)).ToListAsync())
             .Where(p => p.AllWon).Select(p => p.SubjectId).ToHashSet();
         var next = topics.FirstOrDefault(t => !won.Contains(t.SubjectId));
         return next is null ? (0, 0) : (next.SequenceNumber, next.SubjectId);
