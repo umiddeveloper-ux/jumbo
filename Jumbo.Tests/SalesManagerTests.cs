@@ -58,7 +58,7 @@ public class SalesManagerTests : IClassFixture<ApiFactory>, IDisposable
     {
         var (client, userId, _) = await ManagerAsync();
         Assert.Equal(UserRole.SalesManager, _rig.WithDb(db => db.Users.Single(u => u.UserId == userId).Role));
-        Assert.Equal("+998901234567", _rig.WithDb(db => db.Users.Single(u => u.UserId == userId).Phone));
+        Assert.Equal("+998 90 123 45 67", _rig.WithDb(db => db.Users.Single(u => u.UserId == userId).Phone));
 
         // the password is stored hashed, never as typed
         Assert.NotEqual("manager-pass-1", _rig.WithDb(db => db.Users.Single(u => u.UserId == userId).PasswordHash));
