@@ -30,7 +30,7 @@ public static class StaffApproval
 
     public static void Approve(StaffRequest req, User user, School school, int? reviewerId, string? note)
     {
-        if (user.Role != UserRole.Admin)
+        if (user.Role is not (UserRole.Admin or UserRole.SalesManager))
             user.Role = req.RequestedRole;
         user.SchoolId = school.SchoolId;
         user.ClassId = null;   // staff are not learners of any team

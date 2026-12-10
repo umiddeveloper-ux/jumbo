@@ -417,6 +417,60 @@ public class AdminController(AppDbContext db, ICurrentUserService currentUser, S
         return NoContent();
     }
 
+    // ── sales managers: accounts that only make promo codes for Silver and Gold ─────
+    private static readonly Microsoft.AspNetCore.Identity.PasswordHasher<User> PasswordHasher = new();
+    private const int MinManagerPasswordLength = 6;
+
+    [HttpGet("sales-managers")]
+    public async Task<List<SalesManagerDto>> SalesManagers()
+    {
+        var managers = await db.Users.AsNoTracking().Where(u => u.Role == UserRole.SalesManager)
+            .OrderBy(u => u.FirstName).ThenBy(u => u.LastName).ThenBy(u => u.UserId)
+            .Select(u => new SalesManagerDto { UserId = u.UserId, FirstName = u.FirstName, LastName = u.LastName, Username = u.Username ?? string.Empty, Phone = u.Phone })
+            .ToListAsync();
+        var ids = managers.Select(m => m.UserId).ToList();
+        var made = await db.PromoCodes.AsNoTracking().Where(c => c.CreatedById != null && ids.Contains(c.CreatedById.Value))
+            .GroupBy(c => c.CreatedById!.Value)
+            .Select(g => new { Id = g.Key, Made = g.Count(), Used = g.Count(c => c.RedeemedAt != null) }).ToListAsync();
+        foreach (var m in managers)
+        {
+            var row = made.FirstOrDefault(x => x.Id == m.UserId);
+            m.CodesMade = row?.Made ?? 0;
+            m.CodesUsed = row?.Used ?? 0;
+        }
+        return managers;
+    }
+
+    // Errors (400): NAME_REQUIRED, LOGIN_REQUIRED, PASSWORD_SHORT; 409: LOGIN_TAKEN.
+    [HttpPost("sales-managers")]
+    public async Task<ActionResult<SalesManagerDto>> CreateSalesManager(CreateSalesManagerRequest request)
+    {
+        var first = request.FirstName?.Trim() ?? string.Empty;
+        var last = request.LastName?.Trim() ?? string.Empty;
+        var login = request.Username?.Trim() ?? string.Empty;
+        if (first.Length == 0 || first.Length > 60 || last.Length > 60) return BadRequest(new { error = "NAME_REQUIRED" });
+        if (login.Length == 0 || login.Length > 60 || login.Any(char.IsWhiteSpace)) return BadRequest(new { error = "LOGIN_REQUIRED" });
+        if ((request.Password?.Length ?? 0) < MinManagerPasswordLength) return BadRequest(new { error = "PASSWORD_SHORT" });
+
+        // the same rule as the registration: a login is unique whatever its case
+        var lower = login.ToLower();
+        if (await db.Users.AsNoTracking().AnyAsync(u => u.Username != null && u.Username.ToLower() == lower))
+            return Conflict(new { error = "LOGIN_TAKEN" });
+
+        var user = new User
+        {
+            FirstName = first, LastName = last, Username = login,
+            Phone = Jumbo.Shared.PhoneNumbers.Clean(request.Phone),
+            Role = UserRole.SalesManager,
+            AppLanguageId = Languages.Russian, StudyLanguageId = Languages.English, TranslationLanguageId = Languages.Russian,
+            AccessToken = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
+        };
+        user.PasswordHash = PasswordHasher.HashPassword(user, request.Password!);
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        return new SalesManagerDto { UserId = user.UserId, FirstName = user.FirstName, LastName = user.LastName, Username = login, Phone = user.Phone };
+    }
+
     private static string? Clean(string? v)
     {
         var t = v?.Trim();

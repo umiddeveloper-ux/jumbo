@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Jumbo.Shared;
+using Jumbo.Shared.Dtos;
 using Jumbo.Shared.Entities;
 using Jumbo.Api.Data;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,10 @@ public record PromoQuota(int Total, int Used, int ApprovedPupils)
 }
 
 public record PromoIssueResult(PromoIssueStatus Status, PromoCode? Code, PromoQuota Quota);
+
+public enum ManagerIssueStatus { Ok, BadPlan, BadPeriod, BadCount, TooManyFree }
+
+public record ManagerIssueResult(ManagerIssueStatus Status, List<PromoCode> Codes);
 
 public record PromoRedeemResult(PromoRedeemStatus Status, string? Plan = null, DateTime? PlanUntil = null, int BlockedMinutes = 0);
 
@@ -67,21 +72,72 @@ public class PromoCodeService(AppDbContext db, TimeProvider time, LoginThrottle 
         if (quota.Remaining == 0) return new PromoIssueResult(PromoIssueStatus.LimitReached, null, quota);
 
         var now = time.GetUtcNow().UtcDateTime;
+        var row = await AddNewCodeAsync(teacherId, Plans.Silver, Plans.Month, now, now.AddDays(PromoRules.ValidDays));
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new PromoIssueResult(PromoIssueStatus.Ok, row, quota with { Used = quota.Used + 1 });
+    }
+
+    // A new code with a text nobody has yet (added to the context, not saved).
+    private async Task<PromoCode> AddNewCodeAsync(int createdById, string plan, string period, DateTime now, DateTime expiresAt)
+    {
         for (var attempt = 0; attempt < 8; attempt++)
         {
             var code = Prefix + NewRandom();
             if (await db.PromoCodes.AnyAsync(c => c.Code == code)) continue;
-            var row = new PromoCode
-            {
-                Code = code, Plan = Plans.Silver, Period = Plans.Month, CreatedById = teacherId,
-                CreatedAt = now, ExpiresAt = now.AddDays(PromoRules.ValidDays)
-            };
+            var row = new PromoCode { Code = code, Plan = plan, Period = period, CreatedById = createdById, CreatedAt = now, ExpiresAt = expiresAt };
             db.PromoCodes.Add(row);
-            await db.SaveChangesAsync();
-            await tx.CommitAsync();
-            return new PromoIssueResult(PromoIssueStatus.Ok, row, quota with { Used = quota.Used + 1 });
+            return row;
         }
         throw new InvalidOperationException("No free promo code found after 8 tries.");
+    }
+
+    /// <summary>
+    /// A sales manager makes 1..<see cref="PromoRules.ManagerMaxPerRequest"/> codes of Silver or Gold for a month or a year. There is no monthly count
+    /// of pupils for them; the only limit is the number of codes nobody has used yet (<see cref="PromoRules.ManagerMaxFree"/>), checked under a lock of the manager.
+    /// </summary>
+    public async Task<ManagerIssueResult> IssueForManagerAsync(int managerId, string? plan, string? period, int count)
+    {
+        var p = plan?.Trim().ToLowerInvariant();
+        if (p is not (Plans.Silver or Plans.Gold)) return new ManagerIssueResult(ManagerIssueStatus.BadPlan, []);
+        var per = period?.Trim().ToLowerInvariant();
+        if (per is not (Plans.Month or Plans.Year)) return new ManagerIssueResult(ManagerIssueStatus.BadPeriod, []);
+        if (count < 1 || count > PromoRules.ManagerMaxPerRequest) return new ManagerIssueResult(ManagerIssueStatus.BadCount, []);
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        // one manager at a time: two requests together must not both pass the limit
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({(5L << 40) | (uint)managerId})");
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var free = await db.PromoCodes.AsNoTracking().CountAsync(c => c.CreatedById == managerId && c.RedeemedAt == null && c.ExpiresAt > now);
+        if (free + count > PromoRules.ManagerMaxFree) return new ManagerIssueResult(ManagerIssueStatus.TooManyFree, []);
+
+        var made = new List<PromoCode>();
+        for (var i = 0; i < count; i++)
+            made.Add(await AddNewCodeAsync(managerId, p, per, now, now.AddDays(PromoRules.ManagerValidDays)));
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return new ManagerIssueResult(ManagerIssueStatus.Ok, made);
+    }
+
+    /// <summary>The codes a sales manager made, the newest first (at most 500), with the login of the pupil who used one.</summary>
+    public async Task<List<ManagerPromoDto>> ListForManagerAsync(int managerId)
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        var rows = await (from c in db.PromoCodes.AsNoTracking()
+                          where c.CreatedById == managerId
+                          orderby c.CreatedAt descending, c.PromoCodeId descending
+                          join u in db.Users.AsNoTracking() on c.RedeemedById equals u.UserId into used
+                          from u in used.DefaultIfEmpty()
+                          select new { c, Login = u == null ? null : u.Username }).Take(500).ToListAsync();
+        return rows.Select(x => new ManagerPromoDto
+        {
+            Code = x.c.Code, Plan = x.c.Plan, Period = x.c.Period,
+            CreatedAt = DateTime.SpecifyKind(x.c.CreatedAt, DateTimeKind.Utc), ExpiresAt = DateTime.SpecifyKind(x.c.ExpiresAt, DateTimeKind.Utc),
+            Status = x.c.RedeemedAt is not null ? "used" : x.c.ExpiresAt <= now ? "expired" : "free",
+            UsedBy = x.Login,
+            RedeemedAt = x.c.RedeemedAt is { } r ? DateTime.SpecifyKind(r, DateTimeKind.Utc) : null
+        }).ToList();
     }
 
     private static string NewRandom()

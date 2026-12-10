@@ -30,7 +30,7 @@ public class StaffRequestsController(AppDbContext db, ICurrentUserService curren
         if (r.Status == StaffRequestStatus.Pending && r.RequestedRole == UserRole.Teacher)
         {
             var applicant = await db.Users.SingleAsync(u => u.UserId == userId);
-            if (applicant.Role is not (UserRole.Teacher or UserRole.Director or UserRole.Admin))
+            if (applicant.Role is not (UserRole.Teacher or UserRole.Director or UserRole.Admin or UserRole.SalesManager))
             {
                 var tracked = await db.StaffRequests.SingleAsync(x => x.StaffRequestId == r.StaffRequestId);
                 await Jumbo.Api.Services.StaffApproval.ApproveTeacherAsync(db, tracked, applicant);
@@ -55,7 +55,7 @@ public class StaffRequestsController(AppDbContext db, ICurrentUserService curren
             return BadRequest(new { error = "School name is required." });
 
         var me = await db.Users.SingleAsync(u => u.UserId == userId);
-        if (me.Role is UserRole.Teacher or UserRole.Director or UserRole.Admin)
+        if (me.Role is UserRole.Teacher or UserRole.Director or UserRole.Admin or UserRole.SalesManager)
             return Conflict(new { error = "ALREADY_STAFF" });
 
         var hasPending = await db.StaffRequests.AsNoTracking()

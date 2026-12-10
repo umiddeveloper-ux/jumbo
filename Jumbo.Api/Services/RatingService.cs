@@ -18,7 +18,8 @@ public class RatingService(AppDbContext db)
         take = Math.Clamp(take, 1, MaxTake);
         var result = new RatingDto { Scope = scope, Period = period };
 
-        var players = db.Users.AsNoTracking().AsQueryable();
+        // a sales manager does not play: never a row of the rating
+        var players = db.Users.AsNoTracking().Where(u => u.Role != UserRole.SalesManager);
         switch (scope)
         {
             case "team":

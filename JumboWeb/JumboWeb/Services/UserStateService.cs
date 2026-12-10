@@ -18,7 +18,9 @@ public class UserStateService
     public bool IsStaffApplicant => _currentUser is { Role: UserRole.Learner } u && (u.StaffCandidate || u.PendingStaffRole is not null);
     // They do not take the lessons: no learning pages, tabs, lives or points for them.
     public bool IsAdminUser => _currentUser?.Role == UserRole.Admin;
-    public bool HidesLessons => IsStaffUser || IsStaffApplicant || IsAdminUser;
+    // A sales manager only makes promo codes for Silver and Gold (the page /sales/promo): nothing of the pupils' or teachers' world.
+    public bool IsSalesUser => Jumbo.Shared.Entities.UserRoleExtensions.IsSalesManager(_currentUser?.Role);
+    public bool HidesLessons => IsStaffUser || IsStaffApplicant || IsAdminUser || IsSalesUser;
     public User? CurrentUser => _currentUser;
 
     /// <summary>The version of the app in force (bronze / silver / gold); a paid one that is over counts as bronze.</summary>

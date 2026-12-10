@@ -1,0 +1,132 @@
+@page "/sales/promo"
+@rendermode InteractiveServer
+@using JumboWeb.Services
+@using Jumbo.Shared
+@using Jumbo.Shared.Dtos
+@using Jumbo.Shared.Entities
+@inject LpApiClient ApiClient
+@inject UserStateService UserState
+@inject AppLocalizer Loc
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>@Loc["Sales_Title"]</PageTitle>
+
+@if (!_loaded)
+{
+    <div class="lp-spinner-wrap">@Loc["Common_Loading"]</div>
+}
+else
+{
+    <div class="adm">
+        <h1 class="adm-title">🎟️ @Loc["Sales_Title"]</h1>
+        <p class="reg-help">@Loc["Sales_Hint"]</p>
+
+        <section class="adm-card">
+            <div class="adm-ver-grid">
+                <label>@Loc["Sales_Plan"]
+                    <select class="lp-input" @bind="_plan">
+                        <option value="@Plans.Silver">@Loc["Plan_Silver"]</option>
+                        <option value="@Plans.Gold">@Loc["Plan_Gold"]</option>
+                    </select>
+                </label>
+                <label>@Loc["Sales_Period"]
+                    <select class="lp-input" @bind="_period">
+                        <option value="@Plans.Month">@Loc["PP_Period_month"]</option>
+                        <option value="@Plans.Year">@Loc["PP_Period_year"]</option>
+                    </select>
+                </label>
+                <label>@Loc["Sales_Count"]
+                    <input class="lp-input" type="number" min="1" max="@PromoRules.ManagerMaxPerRequest" step="1" @bind="_count" />
+                </label>
+            </div>
+            <button type="button" class="lp-btn lp-btn-sm" disabled="@_busy" @onclick="MakeAsync">🎟️ @Loc["Sales_Make"]</button>
+            @if (!string.IsNullOrEmpty(_message)) { <div class="lp-success-msg">@_message</div> }
+            @if (!string.IsNullOrEmpty(_error)) { <p class="validation-message">@_error</p> }
+        </section>
+
+        <section class="adm-card">
+            <div class="settings-label">@Loc["Sales_ListTitle"]</div>
+            @if (_codes.Count == 0)
+            {
+                <p class="reg-help">@Loc["Sales_Empty"]</p>
+            }
+            @foreach (var c in _codes)
+            {
+                var row = c;
+                <div class="adm-row sales-row @(row.Status != "free" ? "sales-off" : "")">
+                    <b class="sales-code">@row.Code</b>
+                    <span>@Loc[row.Plan == Plans.Gold ? "Plan_Gold" : "Plan_Silver"] · @Loc[row.Period == Plans.Year ? "PP_Period_year" : "PP_Period_month"]</span>
+                    <span class="reg-help">@row.CreatedAt.AddHours(5).ToString("dd.MM.yyyy")</span>
+                    <span class="sales-status @row.Status">@StatusText(row)</span>
+                    @if (row.Status == "free")
+                    {
+                        <button type="button" class="lp-btn lp-btn-sm lp-btn-outline" @onclick="() => CopyAsync(row.Code)">
+                            @(_copied == row.Code ? "✓ " + Loc["Sales_Copied"] : "📋 " + Loc["Sales_Copy"])
+                        </button>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    private bool _loaded, _busy;
+    private string _plan = Plans.Silver, _period = Plans.Month;
+    private int _count = 1;
+    private string _message = string.Empty, _error = string.Empty, _copied = string.Empty;
+    private List<ManagerPromoDto> _codes = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await UserState.EnsureLoadedAsync();
+        // The API is protected by the role as well; this keeps everybody else out of the page.
+        if (UserState.CurrentUser?.Role != UserRole.SalesManager)
+        {
+            Nav.NavigateTo("/", replace: true);
+            return;
+        }
+        await LoadAsync();
+        _loaded = true;
+    }
+
+    private async Task LoadAsync()
+    {
+        try { _codes = await ApiClient.ManagerGetPromoAsync(); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private string StatusText(ManagerPromoDto c) => c.Status switch
+    {
+        "used" => Loc["Sales_StatusUsed"] + (string.IsNullOrEmpty(c.UsedBy) ? "" : " · " + c.UsedBy),
+        "expired" => Loc["Sales_StatusExpired"],
+        _ => Loc.Format("Sales_StatusFree", c.ExpiresAt.AddHours(5).ToString("dd.MM.yyyy"))
+    };
+
+    private async Task MakeAsync()
+    {
+        _message = _error = _copied = string.Empty;
+        _busy = true;
+        try
+        {
+            var made = await ApiClient.ManagerCreatePromoAsync(_plan, _period, _count);
+            _message = Loc.Format("Sales_Made", made.Count);
+            await LoadAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            var key = $"Sales_Err_{ex.Message}";
+            var text = Loc[key];
+            _error = text == key ? ex.Message : text;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _busy = false; }
+    }
+
+    private async Task CopyAsync(string code)
+    {
+        try { await JS.InvokeVoidAsync("navigator.clipboard.writeText", code); _copied = code; }
+        catch { _copied = string.Empty; }
+    }
+}

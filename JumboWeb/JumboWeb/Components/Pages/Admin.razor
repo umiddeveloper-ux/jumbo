@@ -397,6 +397,38 @@ else
                 </section>
             }
         }
+        else if (_tab == "managers")
+        {
+            <p class="reg-help">@Loc["Mgr_Hint"]</p>
+            <section class="adm-card">
+                <div class="settings-label">➕ @Loc["Mgr_NewTitle"]</div>
+                <div class="adm-ver-grid">
+                    <label>@Loc["Mgr_FirstName"]<input class="lp-input" type="text" maxlength="60" autocomplete="off" @bind="_mgrFirst" /></label>
+                    <label>@Loc["Mgr_LastName"]<input class="lp-input" type="text" maxlength="60" autocomplete="off" @bind="_mgrLast" /></label>
+                    <label>@Loc["Mgr_Login"]<input class="lp-input" type="text" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" @bind="_mgrLogin" /></label>
+                    <label>@Loc["Mgr_Password"]<input class="lp-input" type="text" maxlength="100" autocomplete="off" spellcheck="false" @bind="_mgrPassword" /></label>
+                    <label>@Loc["Mgr_Phone"]<input class="lp-input" type="tel" maxlength="20" autocomplete="off" @bind="_mgrPhone" /></label>
+                </div>
+                <p class="reg-help">@Loc["Mgr_PasswordHint"]</p>
+                <button type="button" class="lp-btn lp-btn-sm" disabled="@_busy" @onclick="CreateManagerAsync">➕ @Loc["Mgr_Create"]</button>
+            </section>
+            <section class="adm-card">
+                <div class="settings-label">🧑‍💼 @Loc["Mgr_ListTitle"]</div>
+                @if (_managers.Count == 0)
+                {
+                    <p class="reg-help">@Loc["Mgr_Empty"]</p>
+                }
+                @foreach (var m in _managers)
+                {
+                    <div class="adm-row">
+                        <b>@m.FirstName @m.LastName</b>
+                        <span>@m.Username</span>
+                        <span class="reg-help">@m.Phone</span>
+                        <span class="reg-help">@Loc.Format("Mgr_CodesLine", m.CodesMade, m.CodesUsed)</span>
+                    </div>
+                }
+            </section>
+        }
         else if (_tab == "subscribers")
         {
             <section class="adm-card">
@@ -496,6 +528,10 @@ else
 
     private List<AppVersionDto> _versions = new();
     private List<PlanUserDto> _planUsers = new();
+
+    // ── sales managers ──
+    private List<SalesManagerDto> _managers = new();
+    private string _mgrFirst = string.Empty, _mgrLast = string.Empty, _mgrLogin = string.Empty, _mgrPassword = string.Empty, _mgrPhone = string.Empty;
 
     // ── ads ──
     private sealed class AdForm
@@ -685,17 +721,17 @@ else
     /// <summary>The section of the page (the left menu of the admin): requests, schools, subscribers, versions, plans, videos.</summary>
     [Parameter] public string? Section { get; set; }
 
-    private static readonly string[] Sections = ["requests", "schools", "subscribers", "versions", "plans", "prices", "balance", "ads", "videos", "placement"];
+    private static readonly string[] Sections = ["requests", "schools", "subscribers", "versions", "plans", "prices", "balance", "managers", "ads", "videos", "placement"];
 
     private string SectionLabel => _tab switch
     {
         "schools" => "Admin_TabSchools", "subscribers" => "Admin_TabSubscribers", "versions" => "Admin_TabVersions",
-        "plans" => "Admin_TabPlans", "videos" => "Admin_TabVideos", "placement" => "Admin_TabPlacement", "prices" => "Admin_TabPrices", "balance" => "Admin_TabBalance", "ads" => "Admin_TabAds", _ => "Admin_TabRequests"
+        "plans" => "Admin_TabPlans", "videos" => "Admin_TabVideos", "placement" => "Admin_TabPlacement", "prices" => "Admin_TabPrices", "balance" => "Admin_TabBalance", "managers" => "Admin_TabManagers", "ads" => "Admin_TabAds", _ => "Admin_TabRequests"
     };
 
     private string SectionIcon => _tab switch
     {
-        "schools" => "🏫", "subscribers" => "💬", "versions" => "📱", "plans" => "🪙", "videos" => "🎬", "placement" => "🧪", "prices" => "🏷", "balance" => "💳", "ads" => "📣", _ => "📨"
+        "schools" => "🏫", "subscribers" => "💬", "versions" => "📱", "plans" => "🪙", "videos" => "🎬", "placement" => "🧪", "prices" => "🏷", "balance" => "💳", "managers" => "🧑‍💼", "ads" => "📣", _ => "📨"
     };
 
     protected override async Task OnParametersSetAsync()
@@ -726,10 +762,36 @@ else
         else if (tab == "ads") { _adForm = null; _adPreview = false; try { _ads = await ApiClient.AdminGetAdsAsync(); } catch (Exception ex) { _error = ex.Message; } }
         else if (tab == "prices") { try { _priceRows = await ApiClient.GetPlanPricesAsync(); } catch (Exception ex) { _error = ex.Message; } }
         else if (tab == "balance") { try { _balanceTx = await ApiClient.AdminGetBalanceTransactionsAsync(); _payments = await ApiClient.AdminGetPaymentsAsync(); } catch (Exception ex) { _error = ex.Message; } }
+        else if (tab == "managers") { try { _managers = await ApiClient.AdminGetSalesManagersAsync(); } catch (Exception ex) { _error = ex.Message; } }
         else if (tab == "plans") { try { _planUsers = await ApiClient.AdminGetPlansAsync(); } catch (Exception ex) { _error = ex.Message; } }
         else if (tab == "versions") { try { _versions = await ApiClient.AdminGetAppVersionsAsync(); } catch (Exception ex) { _error = ex.Message; } }
         else if (tab == "subscribers") { try { _subscribers = await ApiClient.AdminGetSubscribersAsync(); _feedback = await ApiClient.AdminGetFeedbackAsync(); } catch (Exception ex) { _error = ex.Message; } }
         else await LoadSchoolsAsync();
+    }
+
+    // The Admin registers a sales manager (a login and a password the Admin tells them).
+    private async Task CreateManagerAsync()
+    {
+        _message = _error = string.Empty;
+        _busy = true;
+        try
+        {
+            var made = await ApiClient.AdminCreateSalesManagerAsync(new CreateSalesManagerRequest
+            {
+                FirstName = _mgrFirst, LastName = _mgrLast, Username = _mgrLogin, Password = _mgrPassword, Phone = string.IsNullOrWhiteSpace(_mgrPhone) ? null : _mgrPhone
+            });
+            _message = Loc.Format("Mgr_Created", made?.Username ?? _mgrLogin);
+            _mgrFirst = _mgrLast = _mgrLogin = _mgrPassword = _mgrPhone = string.Empty;
+            _managers = await ApiClient.AdminGetSalesManagersAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            var key = $"Mgr_Err_{ex.Message}";
+            var text = Loc[key];
+            _error = text == key ? ex.Message : text;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _busy = false; }
     }
 
     private static string VideoLangName(string code) => code switch { "ru" => "Русский", "uz" => "O'zbekcha", "tr" => "Türkçe", _ => "English" };

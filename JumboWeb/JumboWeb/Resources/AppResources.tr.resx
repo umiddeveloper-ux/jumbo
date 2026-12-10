@@ -3789,11 +3789,11 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="JoIntro_Spend" xml:space="preserve"><value>JO biriktir ve markette harca: canlar, çerçeveler ve diğer ödüller.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Can: {0}. Hata bir can götürür. Bitince {1} saat bekle ya da JO ile can satın al.</value></data>
   <data name="Strip_StudyLang" xml:space="preserve"><value>Öğrenilen dil: {0}</value></data>
-  <data name="Promo_Title" xml:space="preserve"><value>Öğretmenden promosyon kodu</value></data>
-  <data name="Promo_Hint" xml:space="preserve"><value>Öğretmenin sana bir kod mu verdi? Buraya yaz ve bir ay Gümüş kazan.</value></data>
+  <data name="Promo_Title" xml:space="preserve"><value>Promosyon kodu</value></data>
+  <data name="Promo_Hint" xml:space="preserve"><value>Öğretmeninden veya bizden bir kod mu aldın? Buraya yaz ve Gümüş ya da Altın kazan.</value></data>
   <data name="Promo_Placeholder" xml:space="preserve"><value>JUMBO-XXXXXX</value></data>
   <data name="Promo_Button" xml:space="preserve"><value>Kodu kullan</value></data>
-  <data name="Promo_Done" xml:space="preserve"><value>Tamam! Gümüş {0} tarihine kadar açık.</value></data>
+  <data name="Promo_Done" xml:space="preserve"><value>Tamam! {0} {1} tarihine kadar açık.</value></data>
   <data name="Promo_Err_INVALID" xml:space="preserve"><value>Böyle bir kod yok. Kontrol edip tekrar dene.</value></data>
   <data name="Promo_Err_USED" xml:space="preserve"><value>Bu kod daha önce kullanılmış.</value></data>
   <data name="Promo_Err_EXPIRED" xml:space="preserve"><value>Bu kodun süresi dolmuş. Öğretmeninden yenisini iste.</value></data>
@@ -3801,4 +3801,42 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Promo_Err_HIGHER_ACTIVE" xml:space="preserve"><value>Zaten Altın paketin var, Gümüşten daha iyi. Kod boşta kalır: bir arkadaşına ver.</value></data>
   <data name="Promo_Err_TOO_MANY" xml:space="preserve"><value>Çok fazla yanlış kod. Biraz sonra tekrar dene.</value></data>
   <data name="Promo_Err_Other" xml:space="preserve"><value>Bir şeyler ters gitti. Tekrar dene.</value></data>
+  <data name="Admin_TabManagers" xml:space="preserve"><value>Satış yöneticileri</value></data>
+  <data name="Role_SalesManager" xml:space="preserve"><value>Satış yöneticisi</value></data>
+  <data name="Mgr_Hint" xml:space="preserve"><value>Satış yöneticisi burada belirlediğin kullanıcı adı ve şifreyle girer. Yalnızca Gümüş ve Altın promosyon kodları sayfasını görür.</value></data>
+  <data name="Mgr_NewTitle" xml:space="preserve"><value>Yeni satış yöneticisi</value></data>
+  <data name="Mgr_FirstName" xml:space="preserve"><value>Ad</value></data>
+  <data name="Mgr_LastName" xml:space="preserve"><value>Soyad</value></data>
+  <data name="Mgr_Login" xml:space="preserve"><value>Kullanıcı adı</value></data>
+  <data name="Mgr_Password" xml:space="preserve"><value>Şifre</value></data>
+  <data name="Mgr_Phone" xml:space="preserve"><value>Telefon (isteğe bağlı)</value></data>
+  <data name="Mgr_PasswordHint" xml:space="preserve"><value>En az 6 karakter. Kullanıcı adını ve şifreyi yöneticiye kendin ilet: şifre sonradan okunamaz.</value></data>
+  <data name="Mgr_Create" xml:space="preserve"><value>Yöneticiyi kaydet</value></data>
+  <data name="Mgr_ListTitle" xml:space="preserve"><value>Satış yöneticileri</value></data>
+  <data name="Mgr_Empty" xml:space="preserve"><value>Henüz satış yöneticisi yok.</value></data>
+  <data name="Mgr_CodesLine" xml:space="preserve"><value>Oluşturulan kod: {0}, kullanılan: {1}</value></data>
+  <data name="Mgr_Created" xml:space="preserve"><value>Satış yöneticisi {0} kaydedildi.</value></data>
+  <data name="Mgr_Err_NAME_REQUIRED" xml:space="preserve"><value>Adı yaz.</value></data>
+  <data name="Mgr_Err_LOGIN_REQUIRED" xml:space="preserve"><value>Boşluksuz bir kullanıcı adı yaz.</value></data>
+  <data name="Mgr_Err_PASSWORD_SHORT" xml:space="preserve"><value>Şifre en az 6 karakter olmalı.</value></data>
+  <data name="Mgr_Err_LOGIN_TAKEN" xml:space="preserve"><value>Bu kullanıcı adı alınmış.</value></data>
+  <data name="Sales_Nav" xml:space="preserve"><value>Promosyon kodları</value></data>
+  <data name="Sales_Title" xml:space="preserve"><value>Promosyon kodları</value></data>
+  <data name="Sales_Hint" xml:space="preserve"><value>Gümüş veya Altın için tek kullanımlık kodlar oluştur. Kodu alıcıya ver: sürümler sayfasına (jumbo.uz/plans) yazar ve sürüm açılır.</value></data>
+  <data name="Sales_Plan" xml:space="preserve"><value>Sürüm</value></data>
+  <data name="Sales_Period" xml:space="preserve"><value>Süre</value></data>
+  <data name="Sales_Count" xml:space="preserve"><value>Kaç kod (1-20)</value></data>
+  <data name="Sales_Make" xml:space="preserve"><value>Kodları oluştur</value></data>
+  <data name="Sales_Made" xml:space="preserve"><value>Oluşturulan kod: {0}.</value></data>
+  <data name="Sales_ListTitle" xml:space="preserve"><value>Kodlarım</value></data>
+  <data name="Sales_Empty" xml:space="preserve"><value>Henüz kod oluşturmadın.</value></data>
+  <data name="Sales_Copy" xml:space="preserve"><value>Kopyala</value></data>
+  <data name="Sales_Copied" xml:space="preserve"><value>Kopyalandı</value></data>
+  <data name="Sales_StatusFree" xml:space="preserve"><value>{0} tarihine kadar boş</value></data>
+  <data name="Sales_StatusUsed" xml:space="preserve"><value>kullanıldı</value></data>
+  <data name="Sales_StatusExpired" xml:space="preserve"><value>süresi doldu</value></data>
+  <data name="Sales_Err_BAD_PLAN" xml:space="preserve"><value>Gümüş veya Altın seç.</value></data>
+  <data name="Sales_Err_BAD_PERIOD" xml:space="preserve"><value>Ay veya yıl seç.</value></data>
+  <data name="Sales_Err_BAD_COUNT" xml:space="preserve"><value>1 ile 20 arasında bir sayı yaz.</value></data>
+  <data name="Sales_Err_TOO_MANY_FREE" xml:space="preserve"><value>Kimsenin kullanmadığı çok fazla kodun var. Önce onları dağıt.</value></data>
 </root>

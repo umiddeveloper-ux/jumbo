@@ -1,6 +1,7 @@
 using Jumbo.Api.Auth;
 using Jumbo.Api.Services;
 using Jumbo.Shared.Dtos;
+using Jumbo.Shared.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Jumbo.Api.Controllers;
@@ -14,6 +15,42 @@ public class PromoController(PromoCodeService promo, ICurrentUserService current
     /// Uses a code. Errors (400 unless noted): INVALID (no such code), USED, EXPIRED, NOT_LEARNER (a teacher cannot use it), TOO_MANY (429: too many wrong
     /// codes, wait), HIGHER_ACTIVE (409: Gold is in force, the code stays free).
     /// </summary>
+    /// <summary>
+    /// A sales manager makes 1..20 codes of Silver or Gold for a month or a year (the Admin may too). Errors (400): BAD_PLAN, BAD_PERIOD, BAD_COUNT,
+    /// TOO_MANY_FREE (too many codes nobody has used yet).
+    /// </summary>
+    [HttpPost("manager")]
+    [RequireRole(UserRole.SalesManager, UserRole.Admin)]
+    public async Task<ActionResult<List<ManagerPromoDto>>> ManagerCreate(CreateManagerPromoRequest request)
+    {
+        var userId = (await currentUser.GetUserIdAsync())!.Value;
+        Response.Headers.CacheControl = "no-store";
+        var result = await promo.IssueForManagerAsync(userId, request.Plan, request.Period, request.Count);
+        if (result.Status != ManagerIssueStatus.Ok)
+        {
+            return BadRequest(new
+            {
+                error = result.Status switch
+                {
+                    ManagerIssueStatus.BadPlan => "BAD_PLAN", ManagerIssueStatus.BadPeriod => "BAD_PERIOD",
+                    ManagerIssueStatus.BadCount => "BAD_COUNT", _ => "TOO_MANY_FREE"
+                }
+            });
+        }
+        var made = result.Codes.Select(c => c.Code).ToHashSet();
+        return (await promo.ListForManagerAsync(userId)).Where(c => made.Contains(c.Code)).ToList();
+    }
+
+    /// <summary>The codes the signed-in sales manager made (the newest first).</summary>
+    [HttpGet("manager")]
+    [RequireRole(UserRole.SalesManager, UserRole.Admin)]
+    public async Task<ActionResult<List<ManagerPromoDto>>> ManagerList()
+    {
+        var userId = (await currentUser.GetUserIdAsync())!.Value;
+        Response.Headers.CacheControl = "no-store";
+        return await promo.ListForManagerAsync(userId);
+    }
+
     [HttpPost("redeem")]
     [RequireAccessToken]
     public async Task<ActionResult<RedeemPromoResponse>> Redeem(RedeemPromoRequest request)

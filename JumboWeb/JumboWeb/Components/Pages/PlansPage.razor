@@ -302,7 +302,7 @@ else
         {
             var result = await ApiClient.RedeemPromoAsync(_promoCode.Trim());
             if (result is not null)
-                _promoDone = Loc.Format("Promo_Done", result.PlanUntil.ToLocalTime().ToString("dd.MM.yyyy"));
+                _promoDone = Loc.Format("Promo_Done", Loc[PlanKey(result.Plan)], result.PlanUntil.ToLocalTime().ToString("dd.MM.yyyy"));
             _promoCode = string.Empty;
             await UserState.RefreshAsync();          // Silver everywhere (the menu, the cards above)
             await Lives.InitAsync();

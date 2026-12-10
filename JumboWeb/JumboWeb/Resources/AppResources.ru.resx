@@ -3789,11 +3789,11 @@
   <data name="JoIntro_Spend" xml:space="preserve"><value>Копи JO и трать их в магазине: на жизни, рамки и другие награды.</value></data>
   <data name="JoIntro_Lives" xml:space="preserve"><value>Жизней: {0}. Ошибка стоит одну жизнь. Когда они закончатся, нужно подождать {1} ч или купить жизнь за JO.</value></data>
   <data name="Strip_StudyLang" xml:space="preserve"><value>Изучаемый язык: {0}</value></data>
-  <data name="Promo_Title" xml:space="preserve"><value>Промокод от учителя</value></data>
-  <data name="Promo_Hint" xml:space="preserve"><value>Учитель дал тебе код? Введи его здесь и получи месяц Серебра.</value></data>
+  <data name="Promo_Title" xml:space="preserve"><value>Промокод</value></data>
+  <data name="Promo_Hint" xml:space="preserve"><value>Есть промокод от учителя или от нас? Введи его здесь и получи Серебро или Золото.</value></data>
   <data name="Promo_Placeholder" xml:space="preserve"><value>JUMBO-XXXXXX</value></data>
   <data name="Promo_Button" xml:space="preserve"><value>Применить код</value></data>
-  <data name="Promo_Done" xml:space="preserve"><value>Готово! Серебро включено до {0}.</value></data>
+  <data name="Promo_Done" xml:space="preserve"><value>Готово! {0} включено до {1}.</value></data>
   <data name="Promo_Err_INVALID" xml:space="preserve"><value>Такого кода нет. Проверь и попробуй ещё раз.</value></data>
   <data name="Promo_Err_USED" xml:space="preserve"><value>Этот код уже использован.</value></data>
   <data name="Promo_Err_EXPIRED" xml:space="preserve"><value>Срок этого кода истёк. Попроси у учителя новый.</value></data>
@@ -3801,4 +3801,42 @@
   <data name="Promo_Err_HIGHER_ACTIVE" xml:space="preserve"><value>У тебя уже Золото, оно лучше Серебра. Код остаётся свободным: отдай его другу.</value></data>
   <data name="Promo_Err_TOO_MANY" xml:space="preserve"><value>Слишком много неверных кодов. Попробуй чуть позже.</value></data>
   <data name="Promo_Err_Other" xml:space="preserve"><value>Что-то пошло не так. Попробуй ещё раз.</value></data>
+  <data name="Admin_TabManagers" xml:space="preserve"><value>Менеджеры по продажам</value></data>
+  <data name="Role_SalesManager" xml:space="preserve"><value>Менеджер по продажам</value></data>
+  <data name="Mgr_Hint" xml:space="preserve"><value>Менеджер по продажам входит с логином и паролем, которые вы зададите здесь. Он видит только страницу промокодов на Серебро и Золото.</value></data>
+  <data name="Mgr_NewTitle" xml:space="preserve"><value>Новый менеджер по продажам</value></data>
+  <data name="Mgr_FirstName" xml:space="preserve"><value>Имя</value></data>
+  <data name="Mgr_LastName" xml:space="preserve"><value>Фамилия</value></data>
+  <data name="Mgr_Login" xml:space="preserve"><value>Логин</value></data>
+  <data name="Mgr_Password" xml:space="preserve"><value>Пароль</value></data>
+  <data name="Mgr_Phone" xml:space="preserve"><value>Телефон (необязательно)</value></data>
+  <data name="Mgr_PasswordHint" xml:space="preserve"><value>Не короче 6 символов. Логин и пароль передайте менеджеру сами: потом пароль прочитать нельзя.</value></data>
+  <data name="Mgr_Create" xml:space="preserve"><value>Зарегистрировать менеджера</value></data>
+  <data name="Mgr_ListTitle" xml:space="preserve"><value>Менеджеры по продажам</value></data>
+  <data name="Mgr_Empty" xml:space="preserve"><value>Менеджеров по продажам пока нет.</value></data>
+  <data name="Mgr_CodesLine" xml:space="preserve"><value>Кодов создано: {0}, использовано: {1}</value></data>
+  <data name="Mgr_Created" xml:space="preserve"><value>Менеджер по продажам {0} зарегистрирован.</value></data>
+  <data name="Mgr_Err_NAME_REQUIRED" xml:space="preserve"><value>Введите имя.</value></data>
+  <data name="Mgr_Err_LOGIN_REQUIRED" xml:space="preserve"><value>Введите логин без пробелов.</value></data>
+  <data name="Mgr_Err_PASSWORD_SHORT" xml:space="preserve"><value>Пароль должен быть не короче 6 символов.</value></data>
+  <data name="Mgr_Err_LOGIN_TAKEN" xml:space="preserve"><value>Этот логин уже занят.</value></data>
+  <data name="Sales_Nav" xml:space="preserve"><value>Промокоды</value></data>
+  <data name="Sales_Title" xml:space="preserve"><value>Промокоды</value></data>
+  <data name="Sales_Hint" xml:space="preserve"><value>Создавайте одноразовые коды на Серебро или Золото. Передайте код покупателю: он вводит его на странице версий (jumbo.uz/plans), и версия включается.</value></data>
+  <data name="Sales_Plan" xml:space="preserve"><value>Версия</value></data>
+  <data name="Sales_Period" xml:space="preserve"><value>Срок</value></data>
+  <data name="Sales_Count" xml:space="preserve"><value>Сколько кодов (1-20)</value></data>
+  <data name="Sales_Make" xml:space="preserve"><value>Создать коды</value></data>
+  <data name="Sales_Made" xml:space="preserve"><value>Создано кодов: {0}.</value></data>
+  <data name="Sales_ListTitle" xml:space="preserve"><value>Мои коды</value></data>
+  <data name="Sales_Empty" xml:space="preserve"><value>Вы ещё не создавали коды.</value></data>
+  <data name="Sales_Copy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="Sales_Copied" xml:space="preserve"><value>Скопировано</value></data>
+  <data name="Sales_StatusFree" xml:space="preserve"><value>свободен до {0}</value></data>
+  <data name="Sales_StatusUsed" xml:space="preserve"><value>использован</value></data>
+  <data name="Sales_StatusExpired" xml:space="preserve"><value>истёк</value></data>
+  <data name="Sales_Err_BAD_PLAN" xml:space="preserve"><value>Выберите Серебро или Золото.</value></data>
+  <data name="Sales_Err_BAD_PERIOD" xml:space="preserve"><value>Выберите месяц или год.</value></data>
+  <data name="Sales_Err_BAD_COUNT" xml:space="preserve"><value>Введите число от 1 до 20.</value></data>
+  <data name="Sales_Err_TOO_MANY_FREE" xml:space="preserve"><value>У вас уже слишком много кодов, которыми никто не воспользовался. Сначала раздайте их.</value></data>
 </root>

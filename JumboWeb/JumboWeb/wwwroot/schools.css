@@ -152,3 +152,11 @@ a.site-user-card:hover .site-user-name { text-decoration: underline; }
 .pp-promo-msg { margin: 12px 0 0; font-weight: 700; line-height: 1.4; }
 .pp-promo-msg.ok { color: var(--lp-success-dark, #46a302); }
 .pp-promo-msg.err { color: var(--lp-danger, #e5484d); }
+
+/* Promo codes of a sales manager */
+.sales-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--lp-border); }
+.sales-row:last-child { border-bottom: 0; }
+.sales-code { font-size: 1.05rem; letter-spacing: 0.06em; }
+.sales-status { flex: 1; min-width: 120px; font-size: 0.88rem; font-weight: 700; color: var(--lp-muted); }
+.sales-status.free { color: var(--lp-success-dark, #46a302); }
+.sales-off .sales-code { text-decoration: line-through; opacity: 0.6; }

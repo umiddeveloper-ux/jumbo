@@ -46,6 +46,15 @@ public static class PromoRules
     /// <summary>A code that nobody used is dead after this many days.</summary>
     public const int ValidDays = 30;
 
+    /// <summary>A code of a sales manager waits longer (it is sold or handed out first): this many days.</summary>
+    public const int ManagerValidDays = 90;
+
+    /// <summary>A sales manager asks for 1..this many codes at once.</summary>
+    public const int ManagerMaxPerRequest = 20;
+
+    /// <summary>A sales manager never holds more than this many codes that nobody used yet (so a code cannot be minted in bulk).</summary>
+    public const int ManagerMaxFree = 200;
+
     /// <summary>How many codes a teacher may make in a month: as many as there are approved pupils in the teams, at most <see cref="MaxPerMonth"/>.</summary>
     public static int MonthlyQuota(int approvedPupils) => Math.Clamp(approvedPupils, 0, MaxPerMonth);
 }

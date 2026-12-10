@@ -578,7 +578,7 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
         }
 
         var applicant = await db.Users.SingleAsync(u => u.UserId == req.UserId);
-        if (req.Status != StaffRequestStatus.Pending || applicant.Role is UserRole.Teacher or UserRole.Director or UserRole.Admin)
+        if (req.Status != StaffRequestStatus.Pending || applicant.Role is UserRole.Teacher or UserRole.Director or UserRole.Admin or UserRole.SalesManager)
         {
             await telegram.EditAsync(chatId, messageId, TelegramTexts.Get(lang, "decided_already"));
             await Answer(null);

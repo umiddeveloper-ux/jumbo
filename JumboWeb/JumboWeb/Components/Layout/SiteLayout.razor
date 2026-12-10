@@ -17,7 +17,7 @@
         @if (!_hideNav)
         {
             <nav class="site-sidebar @(_sidebarOpen ? "open" : "")">
-                <a class="site-sidebar-brand" href="@(IsAdmin ? "/admin/requests" : IsStaff ? "/teacher" : IsApplicant ? "/for-schools" : "/")" @onclick="CloseSidebar">
+                <a class="site-sidebar-brand" href="@(IsAdmin ? "/admin/requests" : IsSales ? "/sales/promo" : IsStaff ? "/teacher" : IsApplicant ? "/for-schools" : "/")" @onclick="CloseSidebar">
                     <img src="favicon.svg" class="site-brand-icon" alt="@Loc["Common_LogoAlt"]" />
                     <span class="site-brand-name">@Loc["Common_BrandName"]</span>
                 </a>
@@ -42,6 +42,16 @@
                                 </NavLink>
                             </li>
                         }
+                    }
+                    else if (IsSales)
+                    {
+                        @* A sales manager only makes promo codes: one item, and the settings and the exit below. *@
+                        <li>
+                            <NavLink class="site-nav-link" href="/sales/promo" @onclick="CloseSidebar">
+                                <span class="site-nav-icon">🎟️</span>
+                                <span>@Loc["Sales_Nav"]</span>
+                            </NavLink>
+                        </li>
                     }
                     else if (IsApplicant)
                     {
@@ -90,7 +100,7 @@
                             </NavLink>
                         </li>
                     }
-                    @if (!IsApplicant && !IsAdmin)
+                    @if (!IsApplicant && !IsAdmin && !IsSales)
                     {
                         <li>
                             <NavLink class="site-nav-link" href="/rating" @onclick="CloseSidebar">
@@ -99,12 +109,15 @@
                             </NavLink>
                         </li>
                     }
-                    <li>
-                        <NavLink class="site-nav-link" href="/test-my-level" @onclick="CloseSidebar">
-                            <span class="site-nav-icon">📝</span>
-                            <span>@Loc["SiteLayout_TestNav"]</span>
-                        </NavLink>
-                    </li>
+                    @if (!IsSales)
+                    {
+                        <li>
+                            <NavLink class="site-nav-link" href="/test-my-level" @onclick="CloseSidebar">
+                                <span class="site-nav-icon">📝</span>
+                                <span>@Loc["SiteLayout_TestNav"]</span>
+                            </NavLink>
+                        </li>
+                    }
                     @* Only for visitors: a registered user (pupil) has no use for it; teachers and directors get their own cabinet below. *@
                     @if (!UserState.IsRegistered)
                     {
@@ -115,7 +128,7 @@
                             </NavLink>
                         </li>
                     }
-                    @if (!IsApplicant && !IsAdmin)
+                    @if (!IsApplicant && !IsAdmin && !IsSales)
                     {
                         <li>
                             <NavLink class="site-nav-link" href="@(IsStaff ? "/teacher/exam" : "/exam")" @onclick="CloseSidebar">
@@ -197,7 +210,7 @@
     [
         ("requests", "📨", "Admin_TabRequests"), ("schools", "🏫", "Admin_TabSchools"), ("subscribers", "💬", "Admin_TabSubscribers"),
         ("versions", "📱", "Admin_TabVersions"), ("plans", "🪙", "Admin_TabPlans"), ("prices", "🏷", "Admin_TabPrices"),
-        ("balance", "💳", "Admin_TabBalance"), ("ads", "📣", "Admin_TabAds"), ("videos", "🎬", "Admin_TabVideos"), ("placement", "🧪", "Admin_TabPlacement"),
+        ("balance", "💳", "Admin_TabBalance"), ("managers", "🧑‍💼", "Admin_TabManagers"), ("ads", "📣", "Admin_TabAds"), ("videos", "🎬", "Admin_TabVideos"), ("placement", "🧪", "Admin_TabPlacement"),
     ];
 
     private static readonly string[] PublicPaths = ["", "register", "login", "for-schools", "plans"];
@@ -213,6 +226,9 @@
     // The platform administrator: only the admin page and the settings.
     private bool IsAdmin => UserState.IsAdminUser;
 
+    // A sales manager: only the page of the promo codes and the settings.
+    private bool IsSales => UserState.IsSalesUser;
+
     // "Reports": the list of the teams with the common report and the report of a team (teacher/class/{id}/report)
     private bool StaffReportsActive => _currentPath.Equals("teacher/reports", StringComparison.OrdinalIgnoreCase)
                                     || (_currentPath.StartsWith("teacher/class/", StringComparison.OrdinalIgnoreCase) && _currentPath.EndsWith("/report", StringComparison.OrdinalIgnoreCase));
@@ -224,9 +240,13 @@
     // Pages of the pupils' world that a teacher never opens: the learning area, the pupils' exam, the level test, the landing.
     private string? StaffRedirect()
     {
-        if (!IsStaff && !IsApplicant && !IsAdmin) return null;
-        if (IsTopicPath || IsBookZeroPath || IsTestPath) return null;       // the level test is open to teachers and admins too (they look at it)
+        if (!IsStaff && !IsApplicant && !IsAdmin && !IsSales) return null;
         var p = _currentPath;
+        // A sales manager sees their promo page, the settings and the sign-in pages, nothing else (not even the public topic pages and the level test).
+        if (IsSales)
+            return p.StartsWith("sales/", StringComparison.OrdinalIgnoreCase) || p.StartsWith("little-polyglot/settings", StringComparison.OrdinalIgnoreCase)
+                || p.Equals("login", StringComparison.OrdinalIgnoreCase) || p.Equals("register", StringComparison.OrdinalIgnoreCase) ? null : "/sales/promo";
+        if (IsTopicPath || IsBookZeroPath || IsTestPath) return null;       // the level test is open to teachers and admins too (they look at it)
         if (IsAdmin)
             return p.Equals("admin", StringComparison.OrdinalIgnoreCase) || p.StartsWith("admin/", StringComparison.OrdinalIgnoreCase) || p.StartsWith("little-polyglot/settings", StringComparison.OrdinalIgnoreCase)
                 || p.Equals("login", StringComparison.OrdinalIgnoreCase) || p.Equals("register", StringComparison.OrdinalIgnoreCase) ? null : "/admin/requests";

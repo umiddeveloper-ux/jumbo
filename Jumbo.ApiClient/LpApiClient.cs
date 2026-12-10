@@ -423,6 +423,31 @@ public class LpApiClient(HttpClient http)
         return await response.Content.ReadFromJsonAsync<RedeemPromoResponse>();
     }
 
+    /// <summary>A sales manager (or the Admin) makes 1..20 promo codes. A refusal throws with its code: BAD_PLAN, BAD_PERIOD, BAD_COUNT, TOO_MANY_FREE.</summary>
+    public async Task<List<ManagerPromoDto>> ManagerCreatePromoAsync(string plan, string period, int count)
+    {
+        var response = await http.PostAsJsonAsync("api/promo/manager", new CreateManagerPromoRequest { Plan = plan, Period = period, Count = count });
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException((await response.Content.ReadFromJsonAsync<ErrorResponse>())?.Error ?? response.StatusCode.ToString());
+        return await response.Content.ReadFromJsonAsync<List<ManagerPromoDto>>() ?? [];
+    }
+
+    /// <summary>The promo codes the signed-in sales manager made, the newest first.</summary>
+    public async Task<List<ManagerPromoDto>> ManagerGetPromoAsync() =>
+        await http.GetFromJsonAsync<List<ManagerPromoDto>>("api/promo/manager") ?? [];
+
+    public async Task<List<SalesManagerDto>> AdminGetSalesManagersAsync() =>
+        await http.GetFromJsonAsync<List<SalesManagerDto>>("api/admin/sales-managers") ?? [];
+
+    /// <summary>The Admin registers a sales manager. A refusal throws with its code: NAME_REQUIRED, LOGIN_REQUIRED, PASSWORD_SHORT, LOGIN_TAKEN.</summary>
+    public async Task<SalesManagerDto?> AdminCreateSalesManagerAsync(CreateSalesManagerRequest request)
+    {
+        var response = await http.PostAsJsonAsync("api/admin/sales-managers", request);
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException((await response.Content.ReadFromJsonAsync<ErrorResponse>())?.Error ?? response.StatusCode.ToString());
+        return await response.Content.ReadFromJsonAsync<SalesManagerDto>();
+    }
+
     public async Task<List<PlanPriceDto>> AdminSetPlanPricesAsync(List<PlanPriceDto> prices)
     {
         var response = await http.PutAsJsonAsync("api/admin/plan-prices", new SetPlanPricesRequest { Prices = prices });
