@@ -1688,66 +1688,6 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Plan_FreeVersion" xml:space="preserve">
     <value>Free version</value>
   </data>
-  <data name="Plan_See" xml:space="preserve">
-    <value>Versions and prices</value>
-  </data>
-  <data name="Plan_Nav" xml:space="preserve">
-    <value>Versions and prices</value>
-  </data>
-  <data name="Settings_MyId" xml:space="preserve">
-    <value>Your ID</value>
-  </data>
-  <data name="Settings_MyIdHint" xml:space="preserve">
-    <value>This ID is used for payments: give it or enter it when you pay for a version.</value>
-  </data>
-  <data name="Settings_CopyId" xml:space="preserve">
-    <value>Copy</value>
-  </data>
-  <data name="Settings_IdCopied" xml:space="preserve">
-    <value>Copied</value>
-  </data>
-  <data name="Money_Balance" xml:space="preserve">
-    <value>Balance</value>
-  </data>
-  <data name="Money_Currency" xml:space="preserve">
-    <value>UZS</value>
-  </data>
-  <data name="PR_Hint" xml:space="preserve">
-    <value>The price in UZS for the period. Empty or 0: this version cannot be bought for the period yet.</value>
-  </data>
-  <data name="PR_Save" xml:space="preserve">
-    <value>Save the prices</value>
-  </data>
-  <data name="PR_Saved" xml:space="preserve">
-    <value>Prices saved</value>
-  </data>
-  <data name="PR_Err_BAD_PRICE" xml:space="preserve">
-    <value>Wrong price</value>
-  </data>
-  <data name="BA_Hint" xml:space="preserve">
-    <value>Until the payment services are connected the admin tops the balance up by hand (by login or ID). Payme, Click and Paynet will do it the same way, by the learner’s ID.</value>
-  </data>
-  <data name="BA_Amount" xml:space="preserve">
-    <value>Amount</value>
-  </data>
-  <data name="BA_Note" xml:space="preserve">
-    <value>Note (optional)</value>
-  </data>
-  <data name="BA_Do" xml:space="preserve">
-    <value>Top up</value>
-  </data>
-  <data name="BA_Done" xml:space="preserve">
-    <value>The balance of {0} is topped up. Now: {1} UZS</value>
-  </data>
-  <data name="BA_Err_NO_USER" xml:space="preserve">
-    <value>No such user</value>
-  </data>
-  <data name="BA_Err_BAD_AMOUNT" xml:space="preserve">
-    <value>Wrong amount</value>
-  </data>
-  <data name="BA_History" xml:space="preserve">
-    <value>Latest top-ups and purchases</value>
-  </data>
   <data name="Login_TooMany" xml:space="preserve">
     <value>Too many wrong attempts. Wait {0} min and try again.</value>
   </data>
@@ -1935,7 +1875,6 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Advisor_Send" xml:space="preserve"><value>Send</value></data>
   <data name="Advisor_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Advisor_Error" xml:space="preserve"><value>Could not reach Jumbo. Please try again.</value></data>
-  <data name="Advisor_Teaser" xml:space="preserve"><value>Jumbo’s adviser: personal tips on your learning in the Gold version</value></data>
   <data name="Advisor_TeaserLink" xml:space="preserve"><value>Learn more</value></data>
   <data name="Advisor_Greeting" xml:space="preserve"><value>Hi! Here is what I advise.</value></data>
   <data name="Advisor_Thanks" xml:space="preserve"><value>You are welcome! I am always here.</value></data>

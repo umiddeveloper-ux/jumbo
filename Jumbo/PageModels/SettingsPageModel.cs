@@ -97,26 +97,7 @@ public partial class SettingsPageModel : ObservableObject
         if (masked != value) Phone = masked;
     }
 
-    // ── the ID of the learner (A0000001): read out and typed, used in payments ──
-    [ObservableProperty]
-    private string _publicId = string.Empty;
-
-    [ObservableProperty]
-    private string _balanceText = string.Empty;
-
-    [RelayCommand]
-    private async Task CopyId()
-    {
-        if (string.IsNullOrEmpty(PublicId)) return;
-        try
-        {
-            await Clipboard.Default.SetTextAsync(PublicId);
-            AvatarMessage = LocalizationManager.Get("Settings_IdCopied");
-        }
-        catch { /* no clipboard: the ID is on the screen */ }
-    }
-
-    // ── the version of the app (bronze / silver / gold) and the link to the page of the site ──
+    // ── the version of the learner (bronze / silver / gold): only SHOWN, the app neither sells it nor leads to a payment page ──
     [ObservableProperty]
     private string _planKey = Jumbo.Shared.Plans.Bronze;
 
@@ -505,9 +486,6 @@ public partial class SettingsPageModel : ObservableObject
 
             ThemeKey = ThemeService.Mode;
             ShowHeader();
-            PublicId = _currentUser?.PublicId ?? string.Empty;
-            BalanceText = _currentUser is null ? string.Empty
-                : LocalizationManager.Get("Money_Balance") + ": " + Jumbo.Shared.Money.Format(_currentUser.Balance) + " " + LocalizationManager.Get("Money_Currency");
             if (_currentUser is not null)
             {
                 _livesService.PlanUntil = _currentUser.PlanUntil;

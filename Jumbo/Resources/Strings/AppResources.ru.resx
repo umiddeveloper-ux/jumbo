@@ -1684,66 +1684,6 @@
   <data name="Plan_FreeVersion" xml:space="preserve">
     <value>Бесплатная версия</value>
   </data>
-  <data name="Plan_See" xml:space="preserve">
-    <value>Версии и цены</value>
-  </data>
-  <data name="Plan_Nav" xml:space="preserve">
-    <value>Версии и цены</value>
-  </data>
-  <data name="Settings_MyId" xml:space="preserve">
-    <value>Ваш ID</value>
-  </data>
-  <data name="Settings_MyIdHint" xml:space="preserve">
-    <value>Этот ID нужен для оплаты: назовите его или введите при оплате версии.</value>
-  </data>
-  <data name="Settings_CopyId" xml:space="preserve">
-    <value>Копировать</value>
-  </data>
-  <data name="Settings_IdCopied" xml:space="preserve">
-    <value>Скопировано</value>
-  </data>
-  <data name="Money_Balance" xml:space="preserve">
-    <value>Баланс</value>
-  </data>
-  <data name="Money_Currency" xml:space="preserve">
-    <value>сум</value>
-  </data>
-  <data name="PR_Hint" xml:space="preserve">
-    <value>Цена в сумах за период. Пусто или 0 — тариф на этот срок пока нельзя купить.</value>
-  </data>
-  <data name="PR_Save" xml:space="preserve">
-    <value>Сохранить цены</value>
-  </data>
-  <data name="PR_Saved" xml:space="preserve">
-    <value>Цены сохранены</value>
-  </data>
-  <data name="PR_Err_BAD_PRICE" xml:space="preserve">
-    <value>Неверная цена</value>
-  </data>
-  <data name="BA_Hint" xml:space="preserve">
-    <value>Пока платёжные сервисы не подключены, баланс пополняет администратор вручную (по логину или ID). Payme, Click и Paynet будут пополнять баланс тем же способом, по ID ученика.</value>
-  </data>
-  <data name="BA_Amount" xml:space="preserve">
-    <value>Сумма</value>
-  </data>
-  <data name="BA_Note" xml:space="preserve">
-    <value>Комментарий (необязательно)</value>
-  </data>
-  <data name="BA_Do" xml:space="preserve">
-    <value>Пополнить</value>
-  </data>
-  <data name="BA_Done" xml:space="preserve">
-    <value>Баланс {0} пополнен. Сейчас: {1} сум</value>
-  </data>
-  <data name="BA_Err_NO_USER" xml:space="preserve">
-    <value>Пользователь не найден</value>
-  </data>
-  <data name="BA_Err_BAD_AMOUNT" xml:space="preserve">
-    <value>Неверная сумма</value>
-  </data>
-  <data name="BA_History" xml:space="preserve">
-    <value>Последние пополнения и покупки</value>
-  </data>
   <data name="Login_TooMany" xml:space="preserve">
     <value>Слишком много неверных попыток. Подождите {0} мин и попробуйте снова.</value>
   </data>
@@ -1931,7 +1871,6 @@
   <data name="Advisor_Send" xml:space="preserve"><value>Отправить</value></data>
   <data name="Advisor_Close" xml:space="preserve"><value>Закрыть</value></data>
   <data name="Advisor_Error" xml:space="preserve"><value>Не получилось связаться с Jumbo. Попробуй ещё раз.</value></data>
-  <data name="Advisor_Teaser" xml:space="preserve"><value>Советчик Jumbo: личные советы по твоей учёбе в золотой версии</value></data>
   <data name="Advisor_TeaserLink" xml:space="preserve"><value>Узнать больше</value></data>
   <data name="Advisor_Greeting" xml:space="preserve"><value>Привет! Вот что я советую.</value></data>
   <data name="Advisor_Thanks" xml:space="preserve"><value>Пожалуйста! Я всегда рядом.</value></data>

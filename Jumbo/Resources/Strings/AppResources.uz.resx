@@ -1684,66 +1684,6 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Plan_FreeVersion" xml:space="preserve">
     <value>Bepul versiya</value>
   </data>
-  <data name="Plan_See" xml:space="preserve">
-    <value>Versiyalar va narxlar</value>
-  </data>
-  <data name="Plan_Nav" xml:space="preserve">
-    <value>Versiyalar va narxlar</value>
-  </data>
-  <data name="Settings_MyId" xml:space="preserve">
-    <value>Sizning ID raqamingiz</value>
-  </data>
-  <data name="Settings_MyIdHint" xml:space="preserve">
-    <value>Bu ID to‘lov uchun kerak: versiya uchun to‘layotganda ayting yoki kiriting.</value>
-  </data>
-  <data name="Settings_CopyId" xml:space="preserve">
-    <value>Nusxalash</value>
-  </data>
-  <data name="Settings_IdCopied" xml:space="preserve">
-    <value>Nusxalandi</value>
-  </data>
-  <data name="Money_Balance" xml:space="preserve">
-    <value>Balans</value>
-  </data>
-  <data name="Money_Currency" xml:space="preserve">
-    <value>so‘m</value>
-  </data>
-  <data name="PR_Hint" xml:space="preserve">
-    <value>Davr uchun narx so‘mda. Bo‘sh yoki 0: bu davrga hozircha sotib bo‘lmaydi.</value>
-  </data>
-  <data name="PR_Save" xml:space="preserve">
-    <value>Narxlarni saqlash</value>
-  </data>
-  <data name="PR_Saved" xml:space="preserve">
-    <value>Narxlar saqlandi</value>
-  </data>
-  <data name="PR_Err_BAD_PRICE" xml:space="preserve">
-    <value>Noto‘g‘ri narx</value>
-  </data>
-  <data name="BA_Hint" xml:space="preserve">
-    <value>To‘lov xizmatlari ulanmaguncha balansni administrator qo‘lda to‘ldiradi (login yoki ID bo‘yicha). Payme, Click va Paynet xuddi shunday, o‘quvchi ID si bo‘yicha to‘ldiradi.</value>
-  </data>
-  <data name="BA_Amount" xml:space="preserve">
-    <value>Summa</value>
-  </data>
-  <data name="BA_Note" xml:space="preserve">
-    <value>Izoh (ixtiyoriy)</value>
-  </data>
-  <data name="BA_Do" xml:space="preserve">
-    <value>To‘ldirish</value>
-  </data>
-  <data name="BA_Done" xml:space="preserve">
-    <value>{0} balansi to‘ldirildi. Hozir: {1} so‘m</value>
-  </data>
-  <data name="BA_Err_NO_USER" xml:space="preserve">
-    <value>Foydalanuvchi topilmadi</value>
-  </data>
-  <data name="BA_Err_BAD_AMOUNT" xml:space="preserve">
-    <value>Noto‘g‘ri summa</value>
-  </data>
-  <data name="BA_History" xml:space="preserve">
-    <value>So‘nggi to‘ldirishlar va xaridlar</value>
-  </data>
   <data name="Login_TooMany" xml:space="preserve">
     <value>Juda ko‘p noto‘g‘ri urinish. {0} daqiqa kutib, qayta urinib ko‘ring.</value>
   </data>
@@ -1931,7 +1871,6 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Advisor_Send" xml:space="preserve"><value>Yuborish</value></data>
   <data name="Advisor_Close" xml:space="preserve"><value>Yopish</value></data>
   <data name="Advisor_Error" xml:space="preserve"><value>Jumbo bilan bog‘lanib bo‘lmadi. Yana urinib ko‘ring.</value></data>
-  <data name="Advisor_Teaser" xml:space="preserve"><value>Jumbo maslahatchisi: o‘qishingiz bo‘yicha shaxsiy maslahatlar oltin versiyada</value></data>
   <data name="Advisor_TeaserLink" xml:space="preserve"><value>Batafsil</value></data>
   <data name="Advisor_Greeting" xml:space="preserve"><value>Salom! Mana mening maslahatim.</value></data>
   <data name="Advisor_Thanks" xml:space="preserve"><value>Marhamat! Men doim yoningizdaman.</value></data>

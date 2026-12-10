@@ -1514,66 +1514,6 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Plan_FreeVersion" xml:space="preserve">
     <value>Ücretsiz sürüm</value>
   </data>
-  <data name="Plan_See" xml:space="preserve">
-    <value>Sürümler ve fiyatlar</value>
-  </data>
-  <data name="Plan_Nav" xml:space="preserve">
-    <value>Sürümler ve fiyatlar</value>
-  </data>
-  <data name="Settings_MyId" xml:space="preserve">
-    <value>ID'n</value>
-  </data>
-  <data name="Settings_MyIdHint" xml:space="preserve">
-    <value>Bu ID ödemeler için kullanılır: bir sürüm için öderken bu ID'yi söyle ya da gir.</value>
-  </data>
-  <data name="Settings_CopyId" xml:space="preserve">
-    <value>Kopyala</value>
-  </data>
-  <data name="Settings_IdCopied" xml:space="preserve">
-    <value>Kopyalandı</value>
-  </data>
-  <data name="Money_Balance" xml:space="preserve">
-    <value>Bakiye</value>
-  </data>
-  <data name="Money_Currency" xml:space="preserve">
-    <value>UZS</value>
-  </data>
-  <data name="PR_Hint" xml:space="preserve">
-    <value>Dönem için UZS cinsinden fiyat. Boş ya da 0: bu sürüm bu dönem için henüz satın alınamaz.</value>
-  </data>
-  <data name="PR_Save" xml:space="preserve">
-    <value>Fiyatları kaydet</value>
-  </data>
-  <data name="PR_Saved" xml:space="preserve">
-    <value>Fiyatlar kaydedildi</value>
-  </data>
-  <data name="PR_Err_BAD_PRICE" xml:space="preserve">
-    <value>Hatalı fiyat</value>
-  </data>
-  <data name="BA_Hint" xml:space="preserve">
-    <value>Ödeme hizmetleri bağlanana kadar bakiyeyi yönetici elle yükler (kullanıcı adı ya da ID ile). Payme, Click ve Paynet de aynı şekilde, öğrencinin ID'siyle yükleyecek.</value>
-  </data>
-  <data name="BA_Amount" xml:space="preserve">
-    <value>Miktar</value>
-  </data>
-  <data name="BA_Note" xml:space="preserve">
-    <value>Not (isteğe bağlı)</value>
-  </data>
-  <data name="BA_Do" xml:space="preserve">
-    <value>Yükle</value>
-  </data>
-  <data name="BA_Done" xml:space="preserve">
-    <value>{0} kullanıcısının bakiyesi yüklendi. Şimdi: {1} UZS</value>
-  </data>
-  <data name="BA_Err_NO_USER" xml:space="preserve">
-    <value>Böyle bir kullanıcı yok</value>
-  </data>
-  <data name="BA_Err_BAD_AMOUNT" xml:space="preserve">
-    <value>Hatalı miktar</value>
-  </data>
-  <data name="BA_History" xml:space="preserve">
-    <value>Son yüklemeler ve satın almalar</value>
-  </data>
   <data name="Login_TooMany" xml:space="preserve">
     <value>Çok fazla yanlış deneme. {0} dakika bekle ve tekrar dene.</value>
   </data>
@@ -1932,7 +1872,6 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Advisor_Send" xml:space="preserve"><value>Gönder</value></data>
   <data name="Advisor_Close" xml:space="preserve"><value>Kapat</value></data>
   <data name="Advisor_Error" xml:space="preserve"><value>Jumbo’ya ulaşılamadı. Lütfen tekrar dene.</value></data>
-  <data name="Advisor_Teaser" xml:space="preserve"><value>Jumbo danışmanı: öğrenmene özel tavsiyeler altın sürümde</value></data>
   <data name="Advisor_TeaserLink" xml:space="preserve"><value>Daha fazla bilgi</value></data>
   <data name="Advisor_Greeting" xml:space="preserve"><value>Merhaba! İşte tavsiyem.</value></data>
   <data name="Advisor_Thanks" xml:space="preserve"><value>Rica ederim! Her zaman yanındayım.</value></data>
