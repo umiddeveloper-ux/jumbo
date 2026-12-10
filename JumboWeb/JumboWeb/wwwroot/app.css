@@ -49,6 +49,7 @@ html, body {
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;          /* the visible height: on a tablet the browser bar or the taskbar must not hide the bottom bar of the page (the Start button of the exam) */
     background: var(--lp-bg);
     max-width: 520px;
     margin: 0 auto;
@@ -131,7 +132,7 @@ html, body {
 /* ===== Loading / Spinner ===== */
 .lp-loading {
     display: flex; align-items: center; justify-content: center;
-    height: 100vh; color: var(--lp-primary-text);
+    height: 100vh; height: 100dvh; color: var(--lp-primary-text);
     font-size: 1rem; background: var(--lp-bg);
 }
 .lp-spinner-wrap { text-align: center; padding: 40px 20px; color: var(--lp-muted); font-size: 0.9rem; }
@@ -739,6 +740,7 @@ html, body {
 .site-wrapper {
     display: flex;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: var(--lp-bg);
 }
