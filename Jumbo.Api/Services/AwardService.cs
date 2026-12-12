@@ -8,7 +8,7 @@ namespace Jumbo.Api.Services;
 
 /// <summary>
 /// Gives a learner the awards they have earned. The awards are the rows of the seed file in its order (the same in every language,
-/// the rows of one award share the picture): 0 = "You started learning" (given as soon as the learner is registered), 1..14 = "Book N: Completed", 15..19 = the levels A1, A2, B1, B2, C1.
+/// the rows of one award share the picture): 0 = "You started learning" (the star: no longer given or shown, the row stays so the order of the others does not move), 1..14 = "Book N: Completed", 15..19 = the levels A1, A2, B1, B2, C1.
 /// An award is stored once per learner, on the English row; the other languages find it by the picture.
 /// It is checked whenever the client asks for the new awards, so no game has to know about awards.
 /// </summary>
@@ -20,8 +20,19 @@ public class AwardService(AppDbContext db)
     // The LP an award pays: 0 = "You started learning", 1..14 = a book, 15..19 = a level.
     public static int BonusOf(int index) => index == 0 ? 20 : index <= BookAwards ? 100 : 300;
 
-    /// <summary>The picture of an award as a file of the site: "Book N: Completed" (index 1..14) has the frame of its book with the number (/frames/award-NN.svg); the others have none.</summary>
-    public static string? ImageUrlOf(int index) => index is >= 1 and <= BookAwards ? $"/frames/award-{index:00}.svg" : null;
+    /// <summary>The first award of the seed ("You started learning", the star) is withdrawn: nobody gets it and no list shows it. Its row stays in the table because the others are found by their place.</summary>
+    public const int WithdrawnIndex = 0;
+
+    private static readonly string[] LevelFiles = ["a1", "a2", "b1", "b2", "c1"];      // the pictures of the levels: /frames/level-a1.svg ... (made by tools/gen-level-badges.mjs; level-c2.svg waits for its award)
+
+    /// <summary>The id of the picture of the withdrawn award: the other languages and the clients find an award by its picture.</summary>
+    public async Task<int?> WithdrawnSvgIdAsync()
+        => await db.Awards.AsNoTracking().Where(a => a.LanguageId == EnglishLanguageId).OrderBy(a => a.AwardId).Skip(WithdrawnIndex).Select(a => (int?)a.SvgImageId).FirstOrDefaultAsync();
+
+    /// <summary>The picture of an award as a file of the site: "Book N: Completed" (index 1..14) has the frame of its book with the number (/frames/award-NN.svg), a level (15..19) has its badge (/frames/level-a1.svg ...).</summary>
+    public static string? ImageUrlOf(int index)
+        => index is >= 1 and <= BookAwards ? $"/frames/award-{index:00}.svg"
+         : index - BookAwards - 1 is >= 0 and var l && l < LevelFiles.Length ? $"/frames/level-{LevelFiles[l]}.svg" : null;
 
     /// <summary>The place of each award in the seed order (the same in every language: the rows of one award share the picture), by the id of the picture.</summary>
     public async Task<Dictionary<int, int>> IndexBySvgAsync()
@@ -43,6 +54,7 @@ public class AwardService(AppDbContext db)
         if (awards.Count == 0) return;
 
         var has = (await db.UserAwards.AsNoTracking().Where(ua => ua.UserId == userId).Select(ua => ua.AwardsId).ToListAsync()).ToHashSet();
+        if (awards.Count > WithdrawnIndex) has.Add(awards[WithdrawnIndex].AwardId);        // the withdrawn one is never missing
         if (has.Count >= awards.Count) return;
 
         // the books finished in the course the learner studies now (an award, once earned, stays whatever language they study next)
@@ -56,7 +68,6 @@ public class AwardService(AppDbContext db)
             if (g.Any() && g.All(s => done.Contains(s.SubjectId))) bookDone.Add(g.Key);
 
         var earned = new List<int>();
-        earned.Add(0);                                                                           // "You started learning": given at once, on registration
         for (int b = 1; b <= BookAwards; b++)
             if (bookDone.Contains(b)) earned.Add(b);
         for (int l = 0; l < LevelBooks.Length; l++)
@@ -91,8 +102,20 @@ public class AwardService(AppDbContext db)
         var fresh = await db.UserAwards.Where(ua => ua.UserId == userId && ua.NotifiedAt == null).ToListAsync();
         if (fresh.Count == 0) return [];
 
+        // the withdrawn award (the star) is never told about: it is marked as told and left out
+        var withdrawn = awards.Count > WithdrawnIndex ? awards[WithdrawnIndex].AwardId : -1;
+        var hidden = fresh.Where(ua => ua.AwardsId == withdrawn).ToList();
+        if (hidden.Count > 0)
+        {
+            var seen = DateTime.UtcNow;
+            foreach (var ua in hidden) ua.NotifiedAt = seen;
+            fresh = fresh.Except(hidden).ToList();
+            await db.SaveChangesAsync();
+            if (fresh.Count == 0) return [];
+        }
+
         var bySvg = await (from ua in db.UserAwards.AsNoTracking()
-                           where ua.UserId == userId && ua.NotifiedAt == null
+                           where ua.UserId == userId && ua.NotifiedAt == null && ua.AwardsId != withdrawn
                            join a in db.Awards.AsNoTracking() on ua.AwardsId equals a.AwardId
                            select a.SvgImageId).ToListAsync();
         var shown = await db.Awards.AsNoTracking().Where(a => a.LanguageId == languageId && bySvg.Contains(a.SvgImageId)).OrderBy(a => a.AwardId).ToListAsync();

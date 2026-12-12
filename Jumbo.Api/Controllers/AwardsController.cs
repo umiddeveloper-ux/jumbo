@@ -34,6 +34,8 @@ public class AwardsController(AppDbContext db, ICurrentUserService currentUser, 
                                   select a.SvgImageId).ToListAsync()).ToHashSet();
 
         var awards = await db.Awards.AsNoTracking().Where(a => a.LanguageId == languageId).OrderBy(a => a.AwardId).ToListAsync();
+        var withdrawn = await awardService.WithdrawnSvgIdAsync();                    // the first award (the star) is no longer shown
+        awards = awards.Where(a => a.SvgImageId != withdrawn).ToList();
         var indexBySvg = await awardService.IndexBySvgAsync();
         var svgIds = awards.Select(a => a.SvgImageId).ToList();
         var svgLookup = await db.SvgImages.AsNoTracking()
