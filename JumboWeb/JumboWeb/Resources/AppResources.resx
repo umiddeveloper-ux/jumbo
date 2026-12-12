@@ -2080,6 +2080,12 @@
   <data name="XR_Scope" xml:space="preserve">
     <value>Exams taken with a teacher's code, by pupils the teacher has confirmed. Each book shows the result of the pupil's LAST exam in it; “Total words” = the words of all the books (that result × 300).</value>
   </data>
+  <data name="XR_ColTeam" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="XR_TapTeam" xml:space="preserve">
+    <value>Tap a class to see its pupils.</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>No exams yet.</value>
   </data>

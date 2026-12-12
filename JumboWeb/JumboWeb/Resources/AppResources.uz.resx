@@ -2011,6 +2011,12 @@
   <data name="XR_Scope" xml:space="preserve">
     <value>O'qituvchi kodi bilan topshirilgan imtihonlar, o'qituvchi tasdiqlagan o'quvchilar. Har bir kitobda o'quvchining shu kitob bo'yicha OXIRGI imtihoni natijasi ko'rsatilgan; «Jami so'z» — barcha kitoblardagi so'zlar (shu natija × 300).</value>
   </data>
+  <data name="XR_ColTeam" xml:space="preserve">
+    <value>Sinf</value>
+  </data>
+  <data name="XR_TapTeam" xml:space="preserve">
+    <value>O'quvchilarni ko'rish uchun sinfni bosing.</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>Hali imtihon bo'lmagan.</value>
   </data>

@@ -45,65 +45,120 @@ else
             </div>
         </header>
 
-        @foreach (var team in _r.Teams)
+        @if (_r.Teams.Count > 0)
         {
+            @* One row per class (team): the words of all its pupils together (the last exam of each pupil in each book). A click opens the pupils of the class. *@
             <section class="rp-card xr-team">
-                <h2 class="rp-h2">@team.TeamName @if (!string.IsNullOrEmpty(team.TeacherName)) { <small class="xr-teacher">· @team.TeacherName</small> }</h2>
-                <p class="rp-note">
-                    @if (team.LastExamDate is { } last)
-                    {
-                        @Loc.Format("XR_LastExam", Fmt(last))
-                    }
-                    else
-                    {
-                        @Loc["XR_NoExamYet"]
-                    }
-                </p>
-
-                @if (team.Pupils == 0)
-                {
-                    <p class="rp-note">@Loc["XR_NoPupils"]</p>
-                }
-                else
-                {
-                    <div class="te-table-wrap">
-                        <table class="te-table te-books">
-                            <thead>
-                                <tr>
-                                    <th>@Loc["TE_ColPupil"]</th>
-                                    @for (var b = 1; b <= Jumbo.Shared.Course.BookCount; b++)
-                                    {
-                                        <th class="num">@Loc.Format("TE_BookCol", b)</th>
-                                    }
-                                    <th class="num te-total-col">@Loc["TE_ColTotal"]</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var p in team.PupilRows)
+                <h2 class="rp-h2">@Loc["XR_Teams"]</h2>
+                <p class="rp-note rp-noprint">@Loc["XR_TapTeam"]</p>
+                <div class="te-table-wrap">
+                    <table class="te-table te-books xr-summary">
+                        <thead>
+                            <tr>
+                                <th>@Loc["XR_ColTeam"]</th>
+                                <th class="num">@Loc["XR_ColPupils"]</th>
+                                @for (var b = 1; b <= Jumbo.Shared.Course.BookCount; b++)
                                 {
-                                    <tr>
-                                        <td class="name">@p.Name</td>
-                                        @for (var i = 0; i < p.Words.Count; i++)
-                                        {
-                                            var words = p.Words[i];
-                                            <td class="num">
-                                                @if (words is { } w)
+                                    <th class="num">@Loc.Format("TE_BookCol", b)</th>
+                                }
+                                <th class="num te-total-col">@Loc["TE_ColTotal"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var t = 0; t < _r.Teams.Count; t++)
+                            {
+                                var ti = t;
+                                var team = _r.Teams[ti];
+                                var open = IsOpen(ti);
+                                var sums = BookSums(team);
+                                <tr class="xr-row @(open ? "open" : "")" role="button" tabindex="0" aria-expanded="@(open ? "true" : "false")"
+                                    @onclick="() => Toggle(ti)" @onkeydown="e => OnRowKey(e, ti)">
+                                    <td class="name">
+                                        <span class="xr-chev" aria-hidden="true">@(open ? "▾" : "▸")</span>
+                                        @team.TeamName
+                                        @if (!string.IsNullOrEmpty(team.TeacherName)) { <small class="xr-teacher">· @team.TeacherName</small> }
+                                    </td>
+                                    <td class="num">@team.Pupils</td>
+                                    @for (var i = 0; i < sums.Count; i++)
+                                    {
+                                        <td class="num">
+                                            @if (sums[i] is { } w)
+                                            {
+                                                <b class="te-words">@w</b>
+                                            }
+                                            else
+                                            {
+                                                <span class="te-none">—</span>
+                                            }
+                                        </td>
+                                    }
+                                    <td class="num te-total-col"><b>@team.PupilRows.Sum(p => p.WordsTotal)</b></td>
+                                </tr>
+                                @if (open)
+                                {
+                                    <tr class="xr-detail">
+                                        <td colspan="@(Jumbo.Shared.Course.BookCount + 3)">
+                                            <p class="rp-note">
+                                                @if (team.LastExamDate is { } last)
                                                 {
-                                                    <b class="te-words @WordsClass(p.Percents[i])" title="@(p.Percents[i])%">@w</b>
+                                                    @Loc.Format("XR_LastExam", Fmt(last))
                                                 }
                                                 else
                                                 {
-                                                    <span class="te-none">—</span>
+                                                    @Loc["XR_NoExamYet"]
                                                 }
-                                            </td>
-                                        }
-                                        <td class="num te-total-col"><b>@p.WordsTotal</b></td>
+                                            </p>
+                                            @if (team.Pupils == 0)
+                                            {
+                                                <p class="rp-note">@Loc["XR_NoPupils"]</p>
+                                            }
+                                            else
+                                            {
+                                                <div class="te-table-wrap">
+                                                    <table class="te-table te-books">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>@Loc["TE_ColPupil"]</th>
+                                                                @for (var b = 1; b <= Jumbo.Shared.Course.BookCount; b++)
+                                                                {
+                                                                    <th class="num">@Loc.Format("TE_BookCol", b)</th>
+                                                                }
+                                                                <th class="num te-total-col">@Loc["TE_ColTotal"]</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var p in team.PupilRows)
+                                                            {
+                                                                <tr>
+                                                                    <td class="name">@p.Name</td>
+                                                                    @for (var i = 0; i < p.Words.Count; i++)
+                                                                    {
+                                                                        var words = p.Words[i];
+                                                                        <td class="num">
+                                                                            @if (words is { } w)
+                                                                            {
+                                                                                <b class="te-words @WordsClass(p.Percents[i])" title="@(p.Percents[i])%">@w</b>
+                                                                            }
+                                                                            else
+                                                                            {
+                                                                                <span class="te-none">—</span>
+                                                                            }
+                                                                        </td>
+                                                                    }
+                                                                    <td class="num te-total-col"><b>@p.WordsTotal</b></td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            }
+                                        </td>
                                     </tr>
                                 }
-                            </tbody>
-                        </table>
-                    </div>
-                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </section>
         }
 
@@ -130,13 +185,50 @@ else
         _loaded = true;
     }
 
-    private async Task Print() => await JS.InvokeVoidAsync("lp.printPage");
+    // the classes whose pupils are shown (a click on the class); on paper every class is open
+    private readonly HashSet<int> _open = new();
+    private bool _printing;
+    private bool IsOpen(int team) => _printing || _open.Contains(team);
+    private void OnRowKey(KeyboardEventArgs e, int team) { if (e.Key is "Enter" or " ") Toggle(team); }
+    private void Toggle(int team) { if (!_open.Remove(team)) _open.Add(team); }
+
+    // the words of all the pupils of the class in each book (null: nobody of the class has an exam in that book)
+    private static List<int?> BookSums(ExamReportTeamDto team) =>
+        Enumerable.Range(0, Jumbo.Shared.Course.BookCount)
+            .Select(i => team.PupilRows.Any(p => i < p.Words.Count && p.Words[i] is not null)
+                ? (int?)team.PupilRows.Sum(p => i < p.Words.Count ? p.Words[i] ?? 0 : 0)
+                : null)
+            .ToList();
+
+    private async Task Print()
+    {
+        _printing = true;
+        StateHasChanged();
+        await Task.Delay(150);
+        await JS.InvokeVoidAsync("lp.printPage");
+        _printing = false;
+    }
 
     // one sheet per team: the same columns as the table
     private async Task ExportAsync()
     {
         if (_r is null) return;
         var sheets = new List<(string Name, IReadOnlyList<IReadOnlyList<object?>> Rows)>();
+
+        // the first sheet: a row per class (the words of all its pupils together), then a sheet per class with its pupils
+        var summaryHeader = new List<object?> { Loc["XR_ColTeam"], Loc["XR_ColPupils"] };
+        for (var b = 1; b <= Jumbo.Shared.Course.BookCount; b++) summaryHeader.Add(Loc.Format("TE_BookCol", b));
+        summaryHeader.Add(Loc["TE_ColTotal"]);
+        var summary = new List<IReadOnlyList<object?>> { summaryHeader };
+        foreach (var team in _r.Teams)
+        {
+            var row = new List<object?> { team.TeamName, team.Pupils };
+            row.AddRange(BookSums(team).Select(x => (object?)x));
+            row.Add(team.PupilRows.Sum(p => p.WordsTotal));
+            summary.Add(row);
+        }
+        sheets.Add((Loc["XR_Teams"], summary));
+
         foreach (var team in _r.Teams)
         {
             var header = new List<object?> { Loc["TE_ColPupil"] };

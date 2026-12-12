@@ -2080,6 +2080,12 @@
   <data name="XR_Scope" xml:space="preserve">
     <value>Экзамены по коду учителя, ученики подтверждены учителем. В каждой книге — результат ПОСЛЕДНЕГО экзамена ученика по ней; «Итого слов» — слова всех книг (этот результат × 300).</value>
   </data>
+  <data name="XR_ColTeam" xml:space="preserve">
+    <value>Класс</value>
+  </data>
+  <data name="XR_TapTeam" xml:space="preserve">
+    <value>Нажмите на класс, чтобы увидеть учеников.</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>Экзаменов ещё не было.</value>
   </data>

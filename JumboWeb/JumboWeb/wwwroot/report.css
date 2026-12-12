@@ -106,6 +106,15 @@ a.lp-btn.lp-btn-full { display: flex; align-items: center; justify-content: cent
 .xr-link:hover { text-decoration: underline; }
 .xr-teacher { margin-left: 6px; font-weight: 700; color: var(--lp-muted); }
 .xr-scope { margin-top: 14px; }
+/* the table of the classes: a row is a class, a click opens its pupils right under it */
+.xr-row { cursor: pointer; }
+.xr-row:hover td { background: color-mix(in srgb, var(--lp-primary) 8%, transparent); }
+.xr-row:focus-visible { outline: 2px solid var(--lp-primary); outline-offset: -2px; }
+.xr-row.open td { background: color-mix(in srgb, var(--lp-primary) 12%, transparent); }
+.xr-row td.name { font-weight: 800; }
+.xr-chev { display: inline-block; width: 1.1em; color: var(--lp-muted); }
+.xr-detail > td { padding: 6px 4px 14px 14px; border-left: 3px solid var(--lp-primary); }
+.xr-summary .xr-detail .te-table-wrap { margin-top: 4px; }
 /* phones: a table marked te-cards (the results of a code exam) turns into cards (the column name on the left, the value on the right), so that the long
    Uzbek and Turkish column names never push it sideways; the name of the pupil is the title of the card */
 @media screen and (max-width: 640px) {
@@ -120,7 +129,8 @@ a.lp-btn.lp-btn-full { display: flex; align-items: center; justify-content: cent
 }
 /* print: every team starts on a new page, the table head repeats and a row is never split */
 @media print {
-    .xr-team { break-before: page; page-break-before: always; }
+    .xr-row td { background: none !important; }
+    .xr-detail { break-before: page; page-break-before: always; }
     .xr .te-table thead { display: table-header-group; }
     .xr .te-table tr { break-inside: avoid; page-break-inside: avoid; }
     .xr-teacher { color: #111 !important; }

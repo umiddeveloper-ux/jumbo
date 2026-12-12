@@ -2080,6 +2080,12 @@
   <data name="XR_Scope" xml:space="preserve">
     <value>Öğretmenin koduyla yapılan sınavlar, öğretmenin onayladığı öğrenciler. Her kitapta öğrencinin o kitaptaki SON sınavının sonucu gösterilir; «Toplam kelime» — tüm kitapların kelimeleri (bu sonuç × 300).</value>
   </data>
+  <data name="XR_ColTeam" xml:space="preserve">
+    <value>Sınıf</value>
+  </data>
+  <data name="XR_TapTeam" xml:space="preserve">
+    <value>Öğrencileri görmek için sınıfa dokun.</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>Henüz sınav yok.</value>
   </data>
