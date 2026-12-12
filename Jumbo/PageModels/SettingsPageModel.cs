@@ -30,7 +30,7 @@ public partial class SettingsPageModel : ObservableObject
     [ObservableProperty]
     private string? _headerAvatar;
 
-    // the book the learner is in: the frame of the avatar (as on the website)
+    // the last book award the learner has earned: the frame of the avatar (0 = no frame yet; as on the website)
     [ObservableProperty]
     private int _headerBook;
 
@@ -40,7 +40,7 @@ public partial class SettingsPageModel : ObservableObject
     {
         HeaderName = (FirstName + " " + LastName).Trim();
         HeaderAvatar = _livesService.AvatarSvg ?? _currentUser?.AvatarSvg;
-        HeaderBook = _livesService.CurrentBook;
+        HeaderBook = _livesService.FrameBook;
     }
 
     /// <summary>Opens a screen of a section (the route is the parameter).</summary>
@@ -395,7 +395,7 @@ public partial class SettingsPageModel : ObservableObject
         _livesService.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(LivesService.Plan)) MainThread.BeginInvokeOnMainThread(ShowPlan);
-            if (e.PropertyName is nameof(LivesService.CurrentBook)) MainThread.BeginInvokeOnMainThread(() => HeaderBook = _livesService.CurrentBook);
+            if (e.PropertyName is nameof(LivesService.FrameBook)) MainThread.BeginInvokeOnMainThread(() => HeaderBook = _livesService.FrameBook);
         };
     }
 

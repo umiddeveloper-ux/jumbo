@@ -173,7 +173,7 @@ public partial class RatingPageModel : ObservableObject
             PointsNumber = e.Words.ToString("N0"),
             WordsLabel = T("Rating_Words"),
             IsMe = e.IsMe,
-            Book = e.CurrentBook,
+            Book = e.FrameBook,          // the frame of the avatar: the last book award earned (0 = none)
             Plan = e.Plan,
             FrameKey = e.FrameKey,
             BadgeSvg = e.BadgeSvg,

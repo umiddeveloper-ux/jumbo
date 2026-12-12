@@ -1,7 +1,7 @@
 @inject JumboWeb.Services.FrameAssets Frames
-@if (Book <= 0 || !string.IsNullOrEmpty(Frame))
+@if (FrameBook <= 0 || !string.IsNullOrEmpty(Frame))
 {
-    @* no book known (a guest, a teacher, a hidden name), or a frame bought in the market (the player chose it, so it REPLACES the frame of the book): the avatar as it always was *@
+    @* no book award yet (a new player, a guest, a teacher, a hidden name: no frame), or a frame bought in the market (the player chose it, so it REPLACES the frame of the book): the avatar as it always was *@
     @if (Plan is null)
     {
         @AvatarOf(Size, Frame)
@@ -17,12 +17,12 @@
 }
 else
 {
-    @* The frame of the book the player is in (frame-NN.svg, or the plain ring-NN.svg for an avatar up to 48 px). Size is the outer edge of the ring, so a list does not
+    @* The frame of the last book award the player has earned (frame-NN.svg, or the plain ring-NN.svg for an avatar up to 48 px). Size is the outer edge of the ring, so a list does not
        change its height; the ornament of the big frame grows a little beyond it, over the free space round the avatar. The picture sits in the clear circle. *@
     <span class="ua-wrap">
         <span class="ua-frame" title="@Tip" style="width:@(Size)px;height:@(Size)px;--in:@(Inner)px">
             @AvatarOf(Inner, null)
-            <img class="ua-frame-img" src="@Frames.Url(Size <= RingMax ? "ring" : "frame", Book)" alt="" width="@FrameBox" height="@FrameBox" decoding="async" style="width:@(FrameBox)px;height:@(FrameBox)px" />
+            <img class="ua-frame-img" src="@Frames.Url(Size <= RingMax ? "ring" : "frame", FrameBook)" alt="" width="@FrameBox" height="@FrameBox" decoding="async" style="width:@(FrameBox)px;height:@(FrameBox)px" />
             <span class="ua-sr">@Tip</span>
         </span>
         @if (Plan is not null)
@@ -43,7 +43,10 @@ else
     /// <summary>The version in force (bronze / silver / gold): a coin is shown in the corner. Null: no coin (other people's avatars).</summary>
     [Parameter] public string? Plan { get; set; }
 
-    /// <summary>The book the player is in (1, 2, 3 ...): the avatar gets the frame of that book (the frame of book 14 for the books above 14). 0: no such frame.</summary>
+    /// <summary>The last "Book N: Completed" award the player has earned (1..14): the avatar gets the frame of that book. 0: no award yet, no frame.</summary>
+    [Parameter] public int FrameBook { get; set; }
+
+    /// <summary>The book the player is in (1, 2, 3 ...): only for the text of the tooltip ("Book 3 · A1"); it has nothing to do with the frame. 0: unknown.</summary>
     [Parameter] public int Book { get; set; }
 
     [Inject] private JumboWeb.Services.AppLocalizer Loc { get; set; } = null!;
@@ -58,15 +61,17 @@ else
     private int Box => (int)Math.Round(Size / 0.72);
 
     // the big frame (the wings and the laurel stand out over the clear middle) is a file wider than the box of the avatar: FrameGeometry says how much; the ring is as wide as the box
-    private int FrameBox => Size <= RingMax ? Box : (int)Math.Round(Box * Jumbo.Shared.FrameGeometry.Scale(Book));
+    private int FrameBox => Size <= RingMax ? Box : (int)Math.Round(Box * Jumbo.Shared.FrameGeometry.Scale(FrameBook));
     private int Inner => Math.Max(12, (int)Math.Round(Box * 0.60));
 
     private string Level => Jumbo.Shared.LanguageLevels.ForBook(Book);
 
     // "Book 3 · A1 · Silver" for the mouse and for a screen reader (the plan only where it is shown)
-    private string Tip => Plan is null
-        ? $"{Loc.Format("Common_BookLabel", Book)} · {Level}"
-        : $"{Loc.Format("Common_BookLabel", Book)} · {Level} · {Loc[JumboWeb.Components.Pages.PlansPage.PlanKey(PlanName)]}";
+    private string Tip => Book <= 0
+        ? (Plan is null ? "" : Loc[JumboWeb.Components.Pages.PlansPage.PlanKey(PlanName)])
+        : Plan is null
+            ? $"{Loc.Format("Common_BookLabel", Book)} · {Level}"
+            : $"{Loc.Format("Common_BookLabel", Book)} · {Level} · {Loc[JumboWeb.Components.Pages.PlansPage.PlanKey(PlanName)]}";
 
     private string Initial => string.IsNullOrWhiteSpace(DisplayName) ? "?" : DisplayName.Trim()[0].ToString().ToUpperInvariant();
 

@@ -214,7 +214,7 @@
                             <li class="nh-row r@(e.Rank is >= 1 and <= 3 ? e.Rank : 0)">
                                 <span class="nh-rank">@e.Rank</span>
                                 <span class="nh-row-av">
-                                    @if (e.Name is not null) { <UserAvatar Svg="@e.AvatarSvg" DisplayName="@e.Name" Size="40" Frame="@e.FrameKey" Book="@e.CurrentBook" Plan="@e.Plan" /> }
+                                    @if (e.Name is not null) { <UserAvatar Svg="@e.AvatarSvg" DisplayName="@e.Name" Size="40" Frame="@e.FrameKey" FrameBook="@e.FrameBook" Book="@e.CurrentBook" Plan="@e.Plan" /> }
                                     else { <span class="nh-hidden-av" aria-hidden="true">🐘</span> }
                                 </span>
                                 <span class="nh-row-name"><b>@(e.Name ?? Loc["Rating_Hidden"])</b>@if (!string.IsNullOrEmpty(e.Team)) { <small>@e.Team</small> }</span>

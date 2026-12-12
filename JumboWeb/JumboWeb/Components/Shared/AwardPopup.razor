@@ -9,6 +9,7 @@
 @inject NavigationManager Nav
 @inject AppLocalizer Loc
 @inject FrameAssets Frames
+@inject PlayerStatsService Stats
 
 @* "You got an award!": a window with confetti, a shining picture of the award and Jumbo cheering, with the buttons "Awards" and "Close".
    The server says which awards are new (each is told once). It is asked after a page is opened and when the LP of the learner grow (a won
@@ -106,7 +107,11 @@
             await Prefs.EnsureLoadedAsync();
             var fresh = await ApiClient.GetNewAwardsAsync(Prefs.TransLangId);
             foreach (var a in fresh) _queue.Enqueue(a);
-            if (fresh.Count > 0) await Lives.InitAsync();      // the awards paid LP: read the numbers again (a stale copy must not overwrite them)
+            if (fresh.Count > 0)
+            {
+                await Lives.InitAsync();      // the awards paid LP: read the numbers again (a stale copy must not overwrite them)
+                await Stats.RefreshAsync();   // a book award gives the avatar its frame
+            }
             if (_current is null && _queue.Count > 0)
             {
                 _current = _queue.Dequeue();

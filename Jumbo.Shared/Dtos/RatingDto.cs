@@ -45,5 +45,9 @@ public class RatingEntryDto
     public int CurrentBook { get; set; }
     public string? Plan { get; set; }
 
+    // The frame of the avatar: the number of the last "Book N: Completed" award the player has earned (1..14). 0 = none yet (nobody has a frame
+    // before the first award; the frame is NOT the book the player is in).
+    public int FrameBook { get; set; }
+
     public bool IsMe { get; set; }
 }

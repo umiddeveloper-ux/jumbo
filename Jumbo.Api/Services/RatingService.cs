@@ -82,6 +82,7 @@ public class RatingService(AppDbContext db)
 
         // the book each of them is in (one rule with the home page, a few queries for all) and the version in force
         var books = await BookProgress.CurrentBooksAsync(db, shown);
+        var frames = await new AwardService(db).FrameBooksAsync(shown);          // the frame of the avatar = the last book award earned (none before the first)
         var now = DateTime.UtcNow;
 
         RatingEntryDto Entry(int userId)
@@ -98,6 +99,7 @@ public class RatingService(AppDbContext db)
                 Words = points[userId],
                 // the frame of the avatar and the star of the version: for learners only, never for a hidden name
                 CurrentBook = u.HideName || u.Role != UserRole.Learner ? 0 : books.GetValueOrDefault(userId),
+                FrameBook = u.HideName || u.Role != UserRole.Learner ? 0 : frames.GetValueOrDefault(userId),
                 Plan = u.HideName || u.Role != UserRole.Learner ? null : Plans.Effective(u.Plan, u.PlanUntil, now),
                 IsMe = userId == meId
             };
@@ -145,6 +147,7 @@ public class RatingService(AppDbContext db)
             })
             .ToListAsync();
         var books = await BookProgress.CurrentBooksAsync(db, pupilIds);
+        var frames = await new AwardService(db).FrameBooksAsync(pupilIds);
         var now = DateTime.UtcNow;
 
         var ordered = pupils
@@ -166,6 +169,7 @@ public class RatingService(AppDbContext db)
                 AvatarSvg = u.Avatar,
                 Words = words,
                 CurrentBook = u.Role == UserRole.Learner ? books.GetValueOrDefault(u.UserId) : 0,
+                FrameBook = u.Role == UserRole.Learner ? frames.GetValueOrDefault(u.UserId) : 0,
                 Plan = u.Role == UserRole.Learner ? Plans.Effective(u.Plan, u.PlanUntil, now) : null
             });
         }

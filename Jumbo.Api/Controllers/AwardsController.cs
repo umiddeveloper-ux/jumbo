@@ -20,6 +20,14 @@ public class AwardsController(AppDbContext db, ICurrentUserService currentUser, 
         return await awardService.TakeNewAsync(userId, languageId);
     }
 
+    /// <summary>The frame of the learner's avatar: the number of the last "Book N: Completed" award earned (0 = none yet, no frame).</summary>
+    [HttpGet("frame-book")]
+    public async Task<ActionResult<int>> FrameBook()
+    {
+        var userId = (await currentUser.GetUserIdAsync())!.Value;
+        return (await awardService.FrameBooksAsync([userId])).GetValueOrDefault(userId);          // only what is already written down: the frame follows the award (the pop-up), not the other way round
+    }
+
     [HttpGet]
     public async Task<ActionResult<List<AwardItem>>> GetAll([FromQuery] int languageId)
     {

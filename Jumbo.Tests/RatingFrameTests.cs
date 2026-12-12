@@ -86,6 +86,45 @@ public class RatingFrameTests(ApiFactory api) : IClassFixture<ApiFactory>
         Assert.Equal(list.Entries.Single(e => e.Name == me.Name).CurrentBook, list.Me.CurrentBook);
     }
 
+    // The frame of the avatar is the last "Book N: Completed" award earned (not the book the player is in): none before the first award.
+    [Fact]
+    public async Task The_frame_is_the_last_book_award_earned_and_none_before_the_first()
+    {
+        int[] awardIds;
+        using (var scope = api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            while (await db.Awards.CountAsync(a => a.LanguageId == 1) < 6)          // the test database may have no awards of its own: the seed order is the book number
+            {
+                var picture = new SvgImage { SVG = "<svg viewBox='0 0 1 1' xmlns='http://www.w3.org/2000/svg'/>" };
+                db.SvgImages.Add(picture);
+                await db.SaveChangesAsync();
+                db.Awards.Add(new Award { LanguageId = 1, SvgImageId = picture.SvgImageId, AwardName = "frame-test" });
+                await db.SaveChangesAsync();
+            }
+            awardIds = await db.Awards.AsNoTracking().Where(a => a.LanguageId == 1).OrderBy(a => a.AwardId).Select(a => a.AwardId).ToListAsync().ContinueWith(t => t.Result.ToArray());
+        }
+
+        var w = NewBase();
+        var fresh = await SeedAsync(w + 1, unlockedUpTo: 3);                // plays in book 3 but has finished no book: no frame
+        var winner = await SeedAsync(w, unlockedUpTo: 1);
+        using (var scope = api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            // books 1 and 3 completed (index 1 and 3 of the seed), book 2 not: the frame is the last one, 3
+            db.UserAwards.Add(new UserAwards { UserId = winner.UserId, AwardsId = awardIds[1], AwardedAt = DateTime.UtcNow });
+            db.UserAwards.Add(new UserAwards { UserId = winner.UserId, AwardsId = awardIds[3], AwardedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+        }
+
+        var list = await ListAsync(fresh.Client);
+        Assert.Equal(3, list.Entries.Single(e => e.Name == fresh.Name).CurrentBook);            // the book he plays in is still known...
+        Assert.Equal(0, list.Entries.Single(e => e.Name == fresh.Name).FrameBook);              // ...but it gives no frame
+        Assert.Equal(3, list.Entries.Single(e => e.Name == winner.Name).FrameBook);
+        Assert.Equal(0, await fresh.Client.GetFromJsonAsync<int>("/api/awards/frame-book"));
+        Assert.Equal(3, await winner.Client.GetFromJsonAsync<int>("/api/awards/frame-book"));
+    }
+
     [Fact]
     public async Task A_hidden_name_shows_neither_the_book_nor_the_version()
     {

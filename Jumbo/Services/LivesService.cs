@@ -41,6 +41,10 @@ public partial class LivesService : ObservableObject
 
     public string Level => Jumbo.Shared.LanguageLevels.ForBook(CurrentBook);
 
+    // The frame of the avatar: the last "Book N: Completed" award the learner has earned (0 = none yet: no frame). It is NOT the book the learner is in.
+    [ObservableProperty]
+    private int _frameBook;
+
     // A learner plays while there is a life; the JO points are not a second chance (a mistake never takes them): no lives = the block.
     public bool CanPlay => Unlimited || Lives > 0;
     public bool IsBlocked => !Unlimited && Lives <= 0;
@@ -128,6 +132,7 @@ public partial class LivesService : ObservableObject
         PlanUntil = user.PlanUntil;
         Plan = Jumbo.Shared.Plans.Effective(user.Plan, user.PlanUntil, DateTime.UtcNow);
         if (Unlimited) { Lives = MaxLives; LifeRegenAt = default; }      // the lives are full (and stay so)
+        try { FrameBook = Math.Max(0, await _apiClient.GetFrameBookAsync()); } catch { /* decorative: the old number stays */ }
         Initialized = true;
         StartClock();
         await CheckRegenAsync();

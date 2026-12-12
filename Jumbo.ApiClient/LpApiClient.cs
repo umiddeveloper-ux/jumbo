@@ -61,6 +61,10 @@ public class LpApiClient(HttpClient http)
     public async Task<List<int>> GetUnlockedBooksAsync() =>
         await http.GetFromJsonAsync<List<int>>("api/progress/books/unlocked") ?? [];
 
+    /// <summary>The frame of the learner's avatar: the number of the last "Book N: Completed" award (0 = none yet).</summary>
+    public async Task<int> GetFrameBookAsync() =>
+        await http.GetFromJsonAsync<int>("api/awards/frame-book");
+
     public async Task<bool> UnlockBookAsync(int bookNumber)
     {
         var response = await http.PostAsync($"api/progress/books/{bookNumber}/unlock", null);

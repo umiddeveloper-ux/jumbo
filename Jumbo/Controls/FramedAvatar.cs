@@ -24,7 +24,7 @@ public class FramedAvatar : Grid
     public string Initial { get => (string)GetValue(InitialProperty); set => SetValue(InitialProperty, value); }
     /// <summary>The outer edge of the ring (or of the avatar when it has no frame).</summary>
     public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
-    /// <summary>The book the player is in (1, 2, ...; above 14 the frame of book 14). 0: no frame of a book.</summary>
+    /// <summary>The last "Book N: Completed" award the player has earned (1..14): the frame of that book. 0: no award yet, no frame.</summary>
     public int Book { get => (int)GetValue(BookProperty); set => SetValue(BookProperty, value); }
     /// <summary>bronze / silver / gold: a coin with a star in the corner. Null: no coin (other people show it too when the server tells the version).</summary>
     public string? Plan { get => (string?)GetValue(PlanProperty); set => SetValue(PlanProperty, value); }
