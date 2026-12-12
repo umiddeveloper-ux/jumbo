@@ -129,6 +129,21 @@
             document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && since) since = 1; });
         })();
 
+        // iPhones (Safari) let a page speak or play a recording only after a tap, and not from code that runs later, after a round trip to the server (a button of a
+        // Blazor page answers through the server). So the first taps of the visit quietly "unlock" the voice and the audio element (lp.unlock); after that the
+        // server may ask for sound at any time (the dictionary, the words of a topic, the games). Repeated now and then: an unlock is only a silent clip.
+        (function () {
+            var last = 0;
+            var onTap = function () {
+                var now = Date.now();
+                if (now - last < 15000) return;
+                last = now;
+                try { if (window.lp && lp.unlock) lp.unlock(); } catch (e) { }
+            };
+            document.addEventListener('touchend', onTap, { capture: true, passive: true });
+            document.addEventListener('click', onTap, true);
+        })();
+
         window.lp = {
             // Numbers that count up from 0 when they come into view (the top-10 tiles). Elements with data-count="N" inside the container.
             countUp: function (container) {
@@ -263,9 +278,15 @@
                 } catch (e) { return false; }
             },
             letterAudio: null,
+            // ONE audio element for every recording of the site. An iPhone lets a page play sound only from an element that a tap has started: the first tap
+            // (lp.unlock, see the listener below) plays a silent clip in it, and afterwards it can be given any file, also when a round trip to the server lies between.
+            audioEl: function () { return lp._shared || (lp._shared = new Audio()); },
             playLetter: function (letter, done) {
                 try {
-                    var a = new Audio('/audio/alphabet/' + String(letter).toLowerCase() + '.mp3');
+                    var a = lp.audioEl();
+                    try { a.pause(); } catch (e) { }
+                    a.volume = 1;
+                    a.src = '/audio/alphabet/' + String(letter).toLowerCase() + '.mp3';
                     var settled = false;
                     var end = function (ok) { if (!settled) { settled = true; done(ok); } };
                     a.onended = function () { end(true); };
@@ -315,19 +336,32 @@
                     var say = el.getAttribute('data-say');
                     if (!say) return;
                     document.querySelectorAll('.lp-tapped').forEach(function (x) { x.classList.remove('lp-tapped', 'tq-on', 'on'); });
-                    var lit = el.closest('li') || el;
-                    lit.classList.add('lp-tapped', lit.tagName === 'LI' ? 'tq-on' : 'on');
-                    setTimeout(function () { lit.classList.remove('lp-tapped', 'tq-on', 'on'); }, 1600);
+                    if (!el.hasAttribute('data-nolight')) {          // data-nolight: only the sound (the word lists of the dictionary and of a topic)
+                        var lit = el.closest('li') || el;
+                        lit.classList.add('lp-tapped', lit.tagName === 'LI' ? 'tq-on' : 'on');
+                        setTimeout(function () { lit.classList.remove('lp-tapped', 'tq-on', 'on'); }, 1600);
+                    }
                     lp.speak(say, el.getAttribute('data-lang') || 'en-US', el.getAttribute('data-letter') || undefined);
                 } catch (e) { }
             },
             // Called inside the tap of "Listen to all": an empty, silent phrase lets the browser (iPhone) say the next ones that the server asks for.
             unlock: function () {
                 try {
-                    if (!('speechSynthesis' in window)) return;
-                    var u = new SpeechSynthesisUtterance(' ');
-                    u.volume = 0;
-                    window.speechSynthesis.speak(u);
+                    if ('speechSynthesis' in window) {
+                        var u = new SpeechSynthesisUtterance(' ');
+                        u.volume = 0;
+                        window.speechSynthesis.speak(u);
+                    }
+                } catch (e) { }
+                try {
+                    var a = lp.audioEl();
+                    if (a.paused && !a.src) {          // never used yet: a silent clip inside the tap makes the element ours for good
+                        a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+                        a.volume = 0;
+                        var p = a.play();
+                        if (p && p.catch) p.catch(function () { });
+                        a.onended = a.onerror = function () { a.volume = 1; a.onended = a.onerror = null; };
+                    }
                 } catch (e) { }
             },
             // The level test: says the lines one after another (a short pause between them); true when the last one was said.
@@ -361,9 +395,12 @@
                 return new Promise(function (resolve) {
                     try {
                         if (lp._file) { try { lp._file.pause(); } catch (e) { } }
-                        var a = lp._file = new Audio(url);
+                        var a = lp._file = lp.audioEl();
+                        try { a.pause(); } catch (e) { }
+                        a.volume = 1;
                         a.onended = function () { resolve(true); };
                         a.onerror = function () { resolve(false); };
+                        a.src = url;
                         var p = a.play();
                         if (p && p.catch) p.catch(function () { resolve(false); });
                     } catch (e) { resolve(false); }

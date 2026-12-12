@@ -35,8 +35,9 @@ else
                     <span class="topic-word-num">@r.Number</span>
                     <span class="topic-word-study">@r.Word</span>
                     <span class="topic-word-trans">@r.Translation</span>
+                    @* the sound starts in the browser, inside the tap (lp.tap): an iPhone refuses a voice that a server round trip starts later *@
                     <button type="button" class="topic-word-speak" title="@Loc["ListenGame_SpeakTitle"]"
-                            @onclick="() => Speak(r.Word)">🔊</button>
+                            data-say="@r.Word" data-lang="@SpeechLang" data-nolight onclick="lp.tap(this)">🔊</button>
                 </li>
             }
         </ul>
@@ -83,11 +84,6 @@ else
 
     private string SpeechLang => Jumbo.Shared.SpeechLanguages.Code(Prefs.StudyLangId);
 
-    private async Task Speak(string word)
-    {
-        if (!string.IsNullOrEmpty(word))
-            await JS.InvokeVoidAsync("lp.speak", word, SpeechLang);
-    }
 
     private void GoBack()
     {
