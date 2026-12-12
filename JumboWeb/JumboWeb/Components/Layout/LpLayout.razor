@@ -109,6 +109,7 @@
 
         Nav.LocationChanged += OnLocationChanged;
         LivesService.PropertyChanged += OnLivesChanged;
+        UserState.OnChange += OnUserChanged;           // a new avatar from the settings shows in the title bar at once
         _initialized = true;
         StateHasChanged();
     }
@@ -118,6 +119,8 @@
         _currentPath = GetPath(e.Location);
         InvokeAsync(StateHasChanged);
     }
+
+    private void OnUserChanged() => InvokeAsync(StateHasChanged);
 
     private void OnLivesChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         => InvokeAsync(StateHasChanged);
@@ -140,5 +143,6 @@
     {
         Nav.LocationChanged -= OnLocationChanged;
         LivesService.PropertyChanged -= OnLivesChanged;
+        UserState.OnChange -= OnUserChanged;
     }
 }

@@ -2086,6 +2086,12 @@
   <data name="XR_TapTeam" xml:space="preserve">
     <value>Нажмите на класс, чтобы увидеть учеников.</value>
   </data>
+  <data name="Settings_AvatarSaved" xml:space="preserve">
+    <value>Аватар сохранён.</value>
+  </data>
+  <data name="Settings_AvatarError" xml:space="preserve">
+    <value>Не удалось сохранить аватар. Попробуйте ещё раз.</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>Экзаменов ещё не было.</value>
   </data>

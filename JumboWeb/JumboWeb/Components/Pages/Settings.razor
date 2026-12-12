@@ -84,6 +84,39 @@ else
     @switch (Current)
     {
         case "profile":
+            @* the avatar: a picture of the set or the learner's own photo; a choice is saved at once *@
+            <div class="lp-card">
+                <div class="settings-label">@Loc["Register_AvatarLabel"]</div>
+                <div class="avatar-picker-grid">
+                    @for (var i = 0; i < Jumbo.Shared.PresetAvatars.All.Count; i++)
+                    {
+                        var idx = i;
+                        <button type="button" class="avatar-picker-item @(OwnAvatarIndex == idx ? "selected" : "")" disabled="@_avatarBusy"
+                                @onclick="() => PickPresetAsync(idx)">
+                            @((MarkupString)Jumbo.Shared.PresetAvatars.All[idx])
+                        </button>
+                    }
+                </div>
+                <div class="avatar-upload-row">
+                    <label class="avatar-upload-label">
+                        <InputFile @ref="_avatarInput" OnChange="OnAvatarFileAsync" accept="image/*" class="avatar-upload-input" disabled="@_avatarBusy" />
+                        @Loc["Register_AvatarUploadLabel"]
+                    </label>
+                    @if (OwnAvatarIndex == -1 && !string.IsNullOrEmpty(OwnAvatar))
+                    {
+                        <UserAvatar Svg="@OwnAvatar" DisplayName="@UserState.CurrentUser?.FirstName" Size="44" />
+                    }
+                </div>
+                @if (!string.IsNullOrEmpty(_avatarError))
+                {
+                    <p class="validation-message">@_avatarError</p>
+                }
+                @if (!string.IsNullOrEmpty(_avatarMsg))
+                {
+                    <div class="lp-success-msg">@_avatarMsg</div>
+                }
+            </div>
+
             <div class="lp-card">
                 <div class="settings-label">@Loc["FirstName"]</div>
                 <input class="lp-input" type="text" @bind="_firstName" placeholder="@Loc["Settings_FirstNamePlaceholder"]" />
@@ -360,6 +393,45 @@ else
         var done = await SaveCoreAsync();
         _saving = false;
         if (done) await FlashSavedAsync();
+    }
+
+    // ── avatar ──
+    private InputFile? _avatarInput;
+    private bool _avatarBusy;
+    private string _avatarError = string.Empty, _avatarMsg = string.Empty;
+    private const long MaxAvatarUploadBytes = 10 * 1024 * 1024;       // like at registration: the browser makes a small picture of it (lp.avatarFromFile)
+
+    // the learner's own picture (while a bought avatar is worn it is kept in AvatarDefaultSvg and comes back when the bought one is taken off)
+    private string? OwnAvatar => UserState.CurrentUser is { } u ? (u.AvatarItemKey is null ? u.AvatarSvg : u.AvatarDefaultSvg) : null;
+    private int OwnAvatarIndex => OwnAvatar is null ? -1 : Jumbo.Shared.PresetAvatars.All.ToList().IndexOf(OwnAvatar);
+
+    private Task PickPresetAsync(int index) => SaveAvatarAsync(Jumbo.Shared.PresetAvatars.All[index]);
+
+    private async Task OnAvatarFileAsync(InputFileChangeEventArgs e)
+    {
+        _avatarError = _avatarMsg = string.Empty;
+        var file = e.File;
+        if (!file.ContentType.StartsWith("image/")) { _avatarError = Loc["Register_AvatarInvalidType"]; return; }
+        if (file.Size > MaxAvatarUploadBytes) { _avatarError = Loc["Register_AvatarTooLarge"]; return; }
+
+        string? small = null;
+        try { if (_avatarInput?.Element is { } el) small = await JS.InvokeAsync<string?>("lp.avatarFromFile", el); } catch { }
+        if (string.IsNullOrEmpty(small)) { _avatarError = Loc["Register_AvatarInvalidType"]; return; }      // the browser could not read it as a picture
+        await SaveAvatarAsync(small);
+    }
+
+    private async Task SaveAvatarAsync(string svg)
+    {
+        _avatarBusy = true;
+        _avatarError = _avatarMsg = string.Empty;
+        try
+        {
+            await ApiClient.SetAvatarAsync(svg);
+            await UserState.RefreshAsync();                 // the title bar and the side menu show the new picture at once
+            _avatarMsg = Loc["Settings_AvatarSaved"];
+        }
+        catch { _avatarError = Loc["Settings_AvatarError"]; }
+        _avatarBusy = false;
     }
 
     private bool _idCopied;

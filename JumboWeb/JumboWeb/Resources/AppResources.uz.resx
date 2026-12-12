@@ -2017,6 +2017,12 @@
   <data name="XR_TapTeam" xml:space="preserve">
     <value>O'quvchilarni ko'rish uchun sinfni bosing.</value>
   </data>
+  <data name="Settings_AvatarSaved" xml:space="preserve">
+    <value>Avatar saqlandi.</value>
+  </data>
+  <data name="Settings_AvatarError" xml:space="preserve">
+    <value>Avatarni saqlab bo'lmadi. Qayta urinib ko'ring.</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>Hali imtihon bo'lmagan.</value>
   </data>

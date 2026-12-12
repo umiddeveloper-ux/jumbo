@@ -14,9 +14,17 @@
     // 0 until the book is read from the server: a wrong colour for a moment is worse than none
     private int Book => UserState.IsRegistered && !UserState.HidesLessons && Stats.Loaded ? Stats.CurrentBook : 0;
 
-    protected override void OnInitialized() => Stats.Changed += OnStatsChanged;
+    protected override void OnInitialized()
+    {
+        Stats.Changed += OnStatsChanged;
+        UserState.OnChange += OnStatsChanged;         // a new avatar or version
+    }
 
     private void OnStatsChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Stats.Changed -= OnStatsChanged;
+    public void Dispose()
+    {
+        Stats.Changed -= OnStatsChanged;
+        UserState.OnChange -= OnStatsChanged;
+    }
 }

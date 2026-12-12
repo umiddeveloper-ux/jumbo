@@ -2086,6 +2086,12 @@
   <data name="XR_TapTeam" xml:space="preserve">
     <value>Tap a class to see its pupils.</value>
   </data>
+  <data name="Settings_AvatarSaved" xml:space="preserve">
+    <value>Avatar saved.</value>
+  </data>
+  <data name="Settings_AvatarError" xml:space="preserve">
+    <value>Could not save the avatar. Try again.</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>No exams yet.</value>
   </data>
