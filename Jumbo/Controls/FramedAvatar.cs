@@ -70,8 +70,10 @@ public class FramedAvatar : Grid
             _avatar.Circle = true;
             _avatar.Size = inner;
             _ring.IsVisible = false;
-            _frame.WidthRequest = _frame.HeightRequest = box;
-            _frame.RenderSize = Math.Max(96, box * 2);
+            // the big frame is a file wider than the box of the avatar (FrameGeometry); the ring is as wide as the box
+            double frameBox = size <= RingMax ? box : box * FrameGeometry.Scale(Book);
+            _frame.WidthRequest = _frame.HeightRequest = frameBox;
+            _frame.RenderSize = (int)Math.Max(96, frameBox * 2);
             _frame.IsVisible = true;
             ShowFrame(size <= RingMax ? "ring" : "frame", Book);
         }

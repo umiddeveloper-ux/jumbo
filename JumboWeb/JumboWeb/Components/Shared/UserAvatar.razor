@@ -22,7 +22,7 @@ else
     <span class="ua-wrap">
         <span class="ua-frame" title="@Tip" style="width:@(Size)px;height:@(Size)px;--in:@(Inner)px">
             @AvatarOf(Inner, null)
-            <img class="ua-frame-img" src="@Frames.Url(Size <= RingMax ? "ring" : "frame", Book)" alt="" width="@Box" height="@Box" decoding="async" style="width:@(Box)px;height:@(Box)px" />
+            <img class="ua-frame-img" src="@Frames.Url(Size <= RingMax ? "ring" : "frame", Book)" alt="" width="@FrameBox" height="@FrameBox" decoding="async" style="width:@(FrameBox)px;height:@(FrameBox)px" />
             <span class="ua-sr">@Tip</span>
         </span>
         @if (Plan is not null)
@@ -56,6 +56,9 @@ else
     // and the picture of the avatar is 60 % of the box (a small clear gap to the ring). Up to 48 px the plain ring is used (the ornament would turn to mush).
     private const int RingMax = 48;
     private int Box => (int)Math.Round(Size / 0.72);
+
+    // the big frame (the wings and the laurel stand out over the clear middle) is a file wider than the box of the avatar: FrameGeometry says how much; the ring is as wide as the box
+    private int FrameBox => Size <= RingMax ? Box : (int)Math.Round(Box * Jumbo.Shared.FrameGeometry.Scale(Book));
     private int Inner => Math.Max(12, (int)Math.Round(Box * 0.60));
 
     private string Level => Jumbo.Shared.LanguageLevels.ForBook(Book);

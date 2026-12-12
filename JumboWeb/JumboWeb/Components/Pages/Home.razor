@@ -79,12 +79,9 @@ else
                         </svg>
                         @if (progress >= 100)
                         {
-                            @* a finished book: the frame of its award (the round frame of that book, the same as round the avatar) round the book; a phone gets the ring with a tick *@
+                            @* a finished book: the round ring of its award frame (the same as round a small avatar) round the book, with a tick *@
                             <span class="book-medal-tick" aria-hidden="true">✓</span>
-                            <picture>
-                                <source media="(min-width: 768px)" srcset="@Frames.Url("frame", bn)" />
-                                <img class="book-medal-frame" src="@Frames.Url("ring", bn)" alt="" decoding="async" />
-                            </picture>
+                            <img class="book-medal-frame" src="@Frames.Url("ring", bn)" alt="" decoding="async" />
                         }
                     </span>
                 }
