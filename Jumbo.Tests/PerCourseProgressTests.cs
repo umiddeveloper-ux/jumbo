@@ -84,6 +84,18 @@ public class PerCourseProgressTests(ApiFactory api) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Playing_in_a_far_book_does_not_open_the_books_before_it()
+    {
+        var made = await MakeTopicsAsync();
+        var (client, _, _, _) = await api.NewUserAsync(studyLanguageId: Languages.English);
+        // a game won in a topic of book 2 (the way old accounts got there) opens nothing: only the check opens a book
+        await WinAsync(client, made.Book2, "FindMe");
+        Assert.Equal([1], await UnlockedAsync(client));
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync("/api/progress/books/3/unlock", null)).StatusCode);
+        Assert.Equal(1, await client.GetFromJsonAsync<int>("/api/progress/current-book"));
+    }
+
+    [Fact]
     public async Task A_book_opened_in_English_stays_closed_in_Russian()
     {
         var (client, userId, _, _) = await api.NewUserAsync(studyLanguageId: Languages.English);
