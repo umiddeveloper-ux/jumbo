@@ -2023,6 +2023,12 @@
   <data name="Settings_AvatarError" xml:space="preserve">
     <value>Avatarni saqlab bo'lmadi. Qayta urinib ko'ring.</value>
   </data>
+  <data name="Nav_Plans" xml:space="preserve">
+    <value>Tariflar</value>
+  </data>
+  <data name="Nav_Download" xml:space="preserve">
+    <value>Yuklab olish</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>Hali imtihon bo'lmagan.</value>
   </data>

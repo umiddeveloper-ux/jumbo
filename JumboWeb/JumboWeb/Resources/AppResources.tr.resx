@@ -2092,6 +2092,12 @@
   <data name="Settings_AvatarError" xml:space="preserve">
     <value>Avatar kaydedilemedi. Tekrar dene.</value>
   </data>
+  <data name="Nav_Plans" xml:space="preserve">
+    <value>Tarifeler</value>
+  </data>
+  <data name="Nav_Download" xml:space="preserve">
+    <value>İndir</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>Henüz sınav yok.</value>
   </data>

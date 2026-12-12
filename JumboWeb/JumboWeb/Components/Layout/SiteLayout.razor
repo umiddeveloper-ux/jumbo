@@ -141,6 +141,21 @@
 
                 @if (UserState.IsRegistered)
                 {
+                    @* the versions and prices (for the learners) and the apps of the phone: just above the settings *@
+                    @if (!IsStaff && !IsApplicant && !IsAdmin && !IsSales)
+                    {
+                        <NavLink class="site-nav-link" href="/plans" @onclick="CloseSidebar">
+                            <span class="site-nav-icon">💎</span>
+                            <span>@Loc["Nav_Plans"]</span>
+                        </NavLink>
+                    }
+                    @if (!IsApplicant)
+                    {
+                        <NavLink class="site-nav-link" href="/download" @onclick="CloseSidebar">
+                            <span class="site-nav-icon">📲</span>
+                            <span>@Loc["Nav_Download"]</span>
+                        </NavLink>
+                    }
                     @if (!IsApplicant)
                     {
                         <NavLink class="site-nav-link" href="/little-polyglot/settings" @onclick="CloseSidebar">

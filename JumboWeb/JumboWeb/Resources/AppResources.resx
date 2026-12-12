@@ -2092,6 +2092,12 @@
   <data name="Settings_AvatarError" xml:space="preserve">
     <value>Could not save the avatar. Try again.</value>
   </data>
+  <data name="Nav_Plans" xml:space="preserve">
+    <value>Plans</value>
+  </data>
+  <data name="Nav_Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
   <data name="XR_NoExamYet" xml:space="preserve">
     <value>No exams yet.</value>
   </data>

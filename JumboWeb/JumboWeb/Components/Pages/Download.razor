@@ -1,0 +1,11 @@
+@page "/download"
+@using JumboWeb.Services
+@inject AppLocalizer Loc
+
+<PageTitle>@Loc["Nav_Download"] — Jumbo</PageTitle>
+
+@* "Download": the mobile apps (the store buttons; a store without a link is grey with "Soon"). Reached from the side menu of the site. *@
+<div class="land-wrap">
+    <div class="land-bg" aria-hidden="true"></div>
+    <DownloadBand />
+</div>
