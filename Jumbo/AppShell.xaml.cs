@@ -157,6 +157,17 @@ namespace Jumbo
             SemanticProperties.SetDescription(StudyFlagBox, Jumbo.Shared.Languages.Autonym(language));
         }
 
+        // the flag of the studied language: a tap opens the settings where the language is changed
+        private async void OnStudyFlagTapped(object? sender, TappedEventArgs e)
+        {
+            try
+            {
+                await GoToAsync("//settings");
+                await GoToAsync("SettingsLearningPage");
+            }
+            catch { /* already there */ }
+        }
+
         private async void OnAvatarTapped(object? sender, TappedEventArgs e)
         {
             try { await GoToAsync("//settings"); } catch { /* already there */ }

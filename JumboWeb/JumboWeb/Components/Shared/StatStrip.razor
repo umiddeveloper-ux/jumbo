@@ -15,7 +15,8 @@
         @* the flag of the language that is studied (English - the United Kingdom, Russian - Russia ...): the first thing in the strip *@
         @if (Jumbo.Shared.LanguageFlags.Svg(Prefs.StudyLangId) is { Length: > 0 } flag)
         {
-            <span class="stat-chip flag" title="@Loc.Format("Strip_StudyLang", Jumbo.Shared.Languages.Autonym(Prefs.StudyLangId))" role="img" aria-label="@Loc.Format("Strip_StudyLang", Jumbo.Shared.Languages.Autonym(Prefs.StudyLangId))">@((MarkupString)flag)</span>
+            @* a tap goes to the settings where the study language is changed *@
+            <a class="stat-chip flag" href="/little-polyglot/settings/learning" title="@Loc.Format("Strip_StudyLang", Jumbo.Shared.Languages.Autonym(Prefs.StudyLangId))" aria-label="@Loc.Format("Strip_StudyLang", Jumbo.Shared.Languages.Autonym(Prefs.StudyLangId))">@((MarkupString)flag)</a>
         }
         <span class="stat-chip book" title="@Loc.Format("Strip_BookHint", Stats.CurrentBook)">
             <img class="stat-ico" src="icons/ic_book.svg" alt="" /><b>@Stats.CurrentBook</b>

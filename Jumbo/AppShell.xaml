@@ -19,6 +19,9 @@
                 <!-- the flag of the studied language (English - the United Kingdom, Russian - Russia ...): the first thing on the bar -->
                 <Border x:Name="StudyFlagBox" IsVisible="False" WidthRequest="27" HeightRequest="18" StrokeShape="RoundRectangle 4" StrokeThickness="1.5" Stroke="#99FFFFFF" Padding="0" VerticalOptions="Center">
                     <ctl:SvgPicture x:Name="StudyFlag" RenderSize="108" Aspect="Fill" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnStudyFlagTapped" />
+                    </Border.GestureRecognizers>
                 </Border>
                 <HorizontalStackLayout Spacing="0" VerticalOptions="Center">
                     <Image Source="ic_book.svg" WidthRequest="22" HeightRequest="22" VerticalOptions="Center"/>
