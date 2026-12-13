@@ -149,7 +149,24 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
             await telegram.SendAsync(chatId, TelegramTexts.Get(lang, hasLink ? "staff_only" : "notconnected"));
             return;
         }
-        foreach (var c in connections) await SendDigestAsync(c, period);
+        // One chat can be linked to a school twice (a personal link of the director and a recipient link): one report for each school.
+        foreach (var c in connections.OrderBy(c => c.UserId == null).GroupBy(c => c.SchoolId).Select(g => g.First())) await SendDigestAsync(c, period);
+    }
+
+    /// <summary>
+    /// The weekly job: a recipient link of a chat that is also linked personally as the director of the same school would send the same
+    /// school report a second time - leave it out.
+    /// </summary>
+    public async Task<List<TelegramConnection>> WithoutDuplicateDigestsAsync(List<TelegramConnection> due)
+    {
+        var recipientChats = due.Where(c => c.UserId == null && c.ChatId != null).Select(c => c.ChatId).Distinct().ToList();
+        if (recipientChats.Count == 0) return due;
+        // the personal links of directors of these chats, due or not (the personal one may have got its report a minute ago)
+        var covered = (await db.TelegramConnections.AsNoTracking()
+                .Where(c => c.UserId != null && recipientChats.Contains(c.ChatId) && db.Users.Any(u => u.UserId == c.UserId && u.Role == UserRole.Director))
+                .Select(c => new { c.ChatId, c.SchoolId }).ToListAsync())
+            .Select(c => (c.ChatId, c.SchoolId)).ToHashSet();
+        return due.Where(c => c.UserId != null || !covered.Contains((c.ChatId, c.SchoolId))).ToList();
     }
 
     private async Task StopAsync(long chatId)

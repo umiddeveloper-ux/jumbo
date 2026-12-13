@@ -113,6 +113,7 @@ public class TelegramBackgroundService(IServiceScopeFactory scopes, TelegramClie
         var due = await db.TelegramConnections
             .Where(c => c.ChatId != null && (c.LastDigestAt == null || c.LastDigestAt < dueBefore))
             .ToListAsync(ct);
+        due = await bot.WithoutDuplicateDigestsAsync(due);
 
         foreach (var c in due)
         {
