@@ -1441,6 +1441,21 @@
   <data name="TC_Rename" xml:space="preserve">
     <value>Rename</value>
   </data>
+  <data name="TC_Curator" xml:space="preserve">
+    <value>Team curator (Telegram)</value>
+  </data>
+  <data name="TC_CuratorHint" xml:space="preserve">
+    <value>The curator sees the achievements and the latest exam results of this team in the Jumbo bot. Enter his Telegram id: he gets it from the bot with the /id command. Leave empty if there is no curator.</value>
+  </data>
+  <data name="TC_CuratorPlaceholder" xml:space="preserve">
+    <value>Telegram id of the curator</value>
+  </data>
+  <data name="TC_CuratorSaved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="TC_CuratorBad" xml:space="preserve">
+    <value>The Telegram id is a number (digits only).</value>
+  </data>
   <data name="TC_Save" xml:space="preserve">
     <value>Save</value>
   </data>

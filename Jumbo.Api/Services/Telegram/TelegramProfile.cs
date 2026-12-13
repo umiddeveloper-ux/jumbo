@@ -46,6 +46,9 @@ public static class TelegramProfile
         ["top"] = ["Рейтинг недели", "Haftalik reyting", "Weekly rating"],
         ["play"] = ["Открыть Jumbo", "Jumboni ochish", "Open Jumbo"],
         ["remind"] = ["Напоминания вкл/выкл", "Eslatmalarni yoqish/o'chirish", "Reminders on/off"],
+        ["class"] = ["Достижения учеников команды", "Jamoa o'quvchilarining yutuqlari", "Achievements of the team's pupils"],
+        ["children"] = ["Как дела у моих детей", "Farzandlarim ahvoli", "How my children are doing"],
+        ["awards"] = ["Награды детей", "Farzandlar mukofotlari", "Awards of my children"],
         ["lang"] = ["Язык сообщений", "Xabarlar tili", "Language"],
         ["stop"] = ["Отключить уведомления", "Bildirishnomalarni o'chirish", "Turn the notifications off"],
     };
@@ -56,6 +59,8 @@ public static class TelegramProfile
         ["director"] = ["team", "teachers", "pending", "exams", "examreport", "absent", "promo", "password", "report", "month", "lang", "stop"],
         ["recipient"] = ["report", "month", "lang", "stop"],
         ["pupil"] = ["me", "quiz", "goal", "top", "play", "remind", "lang", "stop"],
+        ["curator"] = ["class", "exams", "lang", "stop"],
+        ["parent"] = ["children", "awards", "lang", "stop"],
     };
 
     // The menu a connected chat sees (kind: teacher | director | recipient), in its language.
@@ -63,6 +68,15 @@ public static class TelegramProfile
     {
         var i = Math.Max(0, Array.IndexOf(TelegramTexts.Languages, lang));
         return Menus[Menus.ContainsKey(kind) ? kind : "recipient"].Select(c => (c, CommandTexts[c][i])).ToArray();
+    }
+
+    // A chat with several roles (e.g. a teacher who is a parent too): the commands of all of them, once each (lang and stop last).
+    public static (string Command, string Text)[] MenuFor(IEnumerable<string> kinds, string lang)
+    {
+        var i = Math.Max(0, Array.IndexOf(TelegramTexts.Languages, lang));
+        var commands = kinds.SelectMany(k => Menus[Menus.ContainsKey(k) ? k : "recipient"]).Distinct().ToList();
+        var tail = new[] { "lang", "stop" };
+        return commands.Where(c => !tail.Contains(c)).Concat(tail.Where(commands.Contains)).Select(c => (c, CommandTexts[c][i])).ToArray();
     }
 
     public static async Task SyncAsync(TelegramClient telegram, ILogger log)

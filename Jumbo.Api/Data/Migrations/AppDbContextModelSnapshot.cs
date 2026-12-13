@@ -1145,6 +1145,10 @@ namespace Jumbo.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<long?>("CuratorTelegramId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("curator_telegram_id");
+
                     b.Property<bool>("IsArchived")
                         .HasColumnType("boolean")
                         .HasColumnName("is_archived");
@@ -1165,6 +1169,9 @@ namespace Jumbo.Api.Data.Migrations
 
                     b.HasKey("ClassId")
                         .HasName("pk_school_classes");
+
+                    b.HasIndex("CuratorTelegramId")
+                        .HasDatabaseName("ix_school_classes_curator_telegram_id");
 
                     b.HasIndex("SchoolId")
                         .HasDatabaseName("ix_school_classes_school_id");
@@ -1537,6 +1544,70 @@ namespace Jumbo.Api.Data.Migrations
                         .HasDatabaseName("ix_telegram_connections_user_id");
 
                     b.ToTable("telegram_connections", (string)null);
+                });
+
+            modelBuilder.Entity("Jumbo.Shared.Entities.TelegramFollower", b =>
+                {
+                    b.Property<int>("TelegramFollowerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("telegram_follower_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("TelegramFollowerId"));
+
+                    b.Property<long>("ChatId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("chat_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Lang")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("lang");
+
+                    b.Property<DateTime?>("LastAwardAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_award_at");
+
+                    b.Property<DateTime?>("LastExamAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_exam_at");
+
+                    b.Property<bool>("NotifyOff")
+                        .HasColumnType("boolean")
+                        .HasColumnName("notify_off");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("TelegramName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("telegram_name");
+
+                    b.HasKey("TelegramFollowerId")
+                        .HasName("pk_telegram_followers");
+
+                    b.HasIndex("Phone")
+                        .HasDatabaseName("ix_telegram_followers_phone");
+
+                    b.HasIndex("ChatId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_telegram_followers_chat_id_kind");
+
+                    b.ToTable("telegram_followers", (string)null);
                 });
 
             modelBuilder.Entity("Jumbo.Shared.Entities.User", b =>

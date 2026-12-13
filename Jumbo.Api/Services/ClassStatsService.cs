@@ -60,6 +60,7 @@ public class ClassStatsService(AppDbContext db)
                 Name = c.Name,
                 IsArchived = c.IsArchived,
                 TeacherName = t is null ? null : $"{t.FirstName} {t.LastName}".Trim(),
+                CuratorTelegramId = c.CuratorTelegramId,
                 StudentCount = ids.Count,
                 PendingCount = pending.GetValueOrDefault(c.ClassId),
                 ActiveWeek = ids.Count(activeUsers.Contains),

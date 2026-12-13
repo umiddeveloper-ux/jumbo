@@ -67,6 +67,17 @@ else
             <p class="validation-message">@_error</p>
         }
 
+        @* the curator of the team: his Telegram id; he opens the bot, picks "Curator" and sees the achievements and the latest exams of the team *@
+        <section class="tc-card tc-curator">
+            <h2 class="tc-sub">🧑‍💼 @Loc["TC_Curator"]</h2>
+            <p class="tc-hint">@Loc["TC_CuratorHint"]</p>
+            <div class="tc-new-row">
+                <input class="lp-input" type="text" inputmode="numeric" maxlength="14" placeholder="@Loc["TC_CuratorPlaceholder"]" @bind="_curatorText" @bind:event="oninput" @onkeydown="OnCuratorKey" />
+                <button type="button" class="lp-btn lp-btn-sm" disabled="@_busy" @onclick="SaveCuratorAsync">@Loc["TC_Save"]</button>
+            </div>
+            @if (_curatorSaved) { <p class="tc-hint">✓ @Loc["TC_CuratorSaved"]</p> }
+        </section>
+
         @if (_pending.Count > 0)
         {
             <section class="tc-card tc-pending">
@@ -173,6 +184,8 @@ else
     private int _confirmRemove;
     private bool _editing, _confirmDelete;
     private string _editName = string.Empty;
+    private string _curatorText = string.Empty;
+    private bool _curatorSaved;
 
     protected override async Task OnInitializedAsync()
     {
@@ -191,6 +204,7 @@ else
     {
         var detail = await ApiClient.TeacherGetClassAsync(Id);
         _cls = detail?.Class;
+        _curatorText = _cls?.CuratorTelegramId?.ToString() ?? string.Empty;
         _students = detail?.Students ?? new();
         _pending = detail?.Pending ?? new();
     }
@@ -225,6 +239,35 @@ else
             _cls = await ApiClient.TeacherRenameClassAsync(Id, _editName.Trim()) ?? _cls;
             _editing = false;
             await LoadAsync();
+        });
+    }
+
+    private async Task OnCuratorKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await SaveCuratorAsync();
+    }
+
+    // The Telegram id: digits only (empty = no curator).
+    private async Task SaveCuratorAsync()
+    {
+        _curatorSaved = false;
+        var text = (_curatorText ?? string.Empty).Trim();
+        long? id = null;
+        if (text.Length > 0)
+        {
+            if (!long.TryParse(text, out var n) || n <= 0)
+            {
+                _error = Loc["TC_CuratorBad"];
+                return;
+            }
+            id = n;
+        }
+
+        await RunAsync(async () =>
+        {
+            _cls = await ApiClient.TeacherSetCuratorAsync(Id, id) ?? _cls;
+            _curatorText = _cls?.CuratorTelegramId?.ToString() ?? string.Empty;
+            _curatorSaved = true;
         });
     }
 

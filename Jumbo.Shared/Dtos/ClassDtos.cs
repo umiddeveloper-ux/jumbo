@@ -15,6 +15,12 @@ public class RenameClassRequest
     public string Name { get; set; } = null!;
 }
 
+// The Telegram id of the curator of the team (null = no curator).
+public class SetCuratorRequest
+{
+    public long? TelegramId { get; set; }
+}
+
 // The new password the teacher gives to a pupil who forgot theirs (shown once, never stored).
 public class ResetPasswordResponse
 {
@@ -55,6 +61,9 @@ public class ClassDto
     public string Name { get; set; } = null!;
     public bool IsArchived { get; set; }
     public string? TeacherName { get; set; }
+
+    // The Telegram id of the team's curator (see SchoolClass.CuratorTelegramId); null when there is none.
+    public long? CuratorTelegramId { get; set; }
 
     // Approved learners only.
     public int StudentCount { get; set; }

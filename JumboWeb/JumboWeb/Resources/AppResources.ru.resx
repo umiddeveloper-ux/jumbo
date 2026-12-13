@@ -1441,6 +1441,21 @@
   <data name="TC_Rename" xml:space="preserve">
     <value>Переименовать</value>
   </data>
+  <data name="TC_Curator" xml:space="preserve">
+    <value>Куратор команды (Telegram)</value>
+  </data>
+  <data name="TC_CuratorHint" xml:space="preserve">
+    <value>Куратор видит достижения и последние результаты экзаменов этой команды в боте Jumbo. Введите его Telegram ID: он получает его в боте командой /id. Оставьте пустым, если куратора нет.</value>
+  </data>
+  <data name="TC_CuratorPlaceholder" xml:space="preserve">
+    <value>Telegram ID куратора</value>
+  </data>
+  <data name="TC_CuratorSaved" xml:space="preserve">
+    <value>Сохранено.</value>
+  </data>
+  <data name="TC_CuratorBad" xml:space="preserve">
+    <value>Telegram ID — это число (только цифры).</value>
+  </data>
   <data name="TC_Save" xml:space="preserve">
     <value>Сохранить</value>
   </data>

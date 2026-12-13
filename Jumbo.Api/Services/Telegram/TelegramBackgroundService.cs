@@ -37,10 +37,23 @@ public class TelegramBackgroundService(IServiceScopeFactory scopes, TelegramClie
             catch (Exception ex) { log.LogWarning(ex, "Absent alert run failed"); }
             try { await SendExamSummariesOncePerDayAsync(ct); }
             catch (Exception ex) { log.LogWarning(ex, "Exam summary run failed"); }
+            try { await SendFollowerNotificationsAsync(ct); }
+            catch (Exception ex) { log.LogWarning(ex, "Parent notification run failed"); }
             try { await SendPupilRemindersOncePerDayAsync(ct); }
             catch (Exception ex) { log.LogWarning(ex, "Pupil reminder run failed"); }
             await Task.Delay(Tick, ct);
         }
+    }
+
+    // Parents hear about the new awards and exam results of their children: every 3 minutes.
+    private DateTime _followersNext;
+
+    private async Task SendFollowerNotificationsAsync(CancellationToken ct)
+    {
+        if (DateTime.UtcNow < _followersNext) return;
+        _followersNext = DateTime.UtcNow.AddMinutes(3);
+        using var scope = scopes.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<TelegramFollowerService>().SendParentNotificationsAsync(ct);
     }
 
     // Reminder for teachers about pupils who stopped practising: Monday to Saturday, from 16:00 app time, once a day.

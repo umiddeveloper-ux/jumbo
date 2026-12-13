@@ -49,8 +49,12 @@ public class AwardService(AppDbContext db)
     /// <summary>The frame of the avatar of each learner: the number (1..14) of the last "Book N: Completed" award they have earned; 0 (or missing) = no award yet, no frame.
     /// An award is stored on its English row, so the place of the row in the seed order is the number of the book.</summary>
     public async Task<Dictionary<int, int>> FrameBooksAsync(IReadOnlyCollection<int> userIds)
+        => (await BookAwardsAsync(userIds)).ToDictionary(x => x.Key, x => x.Value.Max());
+
+    /// <summary>The numbers (1..14) of the "Book N: Completed" awards each learner has earned (a learner without any is missing).</summary>
+    public async Task<Dictionary<int, List<int>>> BookAwardsAsync(IReadOnlyCollection<int> userIds)
     {
-        var result = new Dictionary<int, int>();
+        var result = new Dictionary<int, List<int>>();
         if (userIds.Count == 0) return result;
         var order = await db.Awards.AsNoTracking().Where(a => a.LanguageId == EnglishLanguageId).OrderBy(a => a.AwardId).Select(a => a.AwardId).ToListAsync();
         var bookOf = new Dictionary<int, int>();
@@ -59,7 +63,10 @@ public class AwardService(AppDbContext db)
         var ids = bookOf.Keys.ToList();
         var rows = await db.UserAwards.AsNoTracking().Where(ua => userIds.Contains(ua.UserId) && ids.Contains(ua.AwardsId)).Select(ua => new { ua.UserId, ua.AwardsId }).ToListAsync();
         foreach (var r in rows)
-            result[r.UserId] = Math.Max(result.GetValueOrDefault(r.UserId), bookOf[r.AwardsId]);
+        {
+            if (!result.TryGetValue(r.UserId, out var list)) result[r.UserId] = list = [];
+            list.Add(bookOf[r.AwardsId]);
+        }
         return result;
     }
 

@@ -12,7 +12,7 @@ namespace Jumbo.Api.Services.Telegram;
 
 // What the bot does: connects a chat to a school (/start <code>), sends the report on request (/report) and every
 // Monday (WeeklyDigest), switches the language (/lang) and disconnects (/stop).
-public class TelegramBotService(AppDbContext db, TelegramClient telegram, ReportService reports, ExamReportService examReports, ClassStatsService stats, TelegramNotifier notifier, TelegramPupilService pupils, PupilPasswordService passwords, PromoCodeService promo, IOptions<TelegramOptions> options, ILogger<TelegramBotService> log)
+public class TelegramBotService(AppDbContext db, TelegramClient telegram, ReportService reports, ExamReportService examReports, ClassStatsService stats, TelegramNotifier notifier, TelegramPupilService pupils, TelegramFollowerService followers, PupilPasswordService passwords, PromoCodeService promo, IOptions<TelegramOptions> options, ILogger<TelegramBotService> log)
 {
     private static readonly TimeSpan CodeLifetime = TimeSpan.FromDays(7);
     private readonly TelegramOptions _o = options.Value;
@@ -30,9 +30,18 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
 
         var chatId = chat.GetProperty("id").GetInt64();
         var text = Str(msg, "text")?.Trim();
+        var firstName = msg.TryGetProperty("from", out var from) ? Str(from, "first_name") : null;
+        var guess = TelegramFollowerService.GuessLang(from.ValueKind == JsonValueKind.Object ? Str(from, "language_code") : null);
+
+        // the contact button of the parent: the phone number of the sender
+        if (msg.TryGetProperty("contact", out var contact))
+        {
+            var fromId = from.ValueKind == JsonValueKind.Object && from.TryGetProperty("id", out var fid) && fid.ValueKind == JsonValueKind.Number ? fid.GetInt64() : (long?)null;
+            if (await followers.ContactAsync(chatId, fromId, contact, firstName, await LangOfAsync(chatId, guess))) await ApplyMenuAsync(chatId);
+            return;
+        }
         if (string.IsNullOrEmpty(text) || text[0] != '/') { await HelpAsync(chatId); return; }
 
-        var firstName = msg.TryGetProperty("from", out var from) ? Str(from, "first_name") : null;
         var parts = text.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var command = parts[0].ToLowerInvariant();
         var at = command.IndexOf('@');
@@ -41,7 +50,10 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
 
         switch (command)
         {
-            case "/start": await StartAsync(chatId, arg, firstName); break;
+            case "/start": await StartAsync(chatId, arg, firstName, guess); break;
+            case "/class": if (!await followers.ClassAsync(chatId)) await telegram.SendAsync(chatId, TelegramTexts.Get(await LangOfAsync(chatId, guess), "curator_only")); break;
+            case "/children": if (!await followers.ChildrenAsync(chatId)) await telegram.SendAsync(chatId, TelegramTexts.Get(await LangOfAsync(chatId, guess), "parent_only")); break;
+            case "/awards": if (!await followers.AwardsAsync(chatId)) await telegram.SendAsync(chatId, TelegramTexts.Get(await LangOfAsync(chatId, guess), "parent_only")); break;
             case "/report": await ReportAsync(chatId); break;
             case "/team": await TeamAsync(chatId); break;
             case "/pending": await PendingAsync(chatId); break;
@@ -65,12 +77,13 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
         }
     }
 
-    private async Task StartAsync(long chatId, string? code, string? firstName)
+    private async Task StartAsync(long chatId, string? code, string? firstName, string guess = "ru")
     {
-        var lang = await LangOfAsync(chatId);
+        var lang = await LangOfAsync(chatId, guess);
         if (string.IsNullOrWhiteSpace(code))
         {
-            await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "welcome"));
+            // no link: the person says who they are (teacher / director / pupil connect through a link of the site, a curator and a parent here)
+            await followers.AskRoleAsync(chatId, lang);
             return;
         }
 
@@ -143,12 +156,14 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
     {
         var lang = await LangOfAsync(chatId);
         var rows = await db.TelegramConnections.Where(c => c.ChatId == chatId).ToListAsync();
-        if (rows.Count == 0)
+        var followed = await db.TelegramFollowers.Where(f => f.ChatId == chatId).ToListAsync();
+        if (rows.Count == 0 && followed.Count == 0)
         {
             await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "notconnected"));
             return;
         }
         db.TelegramConnections.RemoveRange(rows);
+        db.TelegramFollowers.RemoveRange(followed);
         await db.SaveChangesAsync();
         await ApplyMenuAsync(chatId);
         await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "stopped"));
@@ -186,6 +201,16 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
             if (data == "play") { await telegram.AnswerCallbackAsync(info.CallbackId); await pupils.PlayAsync(info.ChatId); return; }
             if (data == "quiz") { await telegram.AnswerCallbackAsync(info.CallbackId); await pupils.QuizAsync(info.ChatId); return; }
         }
+        if (data is not null && data.StartsWith("role:") && cb.TryGetProperty("message", out var roleMsg))
+        {
+            if (id is not null) await telegram.AnswerCallbackAsync(id);
+            var roleChat = roleMsg.GetProperty("chat").GetProperty("id").GetInt64();
+            var from = cb.TryGetProperty("from", out var f) ? f : default;
+            var guess = TelegramFollowerService.GuessLang(from.ValueKind == JsonValueKind.Object ? Str(from, "language_code") : null);
+            var connected = await followers.RoleChosenAsync(roleChat, data[5..], from.ValueKind == JsonValueKind.Object ? Str(from, "first_name") : null, await LangOfAsync(roleChat, guess));
+            if (connected) await ApplyMenuAsync(roleChat);
+            return;
+        }
         if (data == "pm:new") { await PromoIssueAsync(cb, id); return; }
         if (data is not null && (data == "pw" || data.StartsWith("pwc:") || data.StartsWith("pwp:") || data.StartsWith("pwy:")))
         {
@@ -211,6 +236,7 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
         var chatId = msg.GetProperty("chat").GetProperty("id").GetInt64();
 
         await db.TelegramConnections.Where(c => c.ChatId == chatId).ExecuteUpdateAsync(s => s.SetProperty(c => c.Lang, lang));
+        await db.TelegramFollowers.Where(f => f.ChatId == chatId).ExecuteUpdateAsync(s => s.SetProperty(f => f.Lang, lang));
         await ApplyMenuAsync(chatId);
         await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "lang_set"));
     }
@@ -252,7 +278,12 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
     {
         var lang = await LangOfAsync(chatId);
         var me = await StaffOfChatAsync(chatId);
-        if (me is null) { await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "staff_only")); return; }
+        if (me is null)
+        {
+            if (await followers.CuratorExamsAsync(chatId)) return;          // a curator sees the latest exam of each pupil of his teams
+            await telegram.SendAsync(chatId, TelegramTexts.Get(lang, "staff_only"));
+            return;
+        }
 
         var built = await notifier.BuildExamSummaryAsync(lang, me, DateTime.UtcNow.AddDays(-7), CancellationToken.None);
         await telegram.SendAsync(chatId, built is null
@@ -600,22 +631,30 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
     public async Task ApplyMenuAsync(long chatId)
     {
         var rows = await db.TelegramConnections.AsNoTracking().Where(c => c.ChatId == chatId).ToListAsync();
-        if (rows.Count == 0) { await telegram.DeleteChatCommandsAsync(chatId); return; }
+        var followed = await followers.KindsOfAsync(chatId);
+        if (rows.Count == 0 && followed.Count == 0) { await telegram.DeleteChatCommandsAsync(chatId); return; }
 
-        var kind = "recipient";
-        var personal = rows.FirstOrDefault(c => c.UserId != null);
-        if (personal is not null)
+        var kinds = new List<string>();
+        if (rows.Count > 0)
         {
-            var role = await db.Users.AsNoTracking().Where(u => u.UserId == personal.UserId).Select(u => u.Role).SingleOrDefaultAsync();
-            kind = role == UserRole.Director ? "director" : role == UserRole.Teacher ? "teacher" : role == UserRole.Learner ? "pupil" : "recipient";
+            var kind = "recipient";
+            var personal = rows.FirstOrDefault(c => c.UserId != null);
+            if (personal is not null)
+            {
+                var role = await db.Users.AsNoTracking().Where(u => u.UserId == personal.UserId).Select(u => u.Role).SingleOrDefaultAsync();
+                kind = role == UserRole.Director ? "director" : role == UserRole.Teacher ? "teacher" : role == UserRole.Learner ? "pupil" : "recipient";
+            }
+            kinds.Add(kind);
         }
-        await telegram.SetChatCommandsAsync(chatId, TelegramProfile.MenuFor(kind, rows[0].Lang));
+        kinds.AddRange(followed);
+        await telegram.SetChatCommandsAsync(chatId, TelegramProfile.MenuFor(kinds, rows.Count > 0 ? rows[0].Lang : await followers.LangOfAsync(chatId) ?? "ru"));
     }
 
     // At start: chats connected before this feature get their menu too.
     public async Task SyncAllMenusAsync()
     {
-        var chats = await db.TelegramConnections.AsNoTracking().Where(c => c.ChatId != null).Select(c => c.ChatId!.Value).Distinct().ToListAsync();
+        var chats = (await db.TelegramConnections.AsNoTracking().Where(c => c.ChatId != null).Select(c => c.ChatId!.Value).ToListAsync())
+            .Concat(await db.TelegramFollowers.AsNoTracking().Select(f => f.ChatId).ToListAsync()).Distinct().ToList();
         foreach (var chat in chats)
         {
             await ApplyMenuAsync(chat);
@@ -693,8 +732,10 @@ public class TelegramBotService(AppDbContext db, TelegramClient telegram, Report
     }
 
     // ── helpers ─────────────────────────────────────────────────────────────
-    private async Task<string> LangOfAsync(long chatId) =>
-        await db.TelegramConnections.AsNoTracking().Where(c => c.ChatId == chatId).Select(c => c.Lang).FirstOrDefaultAsync() ?? "ru";
+    // The language of the chat: its connection, else its follower row, else the guess from the language of the Telegram app.
+    private async Task<string> LangOfAsync(long chatId, string guess = "ru") =>
+        await db.TelegramConnections.AsNoTracking().Where(c => c.ChatId == chatId).Select(c => c.Lang).FirstOrDefaultAsync()
+        ?? await followers.LangOfAsync(chatId) ?? guess;
 
     private static string Esc(string s) => WebUtility.HtmlEncode(s);
 

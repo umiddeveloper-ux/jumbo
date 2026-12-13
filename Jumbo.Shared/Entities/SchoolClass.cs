@@ -18,5 +18,9 @@ public class SchoolClass
     // Archived teams keep their history but are no longer offered in the picker.
     public bool IsArchived { get; set; }
 
+    // The Telegram id of the team's curator (set by the teacher). The curator opens the bot, picks the role "Curator" and sees the
+    // achievements and the latest exam data of the team; the bot knows him by the id of his chat.
+    public long? CuratorTelegramId { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

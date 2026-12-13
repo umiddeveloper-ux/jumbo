@@ -1441,6 +1441,21 @@
   <data name="TC_Rename" xml:space="preserve">
     <value>Yeniden adlandır</value>
   </data>
+  <data name="TC_Curator" xml:space="preserve">
+    <value>Takım danışmanı (Telegram)</value>
+  </data>
+  <data name="TC_CuratorHint" xml:space="preserve">
+    <value>Danışman, bu takımın başarılarını ve son sınav sonuçlarını Jumbo botunda görür. Telegram kimliğini girin: bunu botta /id komutuyla öğrenir. Danışman yoksa boş bırakın.</value>
+  </data>
+  <data name="TC_CuratorPlaceholder" xml:space="preserve">
+    <value>Danışmanın Telegram kimliği</value>
+  </data>
+  <data name="TC_CuratorSaved" xml:space="preserve">
+    <value>Kaydedildi.</value>
+  </data>
+  <data name="TC_CuratorBad" xml:space="preserve">
+    <value>Telegram kimliği bir sayıdır (yalnızca rakamlar).</value>
+  </data>
   <data name="TC_Save" xml:space="preserve">
     <value>Kaydet</value>
   </data>

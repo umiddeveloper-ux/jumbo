@@ -52,6 +52,7 @@ builder.Services.AddScoped<TelegramNotifier>();
 builder.Services.AddScoped<WebLinkService>();
 builder.Services.AddScoped<LearnerStatsService>();
 builder.Services.AddScoped<TelegramPupilService>();
+builder.Services.AddScoped<TelegramFollowerService>();
 builder.Services.AddScoped<TelegramBotService>();
 builder.Services.AddHostedService<TelegramBackgroundService>();
 

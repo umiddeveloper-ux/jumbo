@@ -12,6 +12,7 @@ public class SchoolClassConfiguration : IEntityTypeConfiguration<SchoolClass>
         builder.Property(x => x.Name).HasMaxLength(60);
         builder.HasIndex(x => x.TeacherId);
         builder.HasIndex(x => x.SchoolId);
+        builder.HasIndex(x => x.CuratorTelegramId);
 
         builder.HasOne<School>()
             .WithMany()

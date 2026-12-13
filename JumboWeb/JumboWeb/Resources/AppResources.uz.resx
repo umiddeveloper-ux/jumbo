@@ -1372,6 +1372,21 @@
   <data name="TC_Rename" xml:space="preserve">
     <value>Nomini o'zgartirish</value>
   </data>
+  <data name="TC_Curator" xml:space="preserve">
+    <value>Jamoa kuratori (Telegram)</value>
+  </data>
+  <data name="TC_CuratorHint" xml:space="preserve">
+    <value>Kurator Jumbo botida shu jamoaning yutuqlari va oxirgi imtihon natijalarini ko‘radi. Uning Telegram ID raqamini kiriting: uni botda /id buyrug‘i bilan oladi. Kurator bo‘lmasa, bo‘sh qoldiring.</value>
+  </data>
+  <data name="TC_CuratorPlaceholder" xml:space="preserve">
+    <value>Kuratorning Telegram ID raqami</value>
+  </data>
+  <data name="TC_CuratorSaved" xml:space="preserve">
+    <value>Saqlandi.</value>
+  </data>
+  <data name="TC_CuratorBad" xml:space="preserve">
+    <value>Telegram ID — raqam (faqat raqamlar).</value>
+  </data>
   <data name="TC_Save" xml:space="preserve">
     <value>Saqlash</value>
   </data>

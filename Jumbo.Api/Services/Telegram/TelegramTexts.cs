@@ -175,6 +175,100 @@ public static class TelegramTexts
             "Jamoalar bo'yicha imtihon hisoboti (o'quvchilar ismlari bilan):",
             "Exam report by team (with pupil names):"],
         ["digest_empty"] = ["Пока в командах нет подтверждённых учеников.", "Hozircha jamoalarda tasdiqlangan o'quvchilar yo'q.", "There are no approved pupils in the teams yet."],
+        // ── the choice of the role at /start, curators and parents ──
+        ["role_ask"] = [
+            "Здравствуйте! Я бот Jumbo. 🐘\n\nКто вы? Выберите роль:",
+            "Assalomu alaykum! Men Jumbo botiman. 🐘\n\nSiz kimsiz? Rolni tanlang:",
+            "Hello! I am the Jumbo bot. 🐘\n\nWho are you? Choose your role:"],
+        ["btn_role_teacher"] = ["👩‍🏫 Учитель", "👩‍🏫 O'qituvchi", "👩‍🏫 Teacher"],
+        ["btn_role_director"] = ["🏫 Директор", "🏫 Direktor", "🏫 Director"],
+        ["btn_role_pupil"] = ["🎒 Ученик", "🎒 O'quvchi", "🎒 Pupil"],
+        ["btn_role_curator"] = ["🧑‍💼 Куратор", "🧑‍💼 Kurator", "🧑‍💼 Curator"],
+        ["btn_role_parent"] = ["👪 Родитель", "👪 Ota-ona", "👪 Parent"],
+        ["howto_teacher"] = [
+            "👩‍🏫 <b>Учитель</b>\n\nОткройте на сайте jumbo.uz кабинет учителя → раздел «Telegram» → «Подключить мой Telegram». Нажмите на полученную ссылку и кнопку «Старт» — я пришлю заявки учеников и отчёты.",
+            "👩‍🏫 <b>O'qituvchi</b>\n\njumbo.uz saytida o'qituvchi kabineti → «Telegram» bo'limi → «Telegramimni ulash». Hosil bo'lgan havolani bosing va «Start» tugmasini bosing — men o'quvchilar arizalari va hisobotlarni yuboraman.",
+            "👩‍🏫 <b>Teacher</b>\n\nOpen the teacher cabinet on jumbo.uz → the “Telegram” section → “Connect my Telegram”. Tap the link you get and press “Start” — I will send you pupil requests and reports."],
+        ["howto_director"] = [
+            "🏫 <b>Директор</b>\n\nОткройте на сайте jumbo.uz кабинет → раздел «Telegram» → «Подключить мой Telegram». Нажмите на полученную ссылку и кнопку «Старт» — каждый понедельник я буду присылать сводку по школе.",
+            "🏫 <b>Direktor</b>\n\njumbo.uz saytida kabinet → «Telegram» bo'limi → «Telegramimni ulash». Hosil bo'lgan havolani bosing va «Start» tugmasini bosing — har dushanba maktab bo'yicha hisobot yuboraman.",
+            "🏫 <b>Director</b>\n\nOpen the cabinet on jumbo.uz → the “Telegram” section → “Connect my Telegram”. Tap the link you get and press “Start” — every Monday I will send the school summary."],
+        ["howto_pupil"] = [
+            "🎒 <b>Ученик</b>\n\nОткройте на сайте jumbo.uz (или в приложении) Настройки → «Telegram-бот» → «Подключить бота». Нажмите на ссылку и «Старт» — я напомню позаниматься и сыграю с вами в мини-викторину.",
+            "🎒 <b>O'quvchi</b>\n\njumbo.uz saytida (yoki ilovada) Sozlamalar → «Telegram-bot» → «Botni ulash». Havolani bosing va «Start» tugmasini bosing — mashq qilishni eslataman va mini-viktorina o'ynaymiz.",
+            "🎒 <b>Pupil</b>\n\nOpen Settings on jumbo.uz (or in the app) → “Telegram bot” → “Connect the bot”. Tap the link and press “Start” — I will remind you to practise and play a mini quiz with you."],
+        ["curator_none"] = [
+            "🧑‍💼 <b>Куратор</b>\n\nВаш Telegram ID: <code>{0}</code>\n\nОн пока не указан ни в одной команде. Передайте этот номер учителю: он вводит его на странице своей команды на jumbo.uz («Куратор команды»). Потом нажмите /start и выберите «Куратор» ещё раз.",
+            "🧑‍💼 <b>Kurator</b>\n\nSizning Telegram ID raqamingiz: <code>{0}</code>\n\nU hali birorta jamoada ko'rsatilmagan. Bu raqamni o'qituvchiga bering: u jumbo.uz saytida jamoa sahifasida («Jamoa kuratori») kiritadi. Keyin /start ni bosib, yana «Kurator» ni tanlang.",
+            "🧑‍💼 <b>Curator</b>\n\nYour Telegram ID: <code>{0}</code>\n\nIt is not set in any team yet. Give this number to the teacher: they enter it on the team page on jumbo.uz (“Team curator”). Then press /start and choose “Curator” again."],
+        ["curator_ok"] = [
+            "✅ Готово! Вы подключены как куратор.\n\nВаши команды: {0}.\n\n/class — достижения учеников\n/exams — последние данные экзаменов\n/stop — отключиться",
+            "✅ Tayyor! Siz kurator sifatida ulandingiz.\n\nJamoalaringiz: {0}.\n\n/class — o'quvchilar yutuqlari\n/exams — oxirgi imtihon natijalari\n/stop — uzish",
+            "✅ Done! You are connected as a curator.\n\nYour teams: {0}.\n\n/class — achievements of the pupils\n/exams — the latest exam data\n/stop — disconnect"],
+        ["curator_only"] = [
+            "Эта команда для кураторов. Нажмите /start и выберите роль «Куратор» (ваш Telegram ID должен быть указан в команде).",
+            "Bu buyruq kuratorlar uchun. /start ni bosib, «Kurator» rolini tanlang (Telegram ID raqamingiz jamoada ko'rsatilgan bo'lishi kerak).",
+            "This command is for curators. Press /start and choose the role “Curator” (your Telegram ID must be set in the team)."],
+        ["curator_lost"] = [
+            "Ваш Telegram ID больше не указан ни в одной команде. Обратитесь к учителю.",
+            "Telegram ID raqamingiz endi hech bir jamoada ko'rsatilmagan. O'qituvchiga murojaat qiling.",
+            "Your Telegram ID is not set in any team any more. Ask the teacher."],
+        ["curator_legend"] = [
+            "📖 книга сейчас · 🏆 пройдено книг · 🔥 дней подряд · 💎 JO",
+            "📖 hozirgi kitob · 🏆 tugatilgan kitoblar · 🔥 ketma-ket kunlar · 💎 JO",
+            "📖 current book · 🏆 books completed · 🔥 days in a row · 💎 JO"],
+        ["curator_class_title"] = ["👥 <b>{0}</b> — учеников: {1}", "👥 <b>{0}</b> — o'quvchilar: {1}", "👥 <b>{0}</b> — pupils: {1}"],
+        ["curator_pupil_line"] = ["• <b>{0}</b> — 📖 {1} · 🏆 {2} · 🔥 {3} · 💎 {4}", "• <b>{0}</b> — 📖 {1} · 🏆 {2} · 🔥 {3} · 💎 {4}", "• <b>{0}</b> — 📖 {1} · 🏆 {2} · 🔥 {3} · 💎 {4}"],
+        ["curator_no_pupils"] = [
+            "В команде «{0}» пока нет подтверждённых учеников.",
+            "«{0}» jamoasida hozircha tasdiqlangan o'quvchilar yo'q.",
+            "The team “{0}” has no approved pupils yet."],
+        ["curator_exam_title"] = ["📝 <b>{0}</b> — последний экзамен каждого ученика", "📝 <b>{0}</b> — har bir o'quvchining oxirgi imtihoni", "📝 <b>{0}</b> — the latest exam of each pupil"],
+        ["curator_exam_line"] = ["• <b>{0}</b> — {1}% · {2}", "• <b>{0}</b> — {1}% · {2}", "• <b>{0}</b> — {1}% · {2}"],
+        ["curator_exam_without"] = ["Без экзамена: {0}", "Imtihonsiz: {0}", "No exam yet: {0}"],
+        ["curator_exam_none"] = [
+            "В команде «{0}» пока нет результатов экзаменов.",
+            "«{0}» jamoasida hozircha imtihon natijalari yo'q.",
+            "The team “{0}” has no exam results yet."],
+        ["btn_share_phone"] = ["📱 Поделиться номером", "📱 Raqamni ulashish", "📱 Share my number"],
+        ["parent_ask"] = [
+            "👪 <b>Родитель</b>\n\nЧтобы найти ваших детей, нажмите кнопку «Поделиться номером» внизу. Я сравню ваш номер с номером телефона, который указан при регистрации ученика на jumbo.uz.",
+            "👪 <b>Ota-ona</b>\n\nFarzandlaringizni topish uchun pastdagi «Raqamni ulashish» tugmasini bosing. Men raqamingizni jumbo.uz saytida o'quvchi ro'yxatdan o'tganda ko'rsatilgan telefon raqami bilan solishtiraman.",
+            "👪 <b>Parent</b>\n\nTo find your children, press the “Share my number” button below. I will compare your number with the phone number given when the pupil registered on jumbo.uz."],
+        ["parent_wrong_contact"] = [
+            "Отправьте, пожалуйста, свой собственный номер — кнопкой «Поделиться номером».",
+            "Iltimos, o'zingizning raqamingizni «Raqamni ulashish» tugmasi bilan yuboring.",
+            "Please send your own number with the “Share my number” button."],
+        ["parent_none"] = [
+            "Ученики с этим номером не найдены. Номер телефона должен быть указан в профиле ученика на jumbo.uz (Настройки → Профиль). Когда его добавят, нажмите /start и выберите «Родитель» ещё раз.",
+            "Bu raqam bilan o'quvchilar topilmadi. Telefon raqami o'quvchi profilida jumbo.uz saytida ko'rsatilgan bo'lishi kerak (Sozlamalar → Profil). Qo'shilgach, /start ni bosib, yana «Ota-ona» ni tanlang.",
+            "No pupils with this number were found. The phone number must be set in the pupil's profile on jumbo.uz (Settings → Profile). When it is added, press /start and choose “Parent” again."],
+        ["parent_ok"] = [
+            "✅ Готово! Найдено детей: {0}.\n\nЯ буду присылать сообщения о новых наградах и результатах экзаменов.\n\n/children — как у них дела\n/awards — награды\n/stop — отключиться",
+            "✅ Tayyor! Topilgan farzandlar: {0}.\n\nYangi mukofotlar va imtihon natijalari haqida xabar yuboraman.\n\n/children — ahvoli\n/awards — mukofotlar\n/stop — uzish",
+            "✅ Done! Children found: {0}.\n\nI will send you a message about new awards and exam results.\n\n/children — how they are doing\n/awards — awards\n/stop — disconnect"],
+        ["parent_only"] = [
+            "Эта команда для родителей. Нажмите /start и выберите роль «Родитель».",
+            "Bu buyruq ota-onalar uchun. /start ni bosib, «Ota-ona» rolini tanlang.",
+            "This command is for parents. Press /start and choose the role “Parent”."],
+        ["parent_nochildren_now"] = [
+            "Сейчас по вашему номеру нет учеников. Проверьте номер телефона в профиле ученика на jumbo.uz.",
+            "Hozir raqamingiz bo'yicha o'quvchilar yo'q. jumbo.uz saytida o'quvchi profilidagi telefon raqamini tekshiring.",
+            "There are no pupils with your number right now. Check the phone number in the pupil's profile on jumbo.uz."],
+        ["child_card"] = [
+            "👤 <b>{0}</b>{1}\n📖 Сейчас: книга {2}\n🏆 Пройдено книг: {3}\n🔥 Дней подряд: {4}\n📅 Слов за неделю: {5}\n📝 Последний экзамен: {6}",
+            "👤 <b>{0}</b>{1}\n📖 Hozir: {2}-kitob\n🏆 Tugatilgan kitoblar: {3}\n🔥 Ketma-ket kunlar: {4}\n📅 Haftalik so'zlar: {5}\n📝 Oxirgi imtihon: {6}",
+            "👤 <b>{0}</b>{1}\n📖 Now: book {2}\n🏆 Books completed: {3}\n🔥 Days in a row: {4}\n📅 Words this week: {5}\n📝 Latest exam: {6}"],
+        ["child_awards_title"] = ["🏆 <b>Награды: {0}</b>", "🏆 <b>Mukofotlar: {0}</b>", "🏆 <b>Awards: {0}</b>"],
+        ["child_awards_none"] = ["Наград пока нет.", "Hozircha mukofotlar yo'q.", "No awards yet."],
+        ["parent_award"] = [
+            "🏆 <b>{0}</b> получает награду: «{1}»! Поздравляем!",
+            "🏆 <b>{0}</b> mukofot oldi: «{1}»! Tabriklaymiz!",
+            "🏆 <b>{0}</b> earned an award: “{1}”! Congratulations!"],
+        ["parent_exam"] = [
+            "📝 <b>{0}</b> сдал(а) экзамен: {1}% ({2} из {3}), книга {4}.",
+            "📝 <b>{0}</b> imtihon topshirdi: {1}% ({2} / {3}), {4}-kitob.",
+            "📝 <b>{0}</b> took an exam: {1}% ({2} of {3}), book {4}."],
     };
 
     public static string Get(string lang, string key, params object[] args)

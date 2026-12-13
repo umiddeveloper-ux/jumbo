@@ -147,6 +147,22 @@ public class TeacherController(AppDbContext db, ICurrentUserService currentUser,
         return (await stats.GetClassesAsync([cls]))[0];
     }
 
+    // The curator of the team: his Telegram id (the number the bot shows him with /id). Empty = no curator. The curator opens the bot, picks the role
+    // "Curator" and sees the achievements and the latest exam data of the team.
+    [HttpPut("classes/{id:int}/curator")]
+    public async Task<ActionResult<ClassDto>> SetCurator(int id, SetCuratorRequest request)
+    {
+        var cls = await FindOwnedAsync(id, track: true);
+        if (cls is null) return NotFound();
+
+        if (request.TelegramId is { } t && (t <= 0 || t > 9_999_999_999_999))      // ids of people are positive numbers (groups are negative)
+            return BadRequest(new { error = "BAD_TELEGRAM_ID" });
+
+        cls.CuratorTelegramId = request.TelegramId;
+        await db.SaveChangesAsync();
+        return (await stats.GetClassesAsync([cls]))[0];
+    }
+
     // Deleting a team is for good: its members lose the team and the institution (as in "remove from the team"), and the exam results
     // they took in it stay in the database but belong to no team any more (so they are gone from the reports).
     [HttpDelete("classes/{id:int}")]
