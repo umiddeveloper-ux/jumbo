@@ -36,7 +36,7 @@ namespace Jumbo
             builder
                 .UseMauiApp<App>()
                 .UseMauiCommunityToolkit()
-                .UseMauiCommunityToolkitMediaElement()
+                .UseMauiCommunityToolkitMediaElement(isAndroidForegroundServiceEnabled: false)
                 .ConfigureSyncfusionToolkit()
                 .UseBarcodeReader()
                 .ConfigureMauiHandlers(handlers =>
