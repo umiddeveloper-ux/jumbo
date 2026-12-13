@@ -63,40 +63,12 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     public async Task The_level_test_editor_is_for_the_admin_only(UserRole role, HttpStatusCode expected)
     {
         var (client, _, _, _) = await api.NewUserAsync(role);
-        Assert.Equal(expected, (await client.GetAsync("/api/admin/placement/questions")).StatusCode);
+        Assert.Equal(expected, (await client.GetAsync("/api/admin/cefr")).StatusCode);
     }
 
     [Fact]
     public async Task The_level_test_editor_without_a_token_is_401()
-        => Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().GetAsync("/api/admin/placement/questions")).StatusCode);
-
-    [Theory]
-    [InlineData("A1")]
-    [InlineData("A2")]
-    [InlineData("B1")]
-    [InlineData("B2")]
-    [InlineData("b2")]
-    public async Task A_level_test_block_is_open_to_visitors_and_every_answer_points_to_an_option(string level)
-    {
-        var block = await api.CreateClient().GetFromJsonAsync<PlacementBlockDto>($"/api/placement/block/{level}");
-        Assert.NotNull(block);
-        Assert.Equal(level.ToUpperInvariant(), block.Level);
-        Assert.NotEmpty(block.Questions);
-        Assert.All(block.Questions, q =>
-        {
-            Assert.InRange(q.Answer, 0, q.Options.Count - 1);
-            Assert.Equal(q.Options.Count, q.Options.Distinct().Count());       // no option twice
-            Assert.Contains(q.Skill, PlacementSkill.All);
-        });
-        Assert.Equal(block.Questions.Count, block.Questions.Select(q => q.Id).Distinct().Count());
-        // the reading questions carry their text, the listening ones what is said
-        Assert.All(block.Questions.Where(q => q.Skill == PlacementSkill.Reading), q => Assert.False(string.IsNullOrWhiteSpace(q.Passage)));
-        Assert.All(block.Questions.Where(q => q.Skill == PlacementSkill.Listening), q => Assert.NotEmpty(q.Audio));
-    }
-
-    [Fact]
-    public async Task An_unknown_level_is_404()
-        => Assert.Equal(HttpStatusCode.NotFound, (await api.CreateClient().GetAsync("/api/placement/block/C2")).StatusCode);
+        => Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().GetAsync("/api/admin/cefr")).StatusCode);
 
     // The check that opens a book plays "Build the phrase" over the previous book: only words with an example of two words or more come back.
     [Fact]
@@ -123,36 +95,6 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
         {
             await db.Words.Where(w => ids.Contains(w.WordId)).ExecuteUpdateAsync(s => s.SetProperty(w => w.Example, (string?)null));
         }
-    }
-
-    [Fact]
-    public async Task A_missing_recording_is_404()
-        => Assert.Equal(HttpStatusCode.NotFound, (await api.CreateClient().GetAsync("/api/placement/audio/2000000000")).StatusCode);
-
-    [Fact]
-    public async Task The_admin_can_upload_a_recording_and_the_visitor_can_play_it()
-    {
-        var (admin, _, _, _) = await api.NewUserAsync(UserRole.Admin);
-        var questions = await admin.GetFromJsonAsync<List<PlacementAdminQuestionDto>>("/api/admin/placement/questions");
-        var listening = questions!.First(q => q.Skill == PlacementSkill.Listening);
-
-        // a tiny valid WAV header is enough: the server checks the bytes, not the name
-        var wav = new byte[] { 0x52, 0x49, 0x46, 0x46, 0x24, 0, 0, 0, 0x57, 0x41, 0x56, 0x45, 0x66, 0x6d, 0x74, 0x20, 16, 0, 0, 0, 1, 0, 1, 0, 0x44, 0xac, 0, 0, 0x88, 0x58, 1, 0, 2, 0, 16, 0, 0x64, 0x61, 0x74, 0x61, 0, 0, 0, 0 };
-        var put = new ByteArrayContent(wav);
-        put.Headers.ContentType = new("application/octet-stream");
-        var upload = await admin.PutAsync($"/api/admin/placement/questions/{listening.Id}/audio", put);
-        Assert.True(upload.IsSuccessStatusCode, await upload.Content.ReadAsStringAsync());
-
-        var played = await api.CreateClient().GetAsync($"/api/placement/audio/{listening.Id}");
-        Assert.Equal(HttpStatusCode.OK, played.StatusCode);
-        Assert.Equal(wav, await played.Content.ReadAsByteArrayAsync());
-
-        // not a sound: refused
-        var bad = new ByteArrayContent("this is a text file"u8.ToArray());
-        bad.Headers.ContentType = new("application/octet-stream");
-        Assert.Equal(HttpStatusCode.BadRequest, (await admin.PutAsync($"/api/admin/placement/questions/{listening.Id}/audio", bad)).StatusCode);
-
-        Assert.True((await admin.DeleteAsync($"/api/admin/placement/questions/{listening.Id}/audio")).IsSuccessStatusCode);
     }
 
     [Fact]

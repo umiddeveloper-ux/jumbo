@@ -3,38 +3,28 @@ using Jumbo.Shared;
 namespace JumboWeb.Services;
 
 /// <summary>
-/// The answers of the last level test ("Test my level"), kept for the page of results (Scoped: one instance per connection).
+/// The last level test (CEFR) the learner took: the test, his answers and the result, kept for the page of results (Scoped: one instance per connection).
 /// </summary>
 public class TestLevelStateService
 {
-    public List<PlacementAnswer> Answers { get; private set; } = new();
-    public List<double> Shares { get; private set; } = new();
+    public CefrTestDto? Test { get; private set; }
+    public Dictionary<int, CefrAnswer> Answers { get; private set; } = new();
+
+    // The right answers in each of the 5 parts and in all.
+    public int[] Parts { get; private set; } = [];
+    public int Score => Parts.Sum();
     public PlacementResult? Result { get; private set; }
 
-    // shares: the share of right answers in each block that was taken (A1, then A2, B1, B2 as far as the learner got).
-    public void SetResults(List<PlacementAnswer> answers, List<double> shares)
+    public void SetResults(CefrTestDto test, Dictionary<int, CefrAnswer> answers)
     {
+        Test = test;
         Answers = answers;
-        Shares = shares;
-        Result = PlacementScoring.Evaluate(shares);
+        Parts = test.Parts.Select(p => p.Questions.Count(q => Cefr.IsRight(q, answers.GetValueOrDefault(q.Number)))).ToArray();
+        Result = Cefr.Evaluate(Score);
     }
 
-    // The share of right answers (0..1) in one skill over all the blocks taken; null when the skill had no questions.
-    public double? Share(string skill)
-    {
-        var of = Answers.Where(a => a.Question.Skill == skill).ToList();
-        return of.Count == 0 ? null : of.Count(a => a.IsCorrect) / (double)of.Count;
-    }
-
-    public List<PlacementAnswer> Mistakes => Answers.Where(a => !a.IsCorrect).ToList();
-}
-
-public class PlacementAnswer
-{
-    public PlacementQuestionDto Question { get; set; } = null!;
-
-    // The index of the chosen option (-1: nothing chosen).
-    public int Selected { get; set; } = -1;
-
-    public bool IsCorrect => Selected == Question.Answer;
+    // The questions that were not answered right, with what the learner gave.
+    public List<(CefrPartDto Part, CefrQuestionDto Question, CefrAnswer? Given)> Mistakes =>
+        Test is null ? [] : Test.Parts.SelectMany(p => p.Questions.Select(q => (p, q, Answers.GetValueOrDefault(q.Number))))
+            .Where(x => !Cefr.IsRight(x.q, x.Item3)).ToList();
 }

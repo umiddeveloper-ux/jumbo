@@ -38,7 +38,7 @@
 
   <ItemGroup>
     <!-- The first set of the level test questions travels inside the API (the database holds the questions afterwards). -->
-    <EmbeddedResource Include="Data\PlacementQuestions.json" LogicalName="placement-questions.json" />
+    <EmbeddedResource Include="Data\CefrTests.json" LogicalName="cefr-tests.json" />
     <EmbeddedResource Include="Data\WordSynonymsEnglish.txt" LogicalName="word-synonyms-en.txt" />
   </ItemGroup>
 

@@ -18,6 +18,11 @@ public class PlacementAttempt
 
     public int RecommendedBook { get; set; }
 
+    // The test of 35 questions in 5 parts (Jumbo.Shared.Cefr): the right answers in all (0..35) and in each part ("4,6,3,7,2"). Attempts made with the
+    // old test of blocks (before 2026-12-13) have no score: they have the shares below.
+    public int? Score { get; set; }
+    public string? PartScores { get; set; }
+
     // The share of right answers (0..1) in each block; null for a block that was not taken (the next block follows only after a good one).
     public double? ShareA1 { get; set; }
     public double? ShareA2 { get; set; }

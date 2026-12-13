@@ -1898,7 +1898,7 @@
     <value>⏱ Her kelime için süreyi öğretmen belirler. Süre dolunca cevap yanlış sayılır. Sayfadan çıkma: sınav bozulur.</value>
   </data>
   <data name="Placement_Title" xml:space="preserve"><value>Seviyeni öğren</value></data>
-  <data name="Placement_Intro" xml:space="preserve"><value>Kısa bir İngilizce testi: 15 ila 25 dakika, kayıt gerekmez. Kolay sorularla başlar ve yalnızca iyi gittiğin sürece daha zorlarına geçer. Sonunda seviyeni (A1'den B2'ye kadar) ve hangi Jumbo kitabıyla başlaman gerektiğini görürsün.</value></data>
+  <data name="Placement_Intro" xml:space="preserve"><value>CEFR sınavı biçiminde bir İngilizce testi: 5 bölümde 35 soru, yalnızca okuma. Yaklaşık 40 dakika sürer, kayıt gerekmez. Sonunda seviyeni ve hangi kitapla başlayacağını göreceksin.</value></data>
   <data name="Placement_Parts" xml:space="preserve"><value>Testte neler var</value></data>
   <data name="Placement_PartVocab" xml:space="preserve"><value>Kelimeler: resimde ne var</value></data>
   <data name="Placement_PartGrammar" xml:space="preserve"><value>Dil bilgisi: doğru kelimeyi seç</value></data>
@@ -1953,7 +1953,7 @@
   <data name="Placement_Stage_b2plus_Title" xml:space="preserve"><value>B2: güçlü</value></data>
   <data name="Placement_Stage_b2plus_Text" xml:space="preserve"><value>B2 sorularını kendinden emin yanıtladın. Kitaplarımız B1'de bitiyor, bu yüzden 10. kitabı tekrar ve henüz bilmediğin kelimeler için kullan.</value></data>
   <data name="Placement_Do_vocabularytext" xml:space="preserve"><value>Anlama uyan kelimeyi seç.</value></data>
-  <data name="Placement_HowTo" xml:space="preserve"><value>Her soruda TEK bir cevap seç ve “İleri”ye bas. Süre sınırı yok, bilmediğin bir soruda en uygun görünen cevabı seç.</value></data>
+  <data name="Placement_HowTo" xml:space="preserve"><value>Bir bölümün sorularını yanıtla, sonra “Sonraki bölüm”e bas. İstediğin bölüme geri dönebilirsin. Süre sınırı yok; cevabı bilmiyorsan en uygun görüneni seç.</value></data>
   <data name="Admin_TabPlacement" xml:space="preserve"><value>Seviye testi</value></data>
   <data name="PQ_Hint" xml:space="preserve"><value>"Seviyeni öğren" testinin soruları: bak, düzenle, yenisini ekle, belirsiz olanı kapat ve dinleme soruları için kayıtlı ses yükle. Değişiklikler hemen geçerli olur. Resimli sorular ("Bu nedir?") kitaplardan oluşturulur ve burada yoktur.</value></data>
   <data name="PQ_ViewQuestions" xml:space="preserve"><value>Sorular</value></data>
@@ -3931,4 +3931,34 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="SL_ErrPictureTaken" xml:space="preserve"><value>Bu dilin başka bir sözcüğünde bu resim var</value></data>
   <data name="SL_ErrNoPicture" xml:space="preserve"><value>Böyle bir resim yok</value></data>
   <data name="SL_ErrHasWord" xml:space="preserve"><value>Bu dilde bu resimli bir sözcük var: onu düzenleyin</value></data>
+  <data name="Placement_C_Part1" xml:space="preserve"><value>Bölüm 1: boşluklar, her birine tek kelime</value></data>
+  <data name="Placement_C_Part2" xml:space="preserve"><value>Bölüm 2: ilanlar ve ifadeler</value></data>
+  <data name="Placement_C_Part3" xml:space="preserve"><value>Bölüm 3: paragraflara başlıklar</value></data>
+  <data name="Placement_C_Part4" xml:space="preserve"><value>Bölüm 4: uzun bir metin, A–D ve doğru / yanlış</value></data>
+  <data name="Placement_C_Part5" xml:space="preserve"><value>Bölüm 5: bir metin, boşluklar ve A–D</value></data>
+  <data name="Placement_C_PartOf" xml:space="preserve"><value>Bölüm {0} / {1}</value></data>
+  <data name="Placement_C_Qs" xml:space="preserve"><value>{0}–{1}. sorular</value></data>
+  <data name="Placement_C_Prev" xml:space="preserve"><value>← Önceki bölüm</value></data>
+  <data name="Placement_C_Next" xml:space="preserve"><value>Sonraki bölüm →</value></data>
+  <data name="Placement_C_Finish" xml:space="preserve"><value>Testi bitir</value></data>
+  <data name="Placement_C_Answered" xml:space="preserve"><value>{1} sorudan {0} yanıtlandı</value></data>
+  <data name="Placement_C_Unanswered" xml:space="preserve"><value>Henüz yanıtsız: {0}.</value></data>
+  <data name="Placement_C_Score" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Placement_C_ByPart" xml:space="preserve"><value>Bölümlere göre sonucun</value></data>
+  <data name="CT_Hint" xml:space="preserve"><value>“CEFR” testleri: her biri 5 bölüm ve 35 soru (boşluklar, ilanlar, başlıklar, iki okuma metni). Test JSON metnidir: burada düzenle, kaydederken kontrol edilir (1–35 numaraları, cevaplar, sayılar). Yeni test: birini aç, yeni bir kod yaz ve “Yeni test olarak kaydet”e bas. Ziyaretçiye açık testlerden biri rastgele verilir. Değişiklikler hemen geçerli olur.</value></data>
+  <data name="CT_Code" xml:space="preserve"><value>Kod</value></data>
+  <data name="CT_Title" xml:space="preserve"><value>Başlık</value></data>
+  <data name="CT_Updated" xml:space="preserve"><value>Değişti</value></data>
+  <data name="CT_On" xml:space="preserve"><value>açık</value></data>
+  <data name="CT_Off" xml:space="preserve"><value>kapalı</value></data>
+  <data name="CT_Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="CT_SwitchOn" xml:space="preserve"><value>Aç</value></data>
+  <data name="CT_SwitchOff" xml:space="preserve"><value>Kapat</value></data>
+  <data name="CT_Try" xml:space="preserve"><value>Dene</value></data>
+  <data name="CT_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="CT_Saved" xml:space="preserve"><value>Kaydedildi</value></data>
+  <data name="CT_NewCode" xml:space="preserve"><value>Yeni kod, örn. cefr-2</value></data>
+  <data name="CT_SaveAsNew" xml:space="preserve"><value>Yeni test olarak kaydet</value></data>
+  <data name="CT_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="CT_LastTest" xml:space="preserve"><value>Bu açık olan tek test: önce başka birini aç.</value></data>
 </root>

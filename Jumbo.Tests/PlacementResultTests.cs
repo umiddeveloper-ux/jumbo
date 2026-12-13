@@ -12,7 +12,7 @@ namespace Jumbo.Tests;
 // The level test (CEFR) result of a signed-in learner is stored, the stage is worked out on the server, and the teacher of the team sees it.
 public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
 {
-    private static SavePlacementResultRequest Shares(params double[] shares) => new() { Shares = shares.ToList() };
+    private static SavePlacementResultRequest Parts(params int[] parts) => new() { Parts = parts.ToList() };
 
     private async Task<int> RowsAsync(int userId)
     {
@@ -25,14 +25,15 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
     {
         var (client, userId, _, _) = await api.NewUserAsync();
 
-        var response = await client.PostAsJsonAsync("/api/placement/result", Shares(0.9, 0.5));
+        var response = await client.PostAsJsonAsync("/api/placement/result", Parts(5, 5, 3, 2, 1));
         response.EnsureSuccessStatusCode();
         var saved = (await response.Content.ReadFromJsonAsync<PlacementSavedDto>())!;
 
-        Assert.Equal("a2", saved.Stage);                     // 90 % of A1, some of A2
+        Assert.Equal("a2", saved.Stage);                     // 16 of 35
         Assert.Equal("A2", saved.Level);
         Assert.Equal(4, saved.RecommendedBook);
-        Assert.Equal(new double?[] { 0.9, 0.5, null, null }, saved.Shares);
+        Assert.Equal(16, saved.Score);
+        Assert.Equal(new[] { 5, 5, 3, 2, 1 }, saved.Parts);
         Assert.Equal(1, await RowsAsync(userId));
     }
 
@@ -41,8 +42,8 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
     {
         var (client, _, _, _) = await api.NewUserAsync();
 
-        // extra fields (a made-up stage) are ignored: only the shares count
-        var junk = new StringContent("""{"shares":[0.2],"stage":"b2plus","level":"B2","recommendedBook":10}""", System.Text.Encoding.UTF8, "application/json");
+        // extra fields (a made-up stage or score) are ignored: only the parts count
+        var junk = new StringContent("""{"parts":[1,1,1,1,1],"score":35,"stage":"b2plus","level":"B2","recommendedBook":10}""", System.Text.Encoding.UTF8, "application/json");
         var response = await client.PostAsync("/api/placement/result", junk);
         response.EnsureSuccessStatusCode();
         var saved = (await response.Content.ReadFromJsonAsync<PlacementSavedDto>())!;
@@ -51,22 +52,23 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
     }
 
     [Theory]
-    [InlineData(new double[] { })]                                   // nothing
-    [InlineData(new[] { 1.5 })]                                      // not a share
-    [InlineData(new[] { -0.1 })]
-    [InlineData(new[] { 0.9, 0.9, 0.9, 0.9, 0.9 })]                  // five blocks do not exist
-    [InlineData(new[] { 0.5, 0.9 })]                                 // the second block follows only after a good first one
-    public async Task Shares_that_cannot_come_from_a_test_are_refused(double[] shares)
+    [InlineData(new int[] { })]                                      // nothing
+    [InlineData(new[] { 1, 2, 3 })]                                  // three parts do not exist
+    [InlineData(new[] { 1, 1, 1, 1, 1, 1 })]                         // six parts do not exist
+    [InlineData(new[] { 7, 0, 0, 0, 0 })]                            // part 1 has 6 questions
+    [InlineData(new[] { 0, 0, 0, 0, 7 })]                            // part 5 has 6 questions
+    [InlineData(new[] { -1, 0, 0, 0, 0 })]
+    public async Task Scores_that_cannot_come_from_a_test_are_refused(int[] parts)
     {
         var (client, userId, _, _) = await api.NewUserAsync();
-        var response = await client.PostAsJsonAsync("/api/placement/result", Shares(shares));
+        var response = await client.PostAsJsonAsync("/api/placement/result", Parts(parts));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0, await RowsAsync(userId));
     }
 
     [Fact]
     public async Task Without_a_token_nothing_is_stored()
-        => Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().PostAsJsonAsync("/api/placement/result", Shares(0.9))).StatusCode);
+        => Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().PostAsJsonAsync("/api/placement/result", Parts(6, 8, 6, 9, 6))).StatusCode);
 
     [Theory]
     [InlineData(UserRole.Teacher)]
@@ -75,7 +77,7 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
     public async Task Teachers_and_admins_get_204_and_nothing_is_stored(UserRole role)
     {
         var (client, userId, _, _) = await api.NewUserAsync(role);
-        var response = await client.PostAsJsonAsync("/api/placement/result", Shares(0.9, 0.9));
+        var response = await client.PostAsJsonAsync("/api/placement/result", Parts(6, 8, 6, 9, 6));
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(0, await RowsAsync(userId));
     }
@@ -89,13 +91,14 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
         Assert.Null(none.Latest);
         Assert.Equal(0, none.Count);
 
-        (await client.PostAsJsonAsync("/api/placement/result", Shares(0.5))).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync("/api/placement/result", Parts(1, 1, 1, 1, 1))).EnsureSuccessStatusCode();
         await Task.Delay(20);
-        (await client.PostAsJsonAsync("/api/placement/result", Shares(0.9, 0.9, 0.5))).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync("/api/placement/result", Parts(6, 8, 6, 6, 3))).EnsureSuccessStatusCode();
 
         var my = (await client.GetFromJsonAsync<MyPlacementDto>("/api/placement/my"))!;
         Assert.Equal(2, my.Count);
-        Assert.Equal("b1", my.Latest!.Stage);
+        Assert.Equal("b1plus", my.Latest!.Stage);
+        Assert.Equal(29, my.Latest.Score);
     }
 
     [Fact]
@@ -103,9 +106,9 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
     {
         var (client, userId, _, _) = await api.NewUserAsync();
         for (var i = 0; i < 20; i++)
-            (await client.PostAsJsonAsync("/api/placement/result", Shares(0.5))).EnsureSuccessStatusCode();
+            (await client.PostAsJsonAsync("/api/placement/result", Parts(1, 1, 1, 1, 1))).EnsureSuccessStatusCode();
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.PostAsJsonAsync("/api/placement/result", Shares(0.5))).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.PostAsJsonAsync("/api/placement/result", Parts(1, 1, 1, 1, 1))).StatusCode);
         Assert.Equal(20, await RowsAsync(userId));
     }
 
@@ -113,7 +116,7 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
     public async Task Deleting_the_account_removes_the_results()
     {
         var (client, userId, _, password) = await api.NewUserAsync();
-        (await client.PostAsJsonAsync("/api/placement/result", Shares(0.9, 0.5))).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync("/api/placement/result", Parts(5, 5, 3, 2, 1))).EnsureSuccessStatusCode();
         Assert.Equal(1, await RowsAsync(userId));
 
         var deleted = await client.PostAsJsonAsync("/api/users/me/delete", new DeleteAccountRequest { CurrentPassword = password });
@@ -150,10 +153,11 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
         var before = (await teacher.GetFromJsonAsync<ClassDetailDto>($"/api/teacher/classes/{classId}"))!;
         Assert.Null(before.Students.Single().Cefr);
 
-        (await pupil.PostAsJsonAsync("/api/placement/result", Shares(0.9, 0.9, 0.5))).EnsureSuccessStatusCode();
+        (await pupil.PostAsJsonAsync("/api/placement/result", Parts(6, 8, 5, 5, 1))).EnsureSuccessStatusCode();
 
         var list = (await teacher.GetFromJsonAsync<ClassDetailDto>($"/api/teacher/classes/{classId}"))!;
         Assert.Equal("b1", list.Students.Single().Cefr!.Stage);
+        Assert.Equal(25, list.Students.Single().Cefr!.Score);
 
         var one = (await teacher.GetFromJsonAsync<StudentProgressDto>($"/api/teacher/classes/{classId}/students/{pupilId}"))!;
         Assert.Equal("b1", one.Cefr!.Stage);
@@ -164,7 +168,7 @@ public class PlacementResultTests(ApiFactory api) : IClassFixture<ApiFactory>
     public async Task Another_teacher_does_not_see_the_pupil_or_the_result()
     {
         var (_, classId, pupilId, pupil) = await TeamAsync();
-        (await pupil.PostAsJsonAsync("/api/placement/result", Shares(0.9))).EnsureSuccessStatusCode();
+        (await pupil.PostAsJsonAsync("/api/placement/result", Parts(6, 8, 6, 9, 6))).EnsureSuccessStatusCode();
         var (stranger, _, _, _) = await api.NewUserAsync(UserRole.Teacher);
 
         Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/teacher/classes/{classId}")).StatusCode);

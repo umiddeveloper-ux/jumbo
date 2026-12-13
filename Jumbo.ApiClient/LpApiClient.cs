@@ -309,9 +309,9 @@ public class LpApiClient(HttpClient http)
     public async Task AdminDeleteAdAsync(int id) => (await http.DeleteAsync($"api/admin/ads/{id}")).EnsureSuccessStatusCode();
 
     // ── the level test (CEFR) result of the signed-in learner
-    public async Task<PlacementSavedDto?> SavePlacementResultAsync(IEnumerable<double> shares)
+    public async Task<PlacementSavedDto?> SavePlacementResultAsync(IEnumerable<int> parts)
     {
-        var response = await http.PostAsJsonAsync("api/placement/result", new SavePlacementResultRequest { Shares = shares.ToList() });
+        var response = await http.PostAsJsonAsync("api/placement/result", new SavePlacementResultRequest { Parts = parts.ToList() });
         if (response.StatusCode == System.Net.HttpStatusCode.NoContent) return null;      // a teacher / admin: nothing is stored
         await EnsureOkAsync(response);
         return await response.Content.ReadFromJsonAsync<PlacementSavedDto>();
@@ -320,59 +320,34 @@ public class LpApiClient(HttpClient http)
     public async Task<MyPlacementDto> GetMyPlacementAsync() =>
         await http.GetFromJsonAsync<MyPlacementDto>("api/placement/my") ?? new MyPlacementDto();
 
-    // ── the level test (admin): questions, reading texts, recorded voices. Errors come as the API's code (BAD_OPTIONS, NOT_AUDIO ...) in the message.
+    // ── the level test (admin): the tests as JSON. Errors come as the API's code (BAD_TEST, BAD_JSON, LAST_TEST) in the message; BAD_TEST lists the problems.
     private static async Task EnsureOrCodeAsync(HttpResponseMessage response)
     {
         if (response.IsSuccessStatusCode) return;
         string? code = null;
-        try { code = (await response.Content.ReadFromJsonAsync<ErrorResponse>())?.Error; } catch { }
+        try
+        {
+            var problems = await response.Content.ReadFromJsonAsync<CefrProblemsDto>();
+            code = problems is { Problems.Count: > 0 } ? string.Join("\n", problems.Problems) : problems?.Error;
+        }
+        catch { }
         throw new InvalidOperationException(code ?? response.StatusCode.ToString());
     }
 
-    public async Task<List<PlacementAdminQuestionDto>> AdminGetPlacementQuestionsAsync() =>
-        await http.GetFromJsonAsync<List<PlacementAdminQuestionDto>>("api/admin/placement/questions") ?? [];
+    public async Task<List<CefrTestAdminDto>> AdminGetCefrTestsAsync() =>
+        await http.GetFromJsonAsync<List<CefrTestAdminDto>>("api/admin/cefr") ?? [];
 
-    public async Task<List<PlacementAdminPassageDto>> AdminGetPlacementPassagesAsync() =>
-        await http.GetFromJsonAsync<List<PlacementAdminPassageDto>>("api/admin/placement/passages") ?? [];
+    public async Task<string> AdminGetCefrTestJsonAsync(string code) =>
+        (await http.GetFromJsonAsync<CefrTestJsonDto>($"api/admin/cefr/{Uri.EscapeDataString(code)}"))?.Json ?? string.Empty;
 
-    // id 0 = a new question; returns the id.
-    public async Task<int> AdminSavePlacementQuestionAsync(int id, SavePlacementQuestionRequest request)
-    {
-        var response = id == 0 ? await http.PostAsJsonAsync("api/admin/placement/questions", request) : await http.PutAsJsonAsync($"api/admin/placement/questions/{id}", request);
-        await EnsureOrCodeAsync(response);
-        return id == 0 ? await response.Content.ReadFromJsonAsync<int>() : id;
-    }
+    public async Task AdminSaveCefrTestAsync(string code, string json) =>
+        await EnsureOrCodeAsync(await http.PutAsJsonAsync($"api/admin/cefr/{Uri.EscapeDataString(code)}", new SaveCefrTestRequest { Json = json }));
 
-    public async Task AdminDeletePlacementQuestionAsync(int id) =>
-        await EnsureOrCodeAsync(await http.DeleteAsync($"api/admin/placement/questions/{id}"));
+    public async Task AdminSetCefrTestActiveAsync(string code, bool active) =>
+        await EnsureOrCodeAsync(await http.PutAsync($"api/admin/cefr/{Uri.EscapeDataString(code)}/active?value={(active ? "true" : "false")}", null));
 
-    public async Task<int> AdminSavePlacementPassageAsync(int id, SavePlacementPassageRequest request)
-    {
-        var response = id == 0 ? await http.PostAsJsonAsync("api/admin/placement/passages", request) : await http.PutAsJsonAsync($"api/admin/placement/passages/{id}", request);
-        await EnsureOrCodeAsync(response);
-        return id == 0 ? await response.Content.ReadFromJsonAsync<int>() : id;
-    }
-
-    public async Task AdminDeletePlacementPassageAsync(int id) =>
-        await EnsureOrCodeAsync(await http.DeleteAsync($"api/admin/placement/passages/{id}"));
-
-    public async Task AdminUploadPlacementAudioAsync(int questionId, Stream file)
-    {
-        using var content = new StreamContent(file);
-        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-        await EnsureOrCodeAsync(await http.PutAsync($"api/admin/placement/questions/{questionId}/audio", content));
-    }
-
-    public async Task AdminDeletePlacementAudioAsync(int questionId) =>
-        await EnsureOrCodeAsync(await http.DeleteAsync($"api/admin/placement/questions/{questionId}/audio"));
-
-    // The recorded voice of a listening question, for the page of the test (null when there is none).
-    public async Task<(byte[] Data, string ContentType)?> GetPlacementAudioAsync(int questionId)
-    {
-        var response = await http.GetAsync($"api/placement/audio/{questionId}");
-        if (!response.IsSuccessStatusCode) return null;
-        return (await response.Content.ReadAsByteArrayAsync(), response.Content.Headers.ContentType?.MediaType ?? "audio/mpeg");
-    }
+    public async Task AdminDeleteCefrTestAsync(string code) =>
+        await EnsureOrCodeAsync(await http.DeleteAsync($"api/admin/cefr/{Uri.EscapeDataString(code)}"));
 
     public async Task AdminResetAdViewsAsync(int id) => (await http.PostAsync($"api/admin/ads/{id}/reset-views", null)).EnsureSuccessStatusCode();
 
@@ -720,9 +695,13 @@ public class LpApiClient(HttpClient http)
         return await response.Content.ReadFromJsonAsync<RatingDto>();
     }
 
-    // One block (A1 or A2) of the level test.
-    public async Task<PlacementBlockDto?> GetPlacementBlockAsync(string level) =>
-        await http.GetFromJsonAsync<PlacementBlockDto>($"api/placement/block/{level}");
+    // One test of the level test (CEFR), chosen at random among the tests that are switched on (null when there is none).
+    public async Task<CefrTestDto?> GetCefrTestAsync(string? code = null)
+    {
+        var response = await http.GetAsync(code is null ? "api/placement/test" : $"api/placement/test?code={Uri.EscapeDataString(code)}");
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<CefrTestDto>();
+    }
 
     // The settings of a teacher's exam a pupil is taking (null when the exam is gone or too old).
     public async Task<TeacherExamInfoDto?> GetTeacherExamInfoAsync(int teacherExamId)

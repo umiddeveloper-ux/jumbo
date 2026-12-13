@@ -1829,7 +1829,7 @@
     <value>⏱ Har bir so'z uchun vaqtni o'qituvchi belgilaydi. Vaqt tugasa, javob noto'g'ri deb hisoblanadi. Sahifadan chiqmang: imtihon buziladi.</value>
   </data>
   <data name="Placement_Title" xml:space="preserve"><value>Darajangizni biling</value></data>
-  <data name="Placement_Intro" xml:space="preserve"><value>Qisqa ingliz tili testi: 15 dan 25 daqiqagacha, ro'yxatdan o'tish shart emas. U oson savollardan boshlanadi va faqat yaxshi javob berayotganingizda qiyinroqlariga o'tadi. Oxirida darajangizni (A1 dan B2 gacha) va Jumbo kitoblaridan qaysi biridan boshlashni ko'rasiz.</value></data>
+  <data name="Placement_Intro" xml:space="preserve"><value>CEFR imtihoni formatidagi ingliz tili testi: 5 qismda 35 ta savol, faqat o‘qish. Taxminan 40 daqiqa davom etadi, ro‘yxatdan o‘tish shart emas. Oxirida darajangni va qaysi kitobdan boshlashni ko‘rasan.</value></data>
   <data name="Placement_Parts" xml:space="preserve"><value>Testda nimalar bor</value></data>
   <data name="Placement_PartVocab" xml:space="preserve"><value>So'zlar: rasmda nima bor</value></data>
   <data name="Placement_PartGrammar" xml:space="preserve"><value>Grammatika: to'g'ri so'zni tanlang</value></data>
@@ -1884,7 +1884,7 @@
   <data name="Placement_Stage_b2plus_Title" xml:space="preserve"><value>B2: kuchli</value></data>
   <data name="Placement_Stage_b2plus_Text" xml:space="preserve"><value>Siz B2 savollariga ishonch bilan javob berdingiz. Kitoblarimiz B1 da tugaydi, shuning uchun 10-kitobdan takrorlash va hali bilmagan so'zlaringiz uchun foydalaning.</value></data>
   <data name="Placement_Do_vocabularytext" xml:space="preserve"><value>Ma'nosiga mos keladigan so'zni tanlang.</value></data>
-  <data name="Placement_HowTo" xml:space="preserve"><value>Har bir savolda BITTA javobni tanlang va «Keyingi» tugmasini bosing. Vaqt cheklanmagan, bilmasangiz eng mos ko'ringan variantni tanlang.</value></data>
+  <data name="Placement_HowTo" xml:space="preserve"><value>Qismdagi savollarga javob ber va «Keyingi qism» ni bos. Istalgan qismga qaytish mumkin. Vaqt cheklanmagan; javobni bilmasang, eng mos ko‘ringanini tanla.</value></data>
   <data name="Admin_TabPlacement" xml:space="preserve"><value>Daraja testi</value></data>
   <data name="PQ_Hint" xml:space="preserve"><value>«Darajangizni biling» testining savollari: ko'ring, tahrirlang, yangilarini qo'shing, noaniqlarini o'chirib qo'ying va tinglash savollari uchun ovoz yozuvini yuklang. O'zgarishlar darhol kuchga kiradi. Rasmli savollar («Bu nima?») kitoblardan tuziladi va bu yerda yo'q.</value></data>
   <data name="PQ_ViewQuestions" xml:space="preserve"><value>Savollar</value></data>
@@ -3862,4 +3862,34 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="SL_ErrPictureTaken" xml:space="preserve"><value>Bu tilning boshqa so‘zida bu rasm bor</value></data>
   <data name="SL_ErrNoPicture" xml:space="preserve"><value>Bunday rasm yo‘q</value></data>
   <data name="SL_ErrHasWord" xml:space="preserve"><value>Bu tilda bu rasmli so‘z bor: uni tahrirlang</value></data>
+  <data name="Placement_C_Part1" xml:space="preserve"><value>1-qism: bo‘sh joylar, har biriga bitta so‘z</value></data>
+  <data name="Placement_C_Part2" xml:space="preserve"><value>2-qism: e’lonlar va gaplar</value></data>
+  <data name="Placement_C_Part3" xml:space="preserve"><value>3-qism: abzaslarga sarlavhalar</value></data>
+  <data name="Placement_C_Part4" xml:space="preserve"><value>4-qism: uzun matn, A–D va to‘g‘ri / noto‘g‘ri</value></data>
+  <data name="Placement_C_Part5" xml:space="preserve"><value>5-qism: matn, bo‘sh joylar va A–D</value></data>
+  <data name="Placement_C_PartOf" xml:space="preserve"><value>{1} dan {0}-qism</value></data>
+  <data name="Placement_C_Qs" xml:space="preserve"><value>{0}–{1}-savollar</value></data>
+  <data name="Placement_C_Prev" xml:space="preserve"><value>← Oldingi qism</value></data>
+  <data name="Placement_C_Next" xml:space="preserve"><value>Keyingi qism →</value></data>
+  <data name="Placement_C_Finish" xml:space="preserve"><value>Testni yakunlash</value></data>
+  <data name="Placement_C_Answered" xml:space="preserve"><value>{1} tadan {0} ta javob</value></data>
+  <data name="Placement_C_Unanswered" xml:space="preserve"><value>Hali javobsiz: {0} ta.</value></data>
+  <data name="Placement_C_Score" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Placement_C_ByPart" xml:space="preserve"><value>Qismlar bo‘yicha natijang</value></data>
+  <data name="CT_Hint" xml:space="preserve"><value>«CEFR» testlari: har biri 5 qism va 35 savol (bo‘sh joylar, e’lonlar, sarlavhalar, ikkita o‘qish matni). Test — JSON matni: shu yerda tahrirlang, saqlashda tekshiriladi (1–35 raqamlar, javoblar, soni). Yangi test: birortasini oching, yangi kod yozing va «Yangi test sifatida saqlash» ni bosing. Tashrifchiga yoqilgan testlardan tasodifiysi beriladi. O‘zgarishlar darhol ishlaydi.</value></data>
+  <data name="CT_Code" xml:space="preserve"><value>Kod</value></data>
+  <data name="CT_Title" xml:space="preserve"><value>Nomi</value></data>
+  <data name="CT_Updated" xml:space="preserve"><value>O‘zgargan</value></data>
+  <data name="CT_On" xml:space="preserve"><value>yoqilgan</value></data>
+  <data name="CT_Off" xml:space="preserve"><value>o‘chirilgan</value></data>
+  <data name="CT_Edit" xml:space="preserve"><value>Tahrirlash</value></data>
+  <data name="CT_SwitchOn" xml:space="preserve"><value>Yoqish</value></data>
+  <data name="CT_SwitchOff" xml:space="preserve"><value>O‘chirish</value></data>
+  <data name="CT_Try" xml:space="preserve"><value>Sinab ko‘rish</value></data>
+  <data name="CT_Save" xml:space="preserve"><value>Saqlash</value></data>
+  <data name="CT_Saved" xml:space="preserve"><value>Saqlandi</value></data>
+  <data name="CT_NewCode" xml:space="preserve"><value>Yangi kod, masalan cefr-2</value></data>
+  <data name="CT_SaveAsNew" xml:space="preserve"><value>Yangi test sifatida saqlash</value></data>
+  <data name="CT_Close" xml:space="preserve"><value>Yopish</value></data>
+  <data name="CT_LastTest" xml:space="preserve"><value>Bu yoqilgan yagona test: avval boshqasini yoqing.</value></data>
 </root>

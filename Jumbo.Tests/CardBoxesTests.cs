@@ -67,7 +67,6 @@ public class PlacementLabelTests
     [Fact]
     public void Every_stage_the_scoring_gives_has_a_label()
     {
-        var all = new[] { new double[] { }, [0.5], [0.7], [0.7, 0.5], [0.8, 0.8], [0.8, 0.8, 0.5], [0.8, 0.8, 0.8], [0.8, 0.8, 0.8, 0.5], [0.8, 0.8, 0.8, 0.8] };
-        foreach (var s in all) Assert.NotEmpty(PlacementScoring.Label(PlacementScoring.Evaluate(s).Stage));
+        for (var score = 0; score <= Cefr.MaxScore; score++) Assert.NotEmpty(PlacementScoring.Label(Cefr.Evaluate(score).Stage));
     }
 }

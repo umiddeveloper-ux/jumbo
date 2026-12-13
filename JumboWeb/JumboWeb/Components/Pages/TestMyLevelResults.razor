@@ -21,6 +21,7 @@
             <div class="game-result-icon"><Tiger Mood="@(r.Stage is "a2" or "a2plus" ? "cheer" : "wave")" Size="140" /></div>
             <div class="pl-result-label">@Loc["Placement_ResultTitle"]</div>
             <div class="pl-level">@r.Level</div>
+            <div class="pl-score">@Loc.Format("Placement_C_Score", TestState.Score, Cefr.MaxScore)</div>
             <div class="game-result-title">@Loc["Placement_Stage_" + r.Stage + "_Title"]</div>
             <div class="game-result-sub">@Loc["Placement_Stage_" + r.Stage + "_Text"]</div>
         </div>
@@ -52,16 +53,15 @@
         }
 
         <section class="exam-card">
-            <h2 class="exam-step">@Loc["Placement_BySkill"]</h2>
-            @foreach (var skill in PlacementSkill.All)
+            <h2 class="exam-step">@Loc["Placement_C_ByPart"] · @Loc.Format("Placement_C_Score", TestState.Score, Cefr.MaxScore)</h2>
+            @for (var i = 0; i < TestState.Parts.Length; i++)
             {
-                var share = TestState.Share(skill);
-                if (share is null) continue;
-                var pct = (int)Math.Round(share.Value * 100);
+                var max = Cefr.PartSizes[i];
+                var pct = (int)Math.Round(TestState.Parts[i] * 100.0 / max);
                 <div class="pl-bar-row">
-                    <span class="pl-bar-name">@Loc["Placement_Skill_" + skill]</span>
+                    <span class="pl-bar-name">@Loc["Placement_C_Part" + (i + 1)]</span>
                     <span class="pl-bar"><i class="@(pct >= 70 ? "good" : pct >= 40 ? "mid" : "low")" style="width:@(pct)%"></i></span>
-                    <b class="pl-bar-pct">@pct%</b>
+                    <b class="pl-bar-pct">@TestState.Parts[i]/@max</b>
                 </div>
             }
         </section>
@@ -70,14 +70,15 @@
         {
             <p class="lp-section-title">@Loc["Placement_Review"]</p>
             <div class="exam-mistakes-list">
-                @foreach (var a in TestState.Mistakes)
+                @foreach (var (part, q, given) in TestState.Mistakes)
                 {
                     <div class="exam-mistake-row">
-                        <div class="exam-mistake-translation">@Describe(a.Question)</div>
+                        <div class="exam-mistake-translation"><b>@q.Number.</b> @Describe(part, q)</div>
                         <div class="exam-mistake-answers">
-                            <span class="exam-mistake-entered">@(a.Selected >= 0 ? a.Question.Options[a.Selected] : Loc["Placement_NoAnswer"])</span>
+                            @{ var mine = Cefr.GivenAnswer(part, q, given); }
+                            <span class="exam-mistake-entered">@(string.IsNullOrEmpty(mine) ? Loc["Placement_NoAnswer"] : mine)</span>
                             <span class="exam-mistake-arrow">→</span>
-                            <span class="exam-mistake-correct">@a.Question.Options[a.Question.Answer]</span>
+                            <span class="exam-mistake-correct">@Cefr.RightAnswer(part, q)</span>
                         </div>
                     </div>
                 }
@@ -91,11 +92,23 @@
 @code {
     protected override async Task OnInitializedAsync() => await UserState.EnsureLoadedAsync();
 
-    // What the question was, for the review: the text, or what was said, or "what is in the picture".
-    private string Describe(PlacementQuestionDto q) => q.Skill switch
+    // What the question was, for the review.
+    private static string Describe(CefrPartDto part, CefrQuestionDto q) => part.Kind switch
     {
-        PlacementSkill.Listening => "🎧 " + string.Join(" ", q.Audio) + " — " + q.Prompt,
-        PlacementSkill.Vocabulary => q.SvgImageId is null ? q.Prompt : "🖼️ " + Loc["Placement_Do_vocabulary"],
-        _ => q.Prompt
+        CefrKind.Gaps => System.Text.RegularExpressions.Regex.Replace(
+            part.Paragraphs.FirstOrDefault(x => x.Contains("{" + q.Number + "}")) is { } text ? Around(text, q.Number) : string.Empty, @"\{\d+\}", "…"),
+        CefrKind.Notices => part.Notices.FirstOrDefault(n => n.Number == q.Number)?.Lines.FirstOrDefault() ?? string.Empty,
+        CefrKind.Headings => q.Prompt + ": " + string.Join(' ', part.Paragraphs[Math.Clamp(q.Number - part.Questions.First().Number, 0, part.Paragraphs.Count - 1)].Split(' ').Take(9)) + "…",
+        _ => System.Text.RegularExpressions.Regex.Replace(q.Prompt, @"\{\d+\}", "…")
     };
+
+    // The words around a gap of Part 1.
+    private static string Around(string text, int number)
+    {
+        var at = text.IndexOf("{" + number + "}", StringComparison.Ordinal);
+        var from = text.LastIndexOf(". ", Math.Max(0, at), StringComparison.Ordinal);
+        var to = text.IndexOf('.', at);
+        from = from < 0 ? 0 : from + 2;
+        return text[from..(to < 0 ? text.Length : to + 1)];
+    }
 }

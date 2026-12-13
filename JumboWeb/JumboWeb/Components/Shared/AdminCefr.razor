@@ -1,0 +1,142 @@
+@using Jumbo.Shared.Dtos
+@using JumboWeb.Services
+@inject LpApiClient ApiClient
+@inject AppLocalizer Loc
+@inject NavigationManager Nav
+
+@* The admin page of the level test (CEFR): the tests are JSON; a test is edited as text and checked against the structure when it is saved. *@
+
+<p class="reg-help">@Loc["CT_Hint"]</p>
+
+@if (!string.IsNullOrEmpty(_message)) { <div class="lp-success-msg">@_message</div> }
+@if (!string.IsNullOrEmpty(_error)) { <p class="validation-message ct-error">@_error</p> }
+
+<section class="adm-card">
+    @if (_tests is null)
+    {
+        <div class="lp-spinner-wrap">@Loc["Common_Loading"]</div>
+    }
+    else
+    {
+        <table class="sl-table ct-table">
+            <thead><tr><th>@Loc["CT_Code"]</th><th>@Loc["CT_Title"]</th><th>@Loc["CT_Updated"]</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var t in _tests)
+                {
+                    var test = t;
+                    <tr class="@(_code == test.Code ? "on" : "")">
+                        <td><b>@test.Code</b></td>
+                        <td>@test.Title <span class="sl-badge @(test.IsActive ? "ok" : "")">@(test.IsActive ? Loc["CT_On"] : Loc["CT_Off"])</span></td>
+                        <td>@test.UpdatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="ct-actions">
+                            <button type="button" class="lp-btn lp-btn-sm lp-btn-outline" @onclick="() => OpenAsync(test.Code)">@Loc["CT_Edit"]</button>
+                            <button type="button" class="lp-btn lp-btn-sm lp-btn-outline" @onclick="() => SetActiveAsync(test, !test.IsActive)">@(test.IsActive ? Loc["CT_SwitchOff"] : Loc["CT_SwitchOn"])</button>
+                            @if (test.IsActive)
+                            {
+                                <button type="button" class="lp-btn lp-btn-sm lp-btn-outline" @onclick='() => Nav.NavigateTo("/test-my-level/quiz?code=" + Uri.EscapeDataString(test.Code))'>@Loc["CT_Try"]</button>
+                            }
+                            <button type="button" class="lp-btn lp-btn-sm lp-btn-outline" @onclick="() => DeleteAsync(test)">🗑</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@if (_code is not null)
+{
+    <section class="adm-card">
+        <h3>@_code</h3>
+        <textarea class="lp-input ct-json" rows="28" spellcheck="false" @bind="_json" @bind:event="oninput"></textarea>
+        <div class="adm-actions">
+            <button type="button" class="lp-btn" disabled="@_busy" @onclick="SaveAsync">@Loc["CT_Save"]</button>
+            <input class="lp-input ct-newcode" type="text" maxlength="40" placeholder="@Loc["CT_NewCode"]" @bind="_newCode" @bind:event="oninput" />
+            <button type="button" class="lp-btn lp-btn-outline" disabled="@(_busy || string.IsNullOrWhiteSpace(_newCode))" @onclick="SaveAsNewAsync">@Loc["CT_SaveAsNew"]</button>
+            <button type="button" class="lp-btn lp-btn-outline" @onclick="Close">@Loc["CT_Close"]</button>
+        </div>
+    </section>
+}
+
+@code {
+    private List<CefrTestAdminDto>? _tests;
+    private string? _code;
+    private string _json = string.Empty;
+    private string _newCode = string.Empty;
+    private bool _busy;
+    private string _message = string.Empty, _error = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try { _tests = await ApiClient.AdminGetCefrTestsAsync(); }
+        catch (Exception ex) { _error = ex.Message; _tests ??= []; }
+    }
+
+    private void Reset() { _message = string.Empty; _error = string.Empty; }
+
+    private async Task OpenAsync(string code)
+    {
+        Reset();
+        try { _json = await ApiClient.AdminGetCefrTestJsonAsync(code); _code = code; }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private void Close() { _code = null; _json = string.Empty; Reset(); }
+
+    private async Task SaveAsync()
+    {
+        if (_code is null) return;
+        await SaveCoreAsync(_code, _json);
+    }
+
+    // The same text under another code: a copy to change into a new test.
+    private async Task SaveAsNewAsync()
+    {
+        var code = _newCode.Trim();
+        if (code.Length == 0) return;
+        try
+        {
+            var doc = System.Text.Json.Nodes.JsonNode.Parse(_json)!.AsObject();
+            doc["code"] = code;
+            var json = doc.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            if (await SaveCoreAsync(code, json)) { _code = code; _json = json; _newCode = string.Empty; }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task<bool> SaveCoreAsync(string code, string json)
+    {
+        Reset();
+        _busy = true;
+        try
+        {
+            await ApiClient.AdminSaveCefrTestAsync(code, json);
+            _message = Loc["CT_Saved"];
+            await LoadAsync();
+            return true;
+        }
+        catch (Exception ex) { _error = ex.Message; return false; }
+        finally { _busy = false; }
+    }
+
+    private async Task SetActiveAsync(CefrTestAdminDto t, bool active)
+    {
+        Reset();
+        try { await ApiClient.AdminSetCefrTestActiveAsync(t.Code, active); await LoadAsync(); }
+        catch (Exception ex) { _error = ex.Message == "LAST_TEST" ? Loc["CT_LastTest"] : ex.Message; }
+    }
+
+    private async Task DeleteAsync(CefrTestAdminDto t)
+    {
+        Reset();
+        try
+        {
+            await ApiClient.AdminDeleteCefrTestAsync(t.Code);
+            if (_code == t.Code) Close();
+            await LoadAsync();
+        }
+        catch (Exception ex) { _error = ex.Message == "LAST_TEST" ? Loc["CT_LastTest"] : ex.Message; }
+    }
+}

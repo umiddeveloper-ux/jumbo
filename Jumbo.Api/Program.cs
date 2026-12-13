@@ -38,7 +38,7 @@ builder.Services.Configure<TelegramOptions>(builder.Configuration.GetSection("Te
 builder.Services.AddHttpClient<TelegramClient>(c => { c.BaseAddress = new Uri("https://api.telegram.org/"); c.Timeout = TimeSpan.FromSeconds(10); })
     .RemoveAllLoggers();   // the request URL contains the bot token: it must never reach the logs
 builder.Services.AddScoped<PupilPasswordService>();
-builder.Services.AddScoped<PlacementService>();
+
 
 // Payme payment (variant A: an order per paid version). Keys come from the environment (Payme__Login, Payme__Key, ...); without them the Merchant API answers -32504.
 builder.Services.AddSingleton(TimeProvider.System);
@@ -47,7 +47,7 @@ builder.Services.AddHostedService<Jumbo.Api.Services.Payme.PaymeTimeoutService>(
 // Click payment (Shop API Prepare/Complete, same orders). Keys come from the environment (Click__ServiceId, Click__SecretKey, ...); without them the API answers -1.
 builder.Services.AddScoped<Jumbo.Api.Services.Click.ClickService>();
 builder.Services.AddScoped<PromoCodeService>();      // promo codes of teachers: a month of Silver for a pupil
-builder.Services.AddScoped<PlacementSeeder>();
+builder.Services.AddScoped<CefrSeeder>();
 builder.Services.AddScoped<TelegramNotifier>();
 builder.Services.AddScoped<WebLinkService>();
 builder.Services.AddScoped<LearnerStatsService>();
@@ -86,7 +86,7 @@ using (var scope = app.Services.CreateScope())
     await seed.LoadSeedDataAsync();
 
     // The first set of level test questions goes into the database (only what is missing; the database is the source of truth afterwards).
-    await scope.ServiceProvider.GetRequiredService<PlacementSeeder>().SeedAsync();
+    await scope.ServiceProvider.GetRequiredService<CefrSeeder>().SeedAsync();
 
     // New edition of some books: SeedData__ReloadBooks=1,2,3 replaces them with their SeedData files (learners' progress in
     // those books is deleted; a book that already matches its file is left alone).

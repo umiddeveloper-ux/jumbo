@@ -1898,7 +1898,7 @@
     <value>⏱ The time for each word is set by the teacher. When it runs out, the answer is counted as wrong. Do not leave the page: the exam would fail.</value>
   </data>
   <data name="Placement_Title" xml:space="preserve"><value>Find out your level</value></data>
-  <data name="Placement_Intro" xml:space="preserve"><value>A short English test: about 15 to 25 minutes, no registration needed. It starts with easy questions and goes on to harder ones only while you are doing well. At the end you see your level (from A1 to B2) and the Jumbo book to start with.</value></data>
+  <data name="Placement_Intro" xml:space="preserve"><value>An English test like a CEFR exam: 35 questions in 5 parts, reading only. It takes about 40 minutes and needs no registration. At the end you will see your level and the book to start with.</value></data>
   <data name="Placement_Parts" xml:space="preserve"><value>What is in the test</value></data>
   <data name="Placement_PartVocab" xml:space="preserve"><value>Words: what is in the picture</value></data>
   <data name="Placement_PartGrammar" xml:space="preserve"><value>Grammar: choose the right word</value></data>
@@ -1953,7 +1953,7 @@
   <data name="Placement_Stage_b2plus_Title" xml:space="preserve"><value>B2: strong</value></data>
   <data name="Placement_Stage_b2plus_Text" xml:space="preserve"><value>You answered the B2 questions confidently. Our books end at B1, so use Book 10 for revision and for words you may not know yet.</value></data>
   <data name="Placement_Do_vocabularytext" xml:space="preserve"><value>Choose the word that fits the meaning.</value></data>
-  <data name="Placement_HowTo" xml:space="preserve"><value>In every question choose ONE answer and press “Next”. There is no time limit, and you can leave a question you do not know: just choose the answer that seems best.</value></data>
+  <data name="Placement_HowTo" xml:space="preserve"><value>Do the questions of a part, then press “Next part”. You can go back to any part. There is no time limit, and a question you do not know can be left: just choose the answer that seems best.</value></data>
   <data name="Admin_TabPlacement" xml:space="preserve"><value>Level test</value></data>
   <data name="PQ_Hint" xml:space="preserve"><value>The questions of the level test "Find out your level": look at them, edit, add new ones, switch one off if it is unclear, and upload a recorded voice for a listening question. Changes work at once. The picture questions ("What is this?") are made from the books and are not here.</value></data>
   <data name="PQ_ViewQuestions" xml:space="preserve"><value>Questions</value></data>
@@ -3931,4 +3931,34 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="SL_ErrPictureTaken" xml:space="preserve"><value>Another word of this language already has this picture</value></data>
   <data name="SL_ErrNoPicture" xml:space="preserve"><value>There is no such picture</value></data>
   <data name="SL_ErrHasWord" xml:space="preserve"><value>This language has a word with this picture: edit that word</value></data>
+  <data name="Placement_C_Part1" xml:space="preserve"><value>Part 1: gaps, one word in each</value></data>
+  <data name="Placement_C_Part2" xml:space="preserve"><value>Part 2: match notices with statements</value></data>
+  <data name="Placement_C_Part3" xml:space="preserve"><value>Part 3: match headings with paragraphs</value></data>
+  <data name="Placement_C_Part4" xml:space="preserve"><value>Part 4: a long text, A–D and true / false</value></data>
+  <data name="Placement_C_Part5" xml:space="preserve"><value>Part 5: a text, gaps and A–D</value></data>
+  <data name="Placement_C_PartOf" xml:space="preserve"><value>Part {0} of {1}</value></data>
+  <data name="Placement_C_Qs" xml:space="preserve"><value>Questions {0}–{1}</value></data>
+  <data name="Placement_C_Prev" xml:space="preserve"><value>← Previous part</value></data>
+  <data name="Placement_C_Next" xml:space="preserve"><value>Next part →</value></data>
+  <data name="Placement_C_Finish" xml:space="preserve"><value>Finish the test</value></data>
+  <data name="Placement_C_Answered" xml:space="preserve"><value>{0} of {1} answered</value></data>
+  <data name="Placement_C_Unanswered" xml:space="preserve"><value>{0} questions have no answer yet.</value></data>
+  <data name="Placement_C_Score" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Placement_C_ByPart" xml:space="preserve"><value>Your result by part</value></data>
+  <data name="CT_Hint" xml:space="preserve"><value>The tests of the level test “CEFR”: each is 5 parts and 35 questions (gaps, notices, headings, two reading texts). A test is a text in JSON: edit it here, it is checked when you save (numbers 1–35, answers, counts). A new test: open one, write a new code and press “Save as new test”. A visitor gets one of the switched-on tests at random. Changes work at once.</value></data>
+  <data name="CT_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="CT_Title" xml:space="preserve"><value>Title</value></data>
+  <data name="CT_Updated" xml:space="preserve"><value>Changed</value></data>
+  <data name="CT_On" xml:space="preserve"><value>on</value></data>
+  <data name="CT_Off" xml:space="preserve"><value>off</value></data>
+  <data name="CT_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="CT_SwitchOn" xml:space="preserve"><value>Switch on</value></data>
+  <data name="CT_SwitchOff" xml:space="preserve"><value>Switch off</value></data>
+  <data name="CT_Try" xml:space="preserve"><value>Try it</value></data>
+  <data name="CT_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="CT_Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="CT_NewCode" xml:space="preserve"><value>New code, e.g. cefr-2</value></data>
+  <data name="CT_SaveAsNew" xml:space="preserve"><value>Save as new test</value></data>
+  <data name="CT_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="CT_LastTest" xml:space="preserve"><value>This is the only test that is switched on: switch another one on first.</value></data>
 </root>

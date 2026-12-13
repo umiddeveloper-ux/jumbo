@@ -1,261 +1,287 @@
 @page "/test-my-level/quiz"
 @rendermode InteractiveServer
+@using System.Text.RegularExpressions
 @using JumboWeb.Services
 @using Jumbo.Shared
-@implements IDisposable
 @inject LpApiClient ApiClient
 @inject TestLevelStateService TestState
 @inject UserStateService UserState
 @inject AppLocalizer Loc
 @inject NavigationManager Nav
-@inject IJSRuntime JS
 
 <PageTitle>@Loc["SiteLayout_TestNav"]</PageTitle>
 
-<div class="exam-page">
+<div class="exam-page cf-page">
     <div class="game-topbar">
         <button class="lp-back-btn" @onclick='() => Nav.NavigateTo("/test-my-level")'>@Loc["Common_BackArrow"]</button>
-        @if (_question is not null)
+        @if (_test is not null)
         {
-            <span class="exam-counter">@Loc.Format("Placement_PartN", _part, _index + 1, _block!.Questions.Count)</span>
+            <span class="exam-counter">@Loc.Format("Placement_C_PartOf", _p + 1, _test.Parts.Count) · @Loc.Format("Placement_C_Answered", Answered, Cefr.MaxScore)</span>
         }
     </div>
-
-    @if (_question is not null)
-    {
-        <div class="listen-progress-wrap">
-            <div class="listen-progress-bar">
-                <div class="listen-progress-fill" style="width:@(_progressPct)%"></div>
-            </div>
-        </div>
-    }
 
     @if (_busy)
     {
         <div class="lp-spinner-wrap">@Loc["Common_Loading"]</div>
     }
-    else if (_failed)
+    else if (_test is null)
     {
         <div class="lp-empty-state">@Loc["Placement_Error"]</div>
         <button class="lp-btn lp-btn-full" style="margin-top:12px" @onclick="StartAsync">@Loc["ExamResults_Retry"]</button>
     }
-    else if (_interlude)
+    else
     {
-        <div class="game-result-card">
-            <div class="game-result-icon"><Tiger Mood="cheer" Size="130" /></div>
-            <div class="game-result-title">@Loc["Placement_GoodTitle"]</div>
-            <div class="game-result-sub">@Loc["Placement_GoodText"]</div>
-            <button class="lp-btn lp-btn-full" @onclick="ContinueAsync">@Loc["Placement_Continue"] →</button>
-        </div>
-    }
-    else if (_question is { } q)
-    {
-        <div class="pl-instruction">
-            <span class="pl-skill">@Loc["Placement_Skill_" + q.Skill]</span>
-            <span class="pl-do">@Loc[q.Skill == PlacementSkill.Vocabulary && q.SvgImageId is null ? "Placement_Do_vocabularytext" : "Placement_Do_" + q.Skill]</span>
-        </div>
+        var part = _test.Parts[_p];
+        var qs = part.Questions.ToList();
 
-        @if (q.Skill == PlacementSkill.Reading)
-        {
-            <div class="pl-passage">
-                <b>@q.PassageTitle</b>
-                <p>@q.Passage</p>
-            </div>
-        }
-
-        @if (q.Skill == PlacementSkill.Vocabulary && q.SvgImageId is not null)
-        {
-            <div class="letter-test-card pl-picture">
-                <div class="letter-test-svg">@((MarkupString)_svg)</div>
-            </div>
-        }
-        else
-        {
-            @if (q.Skill == PlacementSkill.Listening)
-            {
-                @if (_speechOk || _question?.AudioId is not null)
-                {
-                    <button type="button" class="lp-btn pl-listen" disabled="@(_speaking || _plays >= MaxPlays)" @onclick="PlayAsync">
-                        @(_speaking ? Loc["Placement_Playing"] : _plays == 0 ? Loc["Placement_Listen"] : Loc["Placement_ListenAgain"])
-                    </button>
-                }
-                else
-                {
-                    @* No speech in this browser: the text is read instead. *@
-                    <div class="pl-passage"><i>@Loc["Placement_NoSpeech"]</i><p>@string.Join(" ", q.Audio)</p></div>
-                }
-            }
-            @if (!string.IsNullOrEmpty(q.Prompt))
-            {
-                <div class="pl-prompt">@q.Prompt</div>
-            }
-        }
-
-        <div class="letter-options-list">
-            @for (var i = 0; i < q.Options.Count; i++)
+        <div class="cf-steps">
+            @for (var i = 0; i < _test.Parts.Count; i++)
             {
                 var idx = i;
-                <button class="answer-option @(_selected == idx ? "selected" : "")" @onclick="() => _selected = idx">
-                    <span class="answer-letter">@((char)('A' + idx))</span>
-                    <span class="answer-word">@q.Options[idx]</span>
-                </button>
+                <button type="button" class="cf-step @(idx == _p ? "on" : "") @(PartDone(idx) ? "done" : "")" @onclick="() => GoTo(idx)">@(idx + 1)</button>
             }
         </div>
 
-        <button class="lp-btn lp-btn-full" style="margin-top:14px" disabled="@(_selected < 0)" @onclick="NextAsync">
-            @(IsLastOfBlock ? Loc["ExamQuiz_Finish"] : Loc["ExamQuiz_Next"])
-        </button>
+        <div class="pl-instruction">
+            <span class="pl-skill">@Loc.Format("Placement_C_PartOf", part.Number, _test.Parts.Count)</span>
+            <span class="pl-do">@part.Instructions</span>
+        </div>
+        <p class="cf-range">@Loc.Format("Placement_C_Qs", qs.First().Number, qs.Last().Number)</p>
+
+        @switch (part.Kind)
+        {
+            case CefrKind.Gaps:
+                <div class="pl-passage">
+                    @if (!string.IsNullOrEmpty(part.Title)) { <b>@part.Title</b> }
+                    @foreach (var para in part.Paragraphs) { <p>@Inline(para)</p> }
+                </div>
+                break;
+
+            case CefrKind.Notices:
+                <ol class="cf-options">
+                    @for (var i = 0; i < part.Options.Count; i++)
+                    {
+                        var idx = i;
+                        <li class="@(IsUsed(part, idx) ? "used" : "")"><b>@Cefr.Letter(idx))</b> @part.Options[idx]</li>
+                    }
+                </ol>
+                <div class="cf-notices">
+                    @foreach (var q in qs)
+                    {
+                        var notice = part.Notices.FirstOrDefault(n => n.Number == q.Number);
+                        <div class="cf-notice">
+                            <span class="cf-num">@q.Number</span>
+                            <div class="cf-flyer">
+                                @if (notice is not null)
+                                {
+                                    @for (var i = 0; i < notice.Lines.Count; i++)
+                                    {
+                                        if (i == 0) { <b>@notice.Lines[i]</b> } else { <span>@notice.Lines[i]</span> }
+                                    }
+                                }
+                            </div>
+                            @Pick(part, q)
+                        </div>
+                    }
+                </div>
+                break;
+
+            case CefrKind.Headings:
+                <ol class="cf-options">
+                    @for (var i = 0; i < part.Options.Count; i++)
+                    {
+                        var idx = i;
+                        <li class="@(IsUsed(part, idx) ? "used" : "")"><b>@Cefr.Letter(idx))</b> @part.Options[idx]</li>
+                    }
+                </ol>
+                @if (!string.IsNullOrEmpty(part.Title)) { <h3 class="cf-title">@part.Title</h3> }
+                @for (var i = 0; i < part.Paragraphs.Count; i++)
+                {
+                    var q = qs[Math.Min(i, qs.Count - 1)];
+                    <div class="pl-passage cf-para">
+                        <div class="cf-para-head"><span class="cf-roman">@Roman(i + 1)</span> <span class="cf-num">@q.Number</span> @Pick(part, q)</div>
+                        <p>@part.Paragraphs[i]</p>
+                    </div>
+                }
+                break;
+
+            default:
+                <div class="pl-passage">
+                    @if (!string.IsNullOrEmpty(part.Title)) { <b>@part.Title</b> }
+                    @foreach (var para in part.Paragraphs) { <p>@para</p> }
+                </div>
+                @foreach (var g in part.Groups)
+                {
+                    @if (!string.IsNullOrEmpty(g.Instructions)) { <p class="cf-group">@g.Instructions</p> }
+                    @foreach (var q in g.Questions)
+                    {
+                        <div class="cf-q">
+                            @if (q.Type == CefrType.Gap)
+                            {
+                                <div class="pl-prompt"><b>@q.Number.</b> @Inline(q.Prompt)</div>
+                            }
+                            else
+                            {
+                                <div class="pl-prompt"><b>@q.Number.</b> @q.Prompt</div>
+                                <div class="letter-options-list">
+                                    @{ var options = q.Type == CefrType.Tfni ? Cefr.TfniLabels.ToList() : q.Options; }
+                                    @for (var i = 0; i < options.Count; i++)
+                                    {
+                                        var idx = i;
+                                        var num = q.Number;
+                                        <button class="answer-option @(Chosen(num) == idx ? "selected" : "")" @onclick="() => Choose(num, idx)">
+                                            <span class="answer-letter">@Cefr.Letter(idx)</span>
+                                            <span class="answer-word">@options[idx]</span>
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+                break;
+        }
+
+        <div class="cf-nav">
+            @if (_p > 0)
+            {
+                <button type="button" class="lp-btn lp-btn-outline" @onclick="() => GoTo(_p - 1)">@Loc["Placement_C_Prev"]</button>
+            }
+            @if (_p + 1 < _test.Parts.Count)
+            {
+                <button type="button" class="lp-btn cf-next" @onclick="() => GoTo(_p + 1)">@Loc["Placement_C_Next"]</button>
+            }
+            else
+            {
+                <button type="button" class="lp-btn cf-next" disabled="@_finished" @onclick="FinishAsync">@Loc["Placement_C_Finish"]</button>
+            }
+        </div>
+        @if (_p + 1 == _test.Parts.Count && Answered < Cefr.MaxScore)
+        {
+            <p class="exam-note cf-left">@Loc.Format("Placement_C_Unanswered", Cefr.MaxScore - Answered)</p>
+        }
     }
 </div>
 
 @code {
-    private const int MaxPlays = 2;
+    private static readonly Regex Marker = new(@"\{(\d+)\}", RegexOptions.Compiled);
 
-    private PlacementBlockDto? _block;
-    private int _level;                     // the index of the block in PlacementScoring.Levels (0 = A1)
-    private int _part => _level + 1;
-    private int _index;
-    private int _selected = -1;
-    private string _svg = string.Empty;
-    private readonly List<PlacementAnswer> _answers = new();
-    private readonly List<double> _shares = new();      // the share of right answers in each block taken so far
-    private bool _busy = true, _failed, _interlude;
+    private CefrTestDto? _test;
+    private int _p;
+    private bool _busy = true;
+    private bool _finished;
+    private readonly Dictionary<int, CefrAnswer> _answers = new();
 
-    // listening
-    private bool _speechOk = true, _speaking;
-    private int _plays;
+    [SupplyParameterFromQuery(Name = "code")] public string? Code { get; set; }
 
-    private PlacementQuestionDto? _question => _block is not null && _index < _block.Questions.Count ? _block.Questions[_index] : null;
-    private bool IsLastOfBlock => _block is not null && _index + 1 >= _block.Questions.Count;
-    private double _progressPct => _block is { Questions.Count: > 0 } ? _index * 100.0 / _block.Questions.Count : 0;
-
-    protected override async Task OnInitializedAsync()
-    {
-        try { _speechOk = await JS.InvokeAsync<bool>("lp.speechAvailable"); } catch { _speechOk = false; }
-        await StartAsync();
-    }
+    protected override async Task OnInitializedAsync() => await StartAsync();
 
     private async Task StartAsync()
     {
         _busy = true;
-        _failed = false;
+        try { _test = await ApiClient.GetCefrTestAsync(Code); }
+        catch { _test = null; }
         _answers.Clear();
-        _shares.Clear();
-        _level = 0;
-        try
-        {
-            if (!await LoadBlockAsync(PlacementScoring.Levels[0])) _failed = true;
-        }
-        catch { _failed = true; }
+        _p = 0;
+        _finished = false;
         _busy = false;
     }
 
-    private async Task<bool> LoadBlockAsync(string level)
+    // ── answers ──
+    private int Chosen(int number) => _answers.TryGetValue(number, out var a) ? a.Choice : -1;
+    private string Typed(int number) => _answers.TryGetValue(number, out var a) ? a.Text ?? string.Empty : string.Empty;
+
+    private void Choose(int number, int index)
     {
-        var block = await ApiClient.GetPlacementBlockAsync(level);
-        if (block is null || block.Questions.Count == 0) return false;
-        _block = block;
-        _index = 0;
-        await ShowQuestionAsync();
-        return true;
+        if (!_answers.TryGetValue(number, out var a)) _answers[number] = a = new CefrAnswer();
+        a.Choice = index;
     }
 
-    private async Task ShowQuestionAsync()
+    private void SetChoice(int number, ChangeEventArgs e) => Choose(number, int.TryParse(e.Value?.ToString(), out var i) ? i : -1);
+
+    private void SetText(int number, string? text)
     {
-        _selected = -1;
-        _plays = 0;
-        _speaking = false;
-        _svg = string.Empty;
-        if (_question is { SvgImageId: { } svgId })
-        {
-            try { _svg = await ApiClient.GetPictureHtmlAsync(svgId); } catch { }
-        }
+        if (!_answers.TryGetValue(number, out var a)) _answers[number] = a = new CefrAnswer();
+        a.Text = text;
     }
 
-    private async Task PlayAsync()
+    private bool IsAnswered(CefrQuestionDto q) => q.Type == CefrType.Gap ? !string.IsNullOrWhiteSpace(Typed(q.Number)) : Chosen(q.Number) >= 0;
+    private int Answered => _test is null ? 0 : _test.Parts.Sum(p => p.Questions.Count(IsAnswered));
+    private bool PartDone(int i) => _test!.Parts[i].Questions.All(IsAnswered);
+    private bool IsUsed(CefrPartDto part, int option) => part.Questions.Any(q => Chosen(q.Number) == option);
+
+    private void GoTo(int part) => _p = Math.Clamp(part, 0, _test!.Parts.Count - 1);
+
+    // ── pieces of the page ──
+    private static string Roman(int n) => n switch { 1 => "I", 2 => "II", 3 => "III", 4 => "IV", 5 => "V", 6 => "VI", 7 => "VII", 8 => "VIII", 9 => "IX", _ => n.ToString() };
+
+    // A text with gaps {n}: the words and the boxes to type in.
+    private RenderFragment Inline(string text) => builder =>
     {
-        if (_speaking || _plays >= MaxPlays || _question is not { } q) return;
-        _plays++;
-        _speaking = true;
-        StateHasChanged();
-        try
+        var at = 0;
+        var seq = 0;
+        foreach (Match m in Marker.Matches(text))
         {
-            // the recorded voice when the admin uploaded one (the browser reads the text when there is none, or when the file cannot be played)
-            var played = q.AudioId is { } audioId && await JS.InvokeAsync<bool>("lp.playFile", $"/placement-audio/{audioId}");
-            if (!played) await JS.InvokeAsync<bool>("lp.speakLines", q.Audio, "en-US");
+            if (m.Index > at) builder.AddContent(seq++, text[at..m.Index]);
+            var number = int.Parse(m.Groups[1].Value);
+            builder.OpenElement(seq++, "input");
+            builder.AddAttribute(seq++, "type", "text");
+            builder.AddAttribute(seq++, "class", "cf-gap");
+            builder.AddAttribute(seq++, "size", "12");
+            builder.AddAttribute(seq++, "value", Typed(number));
+            builder.AddAttribute(seq++, "placeholder", number.ToString());
+            builder.AddAttribute(seq++, "aria-label", number.ToString());
+            builder.AddAttribute(seq++, "autocomplete", "off");
+            builder.AddAttribute(seq++, "autocapitalize", "off");
+            builder.AddAttribute(seq++, "spellcheck", "false");
+            builder.AddAttribute(seq++, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, e => SetText(number, e.Value?.ToString())));
+            builder.CloseElement();
+            at = m.Index + m.Length;
         }
-        catch { }
-        _speaking = false;
-    }
+        if (at < text.Length) builder.AddContent(seq++, text[at..]);
+    };
 
-    private async Task NextAsync()
+    // The list of letters for a matching question.
+    private RenderFragment Pick(CefrPartDto part, CefrQuestionDto q) => builder =>
     {
-        if (_selected < 0 || _question is not { } q || _block is null) return;
-        await CancelSpeechAsync();
-        _answers.Add(new PlacementAnswer { Question = q, Selected = _selected });
-        _index++;
-
-        if (_index < _block.Questions.Count)
+        var seq = 0;
+        var current = Chosen(q.Number);
+        builder.OpenElement(seq++, "select");
+        builder.AddAttribute(seq++, "class", "lp-select cf-pick");
+        builder.AddAttribute(seq++, "aria-label", q.Number.ToString());
+        builder.AddAttribute(seq++, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, e => SetChoice(q.Number, e)));
+        builder.OpenElement(seq++, "option");
+        builder.AddAttribute(seq++, "value", "-1");
+        builder.AddAttribute(seq++, "selected", current < 0);
+        builder.AddContent(seq++, "—");
+        builder.CloseElement();
+        for (var i = 0; i < part.Options.Count; i++)
         {
-            await ShowQuestionAsync();
-            return;
+            builder.OpenElement(seq++, "option");
+            builder.AddAttribute(seq++, "value", i.ToString());
+            builder.AddAttribute(seq++, "selected", current == i);
+            builder.AddContent(seq++, Cefr.Letter(i));
+            builder.CloseElement();
         }
+        builder.CloseElement();
+    };
 
-        // The end of a block: the next level follows only when this one went well (and there is a next one).
-        var mine = _answers.Where(a => a.Question.Level == _block.Level).ToList();
-        _shares.Add(mine.Count(a => a.IsCorrect) / (double)mine.Count);
-        if (PlacementScoring.GoesOn(_shares[^1]) && _level + 1 < PlacementScoring.Levels.Length)
-        {
-            _interlude = true;
-            _index = _block.Questions.Count;
-            return;
-        }
-        await FinishAsync();
-    }
-
-    private async Task ContinueAsync()
-    {
-        _interlude = false;
-        _busy = true;
-        _level++;
-        try
-        {
-            if (!await LoadBlockAsync(PlacementScoring.Levels[_level]))
-            {
-                // The next block could not be loaded: the result is what the blocks before it showed.
-                await FinishAsync();
-                return;
-            }
-        }
-        catch { await FinishAsync(); return; }
-        _busy = false;
-    }
-
-    private bool _finished;
-
+    // ── the end ──
     private async Task FinishAsync()
     {
-        if (_finished) return;                               // a double click on the last answer must not store the attempt twice
+        if (_finished || _test is null) return;              // a double click on the last button must not store the attempt twice
         _finished = true;
-        var shares = _shares.ToList();
-        TestState.SetResults(_answers.ToList(), shares);
+        TestState.SetResults(_test, new Dictionary<int, CefrAnswer>(_answers));
 
         // A signed-in learner keeps the result (the server works out the stage itself; a visitor, a teacher or an admin stores nothing).
         // A failure here must never stop the learner from seeing the result.
         try
         {
             await UserState.EnsureLoadedAsync();
-            if (UserState.IsRegistered && shares.Count > 0) await ApiClient.SavePlacementResultAsync(shares);
+            if (UserState.IsRegistered) await ApiClient.SavePlacementResultAsync(TestState.Parts);
         }
         catch { }
 
         Nav.NavigateTo("/test-my-level/results", replace: true);
     }
-
-    private async Task CancelSpeechAsync()
-    {
-        try { await JS.InvokeVoidAsync("lp.cancelLines"); } catch { }
-    }
-
-    public void Dispose() => _ = CancelSpeechAsync();
 }

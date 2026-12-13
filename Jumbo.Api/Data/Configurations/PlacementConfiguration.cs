@@ -58,6 +58,7 @@ public class PlacementAttemptConfiguration : IEntityTypeConfiguration<PlacementA
         builder.Property(x => x.PlacementAttemptId).HasColumnName("placement_result_id");
         builder.Property(x => x.Stage).HasMaxLength(12);
         builder.Property(x => x.Level).HasMaxLength(2);
+        builder.Property(x => x.PartScores).HasMaxLength(40);
         builder.HasIndex(x => new { x.UserId, x.TakenAt });
 
         // an account that is deleted takes its results with it
@@ -65,5 +66,17 @@ public class PlacementAttemptConfiguration : IEntityTypeConfiguration<PlacementA
             .WithMany()
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class CefrTestConfiguration : IEntityTypeConfiguration<CefrTest>
+{
+    public void Configure(EntityTypeBuilder<CefrTest> builder)
+    {
+        builder.ToTable("cefr_tests");
+        builder.HasKey(x => x.CefrTestId);
+        builder.Property(x => x.Code).HasMaxLength(40);
+        builder.Property(x => x.Title).HasMaxLength(120);
+        builder.HasIndex(x => x.Code).IsUnique();
     }
 }

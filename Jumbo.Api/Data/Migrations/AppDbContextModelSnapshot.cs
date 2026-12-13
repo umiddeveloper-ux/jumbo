@@ -275,6 +275,50 @@ namespace Jumbo.Api.Data.Migrations
                     b.ToTable("balance_transactions", (string)null);
                 });
 
+            modelBuilder.Entity("Jumbo.Shared.Entities.CefrTest", b =>
+                {
+                    b.Property<int>("CefrTestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("cefr_test_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("CefrTestId"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("code");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("json");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("CefrTestId")
+                        .HasName("pk_cefr_tests");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cefr_tests_code");
+
+                    b.ToTable("cefr_tests", (string)null);
+                });
+
             modelBuilder.Entity("Jumbo.Shared.Entities.ClickTransaction", b =>
                 {
                     b.Property<long>("ClickTransactionId")
@@ -776,9 +820,18 @@ namespace Jumbo.Api.Data.Migrations
                         .HasColumnType("character varying(2)")
                         .HasColumnName("level");
 
+                    b.Property<string>("PartScores")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("part_scores");
+
                     b.Property<int>("RecommendedBook")
                         .HasColumnType("integer")
                         .HasColumnName("recommended_book");
+
+                    b.Property<int?>("Score")
+                        .HasColumnType("integer")
+                        .HasColumnName("score");
 
                     b.Property<double?>("ShareA1")
                         .HasColumnType("double precision")

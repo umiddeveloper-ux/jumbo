@@ -1898,7 +1898,7 @@
     <value>⏱ Время на каждое слово задаёт учитель. Когда оно выходит, ответ засчитывается как неверный. Не уходите со страницы: экзамен сорвётся.</value>
   </data>
   <data name="Placement_Title" xml:space="preserve"><value>Узнай свой уровень</value></data>
-  <data name="Placement_Intro" xml:space="preserve"><value>Короткий тест по английскому: от 15 до 25 минут, регистрация не нужна. Он начинается с лёгких вопросов и переходит к более сложным, только пока у вас получается. В конце вы увидите свой уровень (от A1 до B2) и книгу Jumbo, с которой лучше начать.</value></data>
+  <data name="Placement_Intro" xml:space="preserve"><value>Тест по английскому в формате экзамена CEFR: 35 вопросов в 5 частях, только чтение. Занимает около 40 минут, регистрация не нужна. В конце ты увидишь свой уровень и книгу, с которой начать.</value></data>
   <data name="Placement_Parts" xml:space="preserve"><value>Что в тесте</value></data>
   <data name="Placement_PartVocab" xml:space="preserve"><value>Слова: что на картинке</value></data>
   <data name="Placement_PartGrammar" xml:space="preserve"><value>Грамматика: выберите нужное слово</value></data>
@@ -1953,7 +1953,7 @@
   <data name="Placement_Stage_b2plus_Title" xml:space="preserve"><value>B2: сильный</value></data>
   <data name="Placement_Stage_b2plus_Text" xml:space="preserve"><value>Вопросы B2 вы прошли уверенно. Наши книги заканчиваются на B1, поэтому книга 10 подойдёт для повторения и для слов, которых вы могли не знать.</value></data>
   <data name="Placement_Do_vocabularytext" xml:space="preserve"><value>Выберите слово, которое подходит по смыслу.</value></data>
-  <data name="Placement_HowTo" xml:space="preserve"><value>В каждом вопросе выберите ОДИН ответ и нажмите «Далее». Времени на ответ не ограничено, а если не знаете — выберите вариант, который кажется самым подходящим.</value></data>
+  <data name="Placement_HowTo" xml:space="preserve"><value>Выполни вопросы части и нажми «Следующая часть». Можно вернуться к любой части. Времени не ограничено, а если не знаешь ответ, выбери тот, что кажется лучшим.</value></data>
   <data name="Admin_TabPlacement" xml:space="preserve"><value>Тест уровня</value></data>
   <data name="PQ_Hint" xml:space="preserve"><value>Вопросы теста «Узнай свой уровень»: смотрите, правьте, добавляйте новые, отключайте неудачные и загружайте озвучку для вопросов на слух. Изменения действуют сразу. Вопросы с картинками («Что это?») строятся из книг и здесь не показаны.</value></data>
   <data name="PQ_ViewQuestions" xml:space="preserve"><value>Вопросы</value></data>
@@ -3931,4 +3931,34 @@
   <data name="SL_ErrPictureTaken" xml:space="preserve"><value>У другого слова этого языка уже есть эта картинка</value></data>
   <data name="SL_ErrNoPicture" xml:space="preserve"><value>Такой картинки нет</value></data>
   <data name="SL_ErrHasWord" xml:space="preserve"><value>В этом языке уже есть слово с этой картинкой: правьте его</value></data>
+  <data name="Placement_C_Part1" xml:space="preserve"><value>Часть 1: пропуски, по одному слову</value></data>
+  <data name="Placement_C_Part2" xml:space="preserve"><value>Часть 2: объявления и утверждения</value></data>
+  <data name="Placement_C_Part3" xml:space="preserve"><value>Часть 3: заголовки к абзацам</value></data>
+  <data name="Placement_C_Part4" xml:space="preserve"><value>Часть 4: длинный текст, A–D и верно / неверно</value></data>
+  <data name="Placement_C_Part5" xml:space="preserve"><value>Часть 5: текст, пропуски и A–D</value></data>
+  <data name="Placement_C_PartOf" xml:space="preserve"><value>Часть {0} из {1}</value></data>
+  <data name="Placement_C_Qs" xml:space="preserve"><value>Вопросы {0}–{1}</value></data>
+  <data name="Placement_C_Prev" xml:space="preserve"><value>← Предыдущая часть</value></data>
+  <data name="Placement_C_Next" xml:space="preserve"><value>Следующая часть →</value></data>
+  <data name="Placement_C_Finish" xml:space="preserve"><value>Завершить тест</value></data>
+  <data name="Placement_C_Answered" xml:space="preserve"><value>отвечено {0} из {1}</value></data>
+  <data name="Placement_C_Unanswered" xml:space="preserve"><value>Без ответа пока: {0}.</value></data>
+  <data name="Placement_C_Score" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Placement_C_ByPart" xml:space="preserve"><value>Твой результат по частям</value></data>
+  <data name="CT_Hint" xml:space="preserve"><value>Тесты «CEFR»: каждый — 5 частей и 35 вопросов (пропуски, объявления, заголовки, два текста для чтения). Тест — это текст в формате JSON: правь его здесь, при сохранении он проверяется (номера 1–35, ответы, количество). Новый тест: открой любой, впиши новый код и нажми «Сохранить как новый». Посетителю достаётся случайный из включённых тестов. Изменения действуют сразу.</value></data>
+  <data name="CT_Code" xml:space="preserve"><value>Код</value></data>
+  <data name="CT_Title" xml:space="preserve"><value>Название</value></data>
+  <data name="CT_Updated" xml:space="preserve"><value>Изменён</value></data>
+  <data name="CT_On" xml:space="preserve"><value>включён</value></data>
+  <data name="CT_Off" xml:space="preserve"><value>выключен</value></data>
+  <data name="CT_Edit" xml:space="preserve"><value>Править</value></data>
+  <data name="CT_SwitchOn" xml:space="preserve"><value>Включить</value></data>
+  <data name="CT_SwitchOff" xml:space="preserve"><value>Выключить</value></data>
+  <data name="CT_Try" xml:space="preserve"><value>Пройти</value></data>
+  <data name="CT_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="CT_Saved" xml:space="preserve"><value>Сохранено</value></data>
+  <data name="CT_NewCode" xml:space="preserve"><value>Новый код, например cefr-2</value></data>
+  <data name="CT_SaveAsNew" xml:space="preserve"><value>Сохранить как новый</value></data>
+  <data name="CT_Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="CT_LastTest" xml:space="preserve"><value>Это единственный включённый тест: сначала включи другой.</value></data>
 </root>

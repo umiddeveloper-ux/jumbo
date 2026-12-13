@@ -1,0 +1,173 @@
+[
+  {
+    "code": "cefr-1",
+    "title": "CEFR test 1",
+    "parts": [
+      {
+        "number": 1,
+        "kind": "gaps",
+        "instructions": "Read the text. Fill in each gap with ONE word. You must use a word which is somewhere in the rest of the text.",
+        "title": "A summer on the farm",
+        "paragraphs": [
+          "Every summer I spend two weeks at my grandparents' farm. It is in a small {1} in the mountains, about two hours from our city. Everybody in the village knows my grandfather, and good neighbours always help each other. The farm is not big, but there are a lot of animals: cows, sheep, chickens and two friendly dogs that play in the yard all day.",
+          "In the morning my grandfather wakes me up at six o'clock, and we {2} the cows together. After that we have a big breakfast with fresh bread, eggs, honey and a glass of warm milk.",
+          "My grandmother grows vegetables in a large garden behind the house. She often asks me to {3} her, and I like picking tomatoes and cucumbers. In the afternoon I sometimes walk to the river with my cousins. The water is cold, but we love swimming there. If the weather is bad, we stay at home and {4} cards or board games.",
+          "In the evening the whole {5} sits outside and eats dinner under the old apple tree. Everything on the table comes from the farm, and nothing is {6} in a shop. Last year my father bought a small tractor, but my grandfather still prefers to work with his horse. I always feel sad when it is time to go home. I think I am lucky to have such a big family."
+        ],
+        "groups": [
+          {
+            "questions": [
+              { "number": 1, "type": "gap", "accepted": [ "village" ] },
+              { "number": 2, "type": "gap", "accepted": [ "milk", "feed" ] },
+              { "number": 3, "type": "gap", "accepted": [ "help" ] },
+              { "number": 4, "type": "gap", "accepted": [ "play" ] },
+              { "number": 5, "type": "gap", "accepted": [ "family" ] },
+              { "number": 6, "type": "gap", "accepted": [ "bought" ] }
+            ]
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "kind": "notices",
+        "instructions": "Read the notices and the statements A-J. Decide which notice matches with the situation described in the statements. Each statement can be used ONCE only. There are TWO extra statements which you do not need to use.",
+        "notices": [
+          { "number": 7, "lines": [ "TEEN ROBOTICS CLUB", "Build and program your own robot!", "For young people aged 13 to 17", "Every Tuesday, 5 p.m. - 7 p.m.", "Room 12, City Youth Centre" ] },
+          { "number": 8, "lines": [ "GOLDEN YEARS DANCE EVENING", "Music from the 1960s and 1970s", "Thursday, 6 p.m., Town Hall", "For guests over 60 only", "Live band - come and meet old friends" ] },
+          { "number": 9, "lines": [ "RIVERSIDE FILM FESTIVAL", "Five days of new films from around the world", "Tickets: $8", "Students: $4 (bring your student card)", "Open-air cinema, 8 p.m." ] },
+          { "number": 10, "lines": [ "WOODLAND WALK WITH A RANGER", "Look for deer, foxes and owls", "Sunday 8 a.m. - meet at the north gate of Oak Park", "The walk lasts three hours. Bring warm clothes." ] },
+          { "number": 11, "lines": [ "GRAND OPENING GALA", "The Palace Hotel, Saturday 9 p.m.", "Music, dinner and dancing", "Dress code: evening dress, or dark suit and tie", "Guests in jeans or trainers cannot enter" ] },
+          { "number": 12, "lines": [ "MOUNTAIN BIKE RACE", "25 km through Pine Valley, Sunday 10 a.m.", "The three fastest riders will each win a new helmet", "Entry: $10", "Register at the Sports Shop" ] },
+          { "number": 13, "lines": [ "COOKING DAY AT GREEN FARM", "Learn to bake bread and make cheese", "Saturday, 9 a.m. - 3 p.m.", "Price: $30 - lunch with the food you cook is included" ] },
+          { "number": 14, "lines": [ "HELPERS WANTED - CITY SUMMER FAIR", "Sell tickets, serve drinks or guide visitors", "Two weekends in July", "Pay: $9 an hour", "Ask for Mrs Brown at the Town Hall office" ] }
+        ],
+        "options": [
+          "This event is only for older people.",
+          "Children go in without paying.",
+          "People who study can pay less for a ticket.",
+          "You can win a prize if you are the fastest.",
+          "You must phone to reserve a place.",
+          "You may see wild animals on this walk.",
+          "Only teenagers can join this club.",
+          "A meal is included in the price.",
+          "Visitors must wear smart clothes.",
+          "You can earn money by working at this event."
+        ],
+        "groups": [
+          {
+            "questions": [
+              { "number": 7, "type": "match", "answer": 6 },
+              { "number": 8, "type": "match", "answer": 0 },
+              { "number": 9, "type": "match", "answer": 2 },
+              { "number": 10, "type": "match", "answer": 5 },
+              { "number": 11, "type": "match", "answer": 8 },
+              { "number": 12, "type": "match", "answer": 3 },
+              { "number": 13, "type": "match", "answer": 7 },
+              { "number": 14, "type": "match", "answer": 9 }
+            ]
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "kind": "headings",
+        "instructions": "Read the text and choose the correct heading for each paragraph from the list of headings below. There are more headings than paragraphs, so you will not use all of them. You cannot use any heading more than once.",
+        "title": "Bicycles in the city",
+        "paragraphs": [
+          "The first bicycles appeared in Europe more than two hundred years ago. They had no pedals: riders pushed themselves along with their feet. Pedals were added later, and by the end of the nineteenth century the bicycle looked much like the one we know today. Since then, the basic idea has hardly changed.",
+          "Cycling is an easy way to stay fit. Half an hour a day makes your heart and legs stronger, and many doctors say it also helps people sleep better and feel less worried. Unlike some sports, it is gentle on the joints, so both teenagers and grandparents can enjoy it.",
+          "A bicycle costs much less than a car. You do not need petrol, insurance or a parking place, and repairs are usually cheap. Many families who sold a second car and bought bikes instead say that they now have more money for holidays and for their children's hobbies.",
+          "When people leave their cars at home, cities change. There is less smoke in the air, fewer traffic jams and much less noise. In some neighbourhoods, children can now play in streets that used to be full of cars, and residents say they can finally hear birds in the morning.",
+          "Cycling in traffic can be dangerous, so a few simple habits matter. Always wear a helmet, use lights after dark and follow the same rules as drivers. Cyclists should also stay in bike lanes where they exist and look over their shoulder before turning.",
+          "Some cities have made cycling a normal part of daily life. In Copenhagen and Amsterdam, wide bike lanes run along almost every main street and there are traffic lights made especially for bicycles. Today, a large share of the people in these cities travel to work or school on two wheels."
+        ],
+        "options": [
+          "Cleaner air and quieter streets",
+          "Choosing the right bike for a child",
+          "Cities that lead the way",
+          "A machine with a long history",
+          "How to stay safe on the road",
+          "Why cycling races are so popular",
+          "Good for your body and mind",
+          "Saving money every month"
+        ],
+        "groups": [
+          {
+            "questions": [
+              { "number": 15, "type": "match", "prompt": "Paragraph I", "answer": 3 },
+              { "number": 16, "type": "match", "prompt": "Paragraph II", "answer": 6 },
+              { "number": 17, "type": "match", "prompt": "Paragraph III", "answer": 7 },
+              { "number": 18, "type": "match", "prompt": "Paragraph IV", "answer": 0 },
+              { "number": 19, "type": "match", "prompt": "Paragraph V", "answer": 4 },
+              { "number": 20, "type": "match", "prompt": "Paragraph VI", "answer": 2 }
+            ]
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "kind": "reading",
+        "instructions": "Read the following text for questions 21-29.",
+        "title": "The night train",
+        "paragraphs": [
+          "I have always believed that the best way to arrive somewhere is slowly. That is why, when my editor suggested a flight to the capital, I bought a ticket for the night train instead. The station was almost empty at ten o'clock: a cleaner was pushing a wet mop along the platform, and a single vendor was selling tea from a metal flask. The train, when it finally rolled in, was older than I expected, its green paint scratched by decades of wind and sand.",
+          "My compartment was shared with an elderly man called Mr Karimov, who had arranged his belongings with the care of a person who has made the same journey a hundred times. A small blanket lay across his knees, a thermos stood beside his shoe, and on the table he had placed a chessboard with the pieces already in position. \"Do you play?\" he asked, without looking up. I admitted that I had not touched a chess piece since school. \"Then you will lose quickly,\" he said, \"which is a good way to learn.\"",
+          "We played until midnight. I lost four games in a row, and each time he explained, patiently and without a trace of pride, where my mistake had begun. It was rarely the final move that had ruined me, he said, but a careless decision ten moves earlier. Outside the window the lights of the villages appeared and vanished like sparks from a fire. Somewhere after one o'clock a conductor came in to check our tickets, and Mr Karimov, to my surprise, handed over not a ticket but a faded card that made the man smile and salute. He had worked on this line for thirty-one years, he explained when we were alone again, and he still preferred it to any other place on earth.",
+          "I slept badly, partly because of the rattling and partly because my mind kept returning to the board. At dawn I woke to find the compartment empty. The blanket was folded and the thermos was gone; only the chessboard remained, with a single white pawn standing alone in the middle of the table. Under it was a note: \"Next time, begin with this one.\" When the train reached the capital, I stayed in my seat for a long while, watching the other passengers hurry towards the exit. For once in my working life, I was in no hurry at all."
+        ],
+        "groups": [
+          {
+            "instructions": "For questions 21-24, choose the correct answer A, B, C or D.",
+            "questions": [
+              { "number": 21, "type": "choice", "prompt": "Why did the narrator choose the train?", "options": [ "His editor could not buy him a plane ticket.", "He thinks it is better to arrive slowly.", "The flights to the capital were cancelled.", "He wanted to write about old trains." ], "answer": 1 },
+              { "number": 22, "type": "choice", "prompt": "What does the way Mr Karimov arranged his things show?", "options": [ "He was afraid of losing them.", "He did not have much money.", "He often travelled on this train.", "He disliked sharing a compartment." ], "answer": 2 },
+              { "number": 23, "type": "choice", "prompt": "According to Mr Karimov, the narrator usually lost a game because of", "options": [ "his last move.", "a careless decision made early in the game.", "his poor knowledge of the rules.", "the slow speed of his play." ], "answer": 1 },
+              { "number": 24, "type": "choice", "prompt": "How did the narrator feel at the end of the journey?", "options": [ "Angry that Mr Karimov had left without saying goodbye.", "Eager to leave the train as fast as possible.", "Calm and in no hurry.", "Sad that he had lost the chess games." ], "answer": 2 }
+            ]
+          },
+          {
+            "instructions": "For questions 25-29, decide if the following statements agree with the information given in the text. Choose True, False or No information.",
+            "questions": [
+              { "number": 25, "type": "tfni", "prompt": "The station was very busy when the narrator arrived.", "answer": 1 },
+              { "number": 26, "type": "tfni", "prompt": "The narrator and Mr Karimov played chess for several hours.", "answer": 0 },
+              { "number": 27, "type": "tfni", "prompt": "Mr Karimov was paid extra money for working at night.", "answer": 2 },
+              { "number": 28, "type": "tfni", "prompt": "The conductor was angry when he saw Mr Karimov's card.", "answer": 1 },
+              { "number": 29, "type": "tfni", "prompt": "Mr Karimov left a message for the narrator.", "answer": 0 }
+            ]
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "kind": "reading",
+        "instructions": "Read the following text for questions 30-35.",
+        "title": "A profile of Nadia Rahimova",
+        "paragraphs": [
+          "Most people who swim across a lake do it in summer, in warm water, with a boat following to keep them safe. Nadia Rahimova does it differently. In January 2019 she swam 6 kilometres across Lake Iskander, where the water temperature was only 4 degrees, without a wetsuit and with no boat beside her. The swim took her 2 hours and 10 minutes, and she finished it smiling.",
+          "Nadia was born in 1990 in a village on the shore of the lake, and she says she learned to swim before she could read. Her father, a fisherman, taught her in the shallow water when she was four. By the age of nine she was swimming across the bay on her own, and at twelve she joined the local swimming club, where her coach noticed that she never complained about the cold.",
+          "Her training is unusual. Instead of spending hours in a heated pool, she swims outdoors all year round, five mornings a week, and she takes a cold shower every evening. She also practises slow breathing for twenty minutes a day, which she believes helps her control her heartbeat in icy water. Doctors who tested her in 2020 found that her body begins to warm itself earlier than the average person's, although they could not say whether this comes from training or from her genes.",
+          "Nadia insists that the real difficulty is not physical. \"The first minute is always a shock,\" she says, \"and every part of you wants to get out. The skill is to wait until the shock passes.\" Before every long swim she studies the weather for a week, and she has cancelled three attempts because the wind was too strong. She is now planning a 12-kilometre crossing of a larger lake, which she hopes to complete next winter.",
+          "Away from the water, she works as a primary school teacher, and in summer she often takes her pupils to the lake to teach them water safety. \"I do not want anyone to copy my swims,\" she says. \"I want them to respect the water.\""
+        ],
+        "groups": [
+          {
+            "instructions": "For questions 30-33, fill in the missing information in the numbered spaces. Write no more than ONE WORD and/or A NUMBER for each question.",
+            "questions": [
+              { "number": 30, "type": "gap", "prompt": "Nadia was first taught to swim in the shallow water by her {30}.", "accepted": [ "father" ] },
+              { "number": 31, "type": "gap", "prompt": "She became a member of the local swimming club at the age of {31}.", "accepted": [ "12", "twelve" ] },
+              { "number": 32, "type": "gap", "prompt": "Every day she does breathing exercises for {32} minutes.", "accepted": [ "20", "twenty" ] },
+              { "number": 33, "type": "gap", "prompt": "Doctors could not say whether the way her body warms itself comes from training or from her {33}.", "accepted": [ "genes", "genetics" ] }
+            ]
+          },
+          {
+            "instructions": "For questions 34-35, choose the correct answer A, B, C or D.",
+            "questions": [
+              { "number": 34, "type": "choice", "prompt": "What made Nadia's swim in January 2019 unusual?", "options": [ "It was the first swim across the lake.", "She wore special clothes against the cold.", "She did it without protection or a boat.", "She swam faster than anyone before." ], "answer": 2 },
+              { "number": 35, "type": "choice", "prompt": "What does Nadia say is the main difficulty of cold-water swimming?", "options": [ "Training five mornings a week.", "Keeping control of the mind in the first minutes.", "Finding a lake with the right temperature.", "Knowing what the wind will do." ], "answer": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
