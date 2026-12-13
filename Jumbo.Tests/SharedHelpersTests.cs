@@ -50,6 +50,10 @@ public class SharedHelpersTests
     [InlineData("SÜT", "süt", 4, true)]
     [InlineData("sut", "süt", 1, false)]         // only for Turkish
     [InlineData("kus", "kuş", 4, true)]
+    [InlineData("can't", "can’t", 1, true)]     // the straight apostrophe is as good as the curly one
+    [InlineData("get - got", "get – got", 1, true)]
+    [InlineData("great  britain", "Great Britain.", 1, true)]
+    [InlineData("cant", "can’t", 1, false)]
     public void Typed_words_are_compared_by_language_rules(string entered, string word, int languageId, bool right)
         => Assert.Equal(right, WordMatch.TypedEquals(entered, word, languageId));
 

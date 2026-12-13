@@ -223,6 +223,11 @@ public class WordsController(AppDbContext db, SeedDataService seedDataService, I
             .GroupBy(x => x.SvgImageId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.WordName).ToList());
 
+        // the synonyms the admin entered for these cards
+        var pickedIds = picked.Select(w => w.WordId).ToList();
+        var entered = (await db.WordSynonyms.AsNoTracking().Where(s => pickedIds.Contains(s.WordId)).Select(s => new { s.WordId, s.Text }).ToListAsync())
+            .ToLookup(s => s.WordId, s => s.Text);
+
         return picked
             .Select(w => new ExamWordItem
             {
@@ -234,6 +239,13 @@ public class WordsController(AppDbContext db, SeedDataService seedDataService, I
                     ? svgs.SelectMany(id => namesBySvg.GetValueOrDefault(id) ?? [])
                         .Where(n => !string.Equals(n, w.WordName, StringComparison.OrdinalIgnoreCase)).Distinct().ToList()
                     : new List<string>()
+            })
+            .Select(item =>
+            {
+                foreach (var text in entered[item.WordId])
+                    if (!item.AlternativeWords.Any(a => string.Equals(a, text, StringComparison.OrdinalIgnoreCase)) && !string.Equals(text, item.StudyWord, StringComparison.OrdinalIgnoreCase))
+                        item.AlternativeWords.Add(text);
+                return item;
             })
             .ToList();
     }
@@ -256,7 +268,7 @@ public class WordsController(AppDbContext db, SeedDataService seedDataService, I
         foreach (var (svg, extra) in await ExtraTranslationsAsync(svgIds.Where(i => !translations.ContainsKey(i)), transLanguageId))
             translations[svg] = extra.WordName;
 
-        return studyWords
+        var items = studyWords
             .Where(w => translations.ContainsKey(w.SvgImageId))
             .Select(w => new ExamWordItem
             {
@@ -268,6 +280,13 @@ public class WordsController(AppDbContext db, SeedDataService seedDataService, I
             .OrderBy(_ => Random.Shared.Next())
             .Take(count)
             .ToList();
+
+        // the synonyms the admin entered for these cards
+        var itemIds = items.Select(w => w.WordId).ToList();
+        var entered = (await db.WordSynonyms.AsNoTracking().Where(sy => itemIds.Contains(sy.WordId)).Select(sy => new { sy.WordId, sy.Text }).ToListAsync())
+            .ToLookup(sy => sy.WordId, sy => sy.Text);
+        foreach (var item in items) item.AlternativeWords.AddRange(entered[item.WordId]);
+        return items;
     }
 
     [HttpGet("alphabet-progress")]

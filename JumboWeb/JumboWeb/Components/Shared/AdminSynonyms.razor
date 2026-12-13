@@ -1,0 +1,184 @@
+@using Jumbo.Shared.Dtos
+@using JumboWeb.Services
+@inject LpApiClient ApiClient
+@inject AppLocalizer Loc
+
+@* The admin page of the synonyms of the exam with typed answers: for a card the other words that are right too. *@
+
+<p class="reg-help">@Loc["SY_Hint"]</p>
+
+@if (!string.IsNullOrEmpty(_message)) { <div class="lp-success-msg">@_message</div> }
+@if (!string.IsNullOrEmpty(_error)) { <p class="validation-message">@_error</p> }
+
+<div class="rate-period adm-status">
+    @foreach (var (id, label) in Languages)
+    {
+        var l = id;
+        <button type="button" class="rate-chip @(_language == l ? "on" : "")" @onclick="() => SetLanguageAsync(l)">@label</button>
+    }
+</div>
+
+<section class="adm-card">
+    <div class="adm-ver-grid">
+        <label>@Loc["SY_Search"]
+            <input class="lp-input" type="text" maxlength="60" placeholder="@Loc["SY_SearchHint"]" @bind="_query" @bind:event="oninput" @onkeydown="OnSearchKey" />
+        </label>
+        <label class="sy-only">
+            <input type="checkbox" checked="@_onlyWith" @onchange="OnOnlyWithChanged" /> @Loc["SY_OnlyWith"]
+        </label>
+    </div>
+    <div class="adm-actions">
+        <button type="button" class="lp-btn lp-btn-sm" @onclick="SearchAsync">@Loc["SY_FindBtn"]</button>
+        @if (_language == 1)
+        {
+            <button type="button" class="lp-btn lp-btn-sm lp-btn-outline" disabled="@_busy" @onclick="ImportDraftAsync">@Loc["SY_LoadDraft"]</button>
+        }
+    </div>
+    @if (_list is not null)
+    {
+        <div class="adm-meta">@Loc.Format("SY_Stats", _list.WordsWithSynonyms, _list.TotalSynonyms)</div>
+    }
+</section>
+
+@if (_list is null)
+{
+    <div class="lp-spinner-wrap">@Loc["Common_Loading"]</div>
+}
+else if (_list.Words.Count == 0)
+{
+    <div class="lp-empty-state">@Loc["SY_Empty"]</div>
+}
+else
+{
+    @foreach (var w in _list.Words)
+    {
+        var word = w;
+        <article class="adm-card sy-card">
+            <div class="adm-card-head">
+                <div>
+                    <div class="adm-name">@word.Word <span class="adm-login">@word.Translation</span></div>
+                    @if (word.Book > 0) { <div class="adm-meta">@Loc.Format("SY_Book", word.Book)</div> }
+                </div>
+            </div>
+            <div class="sy-chips">
+                @foreach (var s in word.Synonyms)
+                {
+                    var syn = s;
+                    <span class="sy-chip">@syn.Text <button type="button" class="sy-x" title="@Loc["SY_Remove"]" @onclick="() => RemoveAsync(word, syn)">✕</button></span>
+                }
+                @if (word.Synonyms.Count == 0) { <span class="adm-meta">@Loc["SY_None"]</span> }
+            </div>
+            <div class="sy-add">
+                <input class="lp-input" type="text" maxlength="100" placeholder="@Loc["SY_AddHint"]"
+                       value="@GetDraft(word.WordId)" @oninput="e => _drafts[word.WordId] = e.Value?.ToString() ?? string.Empty"
+                       @onkeydown="e => OnAddKeyAsync(e, word)" />
+                <button type="button" class="lp-btn lp-btn-sm" @onclick="() => AddAsync(word)">＋ @Loc["SY_AddBtn"]</button>
+            </div>
+        </article>
+    }
+    @if (_list.HasMore)
+    {
+        <p class="reg-help">@Loc["SY_More"]</p>
+    }
+}
+
+@code {
+    private static readonly (int Id, string Label)[] Languages = [(1, "English"), (2, "Русский"), (3, "O‘zbek"), (4, "Türkçe")];
+
+    private SynonymListDto? _list;
+    private int _language = 1;
+    private string _query = string.Empty;
+    private bool _onlyWith;
+    private bool _busy;
+    private string _message = string.Empty, _error = string.Empty;
+    private readonly Dictionary<int, string> _drafts = new();
+
+    protected override async Task OnInitializedAsync() => await SearchAsync();
+
+    private string GetDraft(int wordId) => _drafts.GetValueOrDefault(wordId, string.Empty);
+
+    private async Task SetLanguageAsync(int id)
+    {
+        _language = id;
+        await SearchAsync();
+    }
+
+    private async Task OnOnlyWithChanged(ChangeEventArgs e)
+    {
+        _onlyWith = e.Value is true;
+        await SearchAsync();
+    }
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        _error = string.Empty;
+        try
+        {
+            // the prompt of a Russian card is the English word, of the others the Russian one
+            _list = await ApiClient.AdminGetSynonymsAsync(_language, _query, _onlyWith, _language == 2 ? 1 : 2);
+            _drafts.Clear();
+        }
+        catch (Exception ex) { _error = ex.Message; _list ??= new SynonymListDto(); }
+    }
+
+    private async Task OnAddKeyAsync(KeyboardEventArgs e, SynonymWordDto word)
+    {
+        if (e.Key == "Enter") await AddAsync(word);
+    }
+
+    private async Task AddAsync(SynonymWordDto word)
+    {
+        _message = _error = string.Empty;
+        var text = GetDraft(word.WordId).Trim();
+        if (text.Length == 0) return;
+        try
+        {
+            var item = await ApiClient.AdminAddSynonymAsync(new AddSynonymRequest { WordId = word.WordId, Text = text });
+            if (item is not null) word.Synonyms.Add(item);
+            _drafts[word.WordId] = string.Empty;
+            if (_list is not null) { _list.TotalSynonyms++; if (word.Synonyms.Count == 1) _list.WordsWithSynonyms++; }
+        }
+        catch (Exception ex) { _error = ErrorText(ex.Message); }
+    }
+
+    private async Task RemoveAsync(SynonymWordDto word, SynonymItemDto syn)
+    {
+        _message = _error = string.Empty;
+        try
+        {
+            await ApiClient.AdminDeleteSynonymAsync(syn.Id);
+            word.Synonyms.Remove(syn);
+            if (_list is not null) { _list.TotalSynonyms--; if (word.Synonyms.Count == 0) _list.WordsWithSynonyms--; }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task ImportDraftAsync()
+    {
+        _message = _error = string.Empty;
+        _busy = true;
+        try
+        {
+            var r = await ApiClient.AdminImportSynonymDraftAsync();
+            _message = Loc.Format("SY_Loaded", r.Added, r.AlreadyThere, r.WordsNotFound);
+            await SearchAsync();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        _busy = false;
+    }
+
+    private string ErrorText(string code) => code switch
+    {
+        "EMPTY" => Loc["SY_ErrEmpty"],
+        "TOO_LONG" => Loc["SY_ErrTooLong"],
+        "SAME_AS_WORD" => Loc["SY_ErrSame"],
+        "EXISTS" => Loc["SY_ErrExists"],
+        "TOO_MANY" => Loc["SY_ErrTooMany"],
+        _ => code
+    };
+}

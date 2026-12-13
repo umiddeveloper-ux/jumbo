@@ -3878,4 +3878,25 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="Sales_Err_BAD_PERIOD" xml:space="preserve"><value>Choose a month or a year.</value></data>
   <data name="Sales_Err_BAD_COUNT" xml:space="preserve"><value>Type a number from 1 to 20.</value></data>
   <data name="Sales_Err_TOO_MANY_FREE" xml:space="preserve"><value>You already have too many codes that nobody used. Give them out first.</value></data>
+  <data name="Admin_TabSynonyms" xml:space="preserve"><value>Synonyms</value></data>
+  <data name="SY_Hint" xml:space="preserve"><value>Words that are right too in the exam with typed answers: the learner sees the translation and types the word; besides the word of the card, every synonym listed here is accepted (capital letters do not matter). Add a synonym only if it can be said for the same translation.</value></data>
+  <data name="SY_Search" xml:space="preserve"><value>Find a word</value></data>
+  <data name="SY_SearchHint" xml:space="preserve"><value>a word or its translation</value></data>
+  <data name="SY_OnlyWith" xml:space="preserve"><value>only words with synonyms</value></data>
+  <data name="SY_FindBtn" xml:space="preserve"><value>Find</value></data>
+  <data name="SY_LoadDraft" xml:space="preserve"><value>Load the prepared list</value></data>
+  <data name="SY_Stats" xml:space="preserve"><value>Words with synonyms: {0}, synonyms in all: {1}</value></data>
+  <data name="SY_Empty" xml:space="preserve"><value>No words found</value></data>
+  <data name="SY_Book" xml:space="preserve"><value>Book {0}</value></data>
+  <data name="SY_None" xml:space="preserve"><value>no synonyms</value></data>
+  <data name="SY_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="SY_AddHint" xml:space="preserve"><value>a synonym</value></data>
+  <data name="SY_AddBtn" xml:space="preserve"><value>Add</value></data>
+  <data name="SY_More" xml:space="preserve"><value>More words match: narrow the search.</value></data>
+  <data name="SY_Loaded" xml:space="preserve"><value>Added: {0}, already there: {1}, words not found: {2}</value></data>
+  <data name="SY_ErrEmpty" xml:space="preserve"><value>Type the synonym</value></data>
+  <data name="SY_ErrTooLong" xml:space="preserve"><value>Too long</value></data>
+  <data name="SY_ErrSame" xml:space="preserve"><value>This is the word of the card itself</value></data>
+  <data name="SY_ErrExists" xml:space="preserve"><value>The synonym is already in the list</value></data>
+  <data name="SY_ErrTooMany" xml:space="preserve"><value>Too many synonyms for one word</value></data>
 </root>

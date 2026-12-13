@@ -3809,4 +3809,25 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Sales_Err_BAD_PERIOD" xml:space="preserve"><value>Oy yoki yilni tanlang.</value></data>
   <data name="Sales_Err_BAD_COUNT" xml:space="preserve"><value>1 dan 20 gacha son yozing.</value></data>
   <data name="Sales_Err_TOO_MANY_FREE" xml:space="preserve"><value>Sizda hech kim ishlatmagan kodlar juda ko‘p. Avval ularni tarqating.</value></data>
+  <data name="Admin_TabSynonyms" xml:space="preserve"><value>Sinonimlar</value></data>
+  <data name="SY_Hint" xml:space="preserve"><value>Yozib javob beriladigan imtihonda to‘g‘ri hisoblanadigan boshqa so‘zlar: o‘quvchi tarjimani ko‘radi va so‘zni yozadi; kartadagi so‘zdan tashqari bu ro‘yxatdagi har bir sinonim ham qabul qilinadi (bosh harf muhim emas). Sinonimni faqat shu tarjima uchun aytish mumkin bo‘lsagina qo‘shing.</value></data>
+  <data name="SY_Search" xml:space="preserve"><value>So‘z qidirish</value></data>
+  <data name="SY_SearchHint" xml:space="preserve"><value>so‘z yoki uning tarjimasi</value></data>
+  <data name="SY_OnlyWith" xml:space="preserve"><value>faqat sinonimli so‘zlar</value></data>
+  <data name="SY_FindBtn" xml:space="preserve"><value>Qidirish</value></data>
+  <data name="SY_LoadDraft" xml:space="preserve"><value>Tayyor ro‘yxatni yuklash</value></data>
+  <data name="SY_Stats" xml:space="preserve"><value>Sinonimli so‘zlar: {0}, jami sinonimlar: {1}</value></data>
+  <data name="SY_Empty" xml:space="preserve"><value>So‘z topilmadi</value></data>
+  <data name="SY_Book" xml:space="preserve"><value>{0}-kitob</value></data>
+  <data name="SY_None" xml:space="preserve"><value>sinonim yo‘q</value></data>
+  <data name="SY_Remove" xml:space="preserve"><value>Olib tashlash</value></data>
+  <data name="SY_AddHint" xml:space="preserve"><value>sinonim</value></data>
+  <data name="SY_AddBtn" xml:space="preserve"><value>Qo‘shish</value></data>
+  <data name="SY_More" xml:space="preserve"><value>Ko‘proq so‘z mos keladi: qidiruvni toraytiring.</value></data>
+  <data name="SY_Loaded" xml:space="preserve"><value>Qo‘shildi: {0}, avvaldan bor: {1}, topilmagan so‘z: {2}</value></data>
+  <data name="SY_ErrEmpty" xml:space="preserve"><value>Sinonimni kiriting</value></data>
+  <data name="SY_ErrTooLong" xml:space="preserve"><value>Juda uzun</value></data>
+  <data name="SY_ErrSame" xml:space="preserve"><value>Bu kartaning o‘z so‘zi</value></data>
+  <data name="SY_ErrExists" xml:space="preserve"><value>Bunday sinonim allaqachon bor</value></data>
+  <data name="SY_ErrTooMany" xml:space="preserve"><value>Bitta so‘z uchun sinonimlar juda ko‘p</value></data>
 </root>

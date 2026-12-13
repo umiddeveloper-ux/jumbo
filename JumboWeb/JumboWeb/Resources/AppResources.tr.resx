@@ -3878,4 +3878,25 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Sales_Err_BAD_PERIOD" xml:space="preserve"><value>Ay veya yıl seç.</value></data>
   <data name="Sales_Err_BAD_COUNT" xml:space="preserve"><value>1 ile 20 arasında bir sayı yaz.</value></data>
   <data name="Sales_Err_TOO_MANY_FREE" xml:space="preserve"><value>Kimsenin kullanmadığı çok fazla kodun var. Önce onları dağıt.</value></data>
+  <data name="Admin_TabSynonyms" xml:space="preserve"><value>Eş anlamlılar</value></data>
+  <data name="SY_Hint" xml:space="preserve"><value>Yazarak cevaplanan sınavda doğru sayılan diğer sözcükler: öğrenci çeviriyi görür ve sözcüğü yazar; kartın sözcüğünün yanında bu listedeki her eş anlamlı da kabul edilir (büyük/küçük harf önemli değil). Yalnızca aynı çeviri için söylenebilecek bir eş anlamlıyı ekleyin.</value></data>
+  <data name="SY_Search" xml:space="preserve"><value>Sözcük bul</value></data>
+  <data name="SY_SearchHint" xml:space="preserve"><value>sözcük veya çevirisi</value></data>
+  <data name="SY_OnlyWith" xml:space="preserve"><value>yalnızca eş anlamlısı olanlar</value></data>
+  <data name="SY_FindBtn" xml:space="preserve"><value>Bul</value></data>
+  <data name="SY_LoadDraft" xml:space="preserve"><value>Hazırlanan listeyi yükle</value></data>
+  <data name="SY_Stats" xml:space="preserve"><value>Eş anlamlısı olan sözcük: {0}, toplam eş anlamlı: {1}</value></data>
+  <data name="SY_Empty" xml:space="preserve"><value>Sözcük bulunamadı</value></data>
+  <data name="SY_Book" xml:space="preserve"><value>Kitap {0}</value></data>
+  <data name="SY_None" xml:space="preserve"><value>eş anlamlı yok</value></data>
+  <data name="SY_Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="SY_AddHint" xml:space="preserve"><value>eş anlamlı</value></data>
+  <data name="SY_AddBtn" xml:space="preserve"><value>Ekle</value></data>
+  <data name="SY_More" xml:space="preserve"><value>Daha fazla sözcük uyuyor: aramayı daraltın.</value></data>
+  <data name="SY_Loaded" xml:space="preserve"><value>Eklenen: {0}, zaten olan: {1}, bulunamayan sözcük: {2}</value></data>
+  <data name="SY_ErrEmpty" xml:space="preserve"><value>Eş anlamlıyı yazın</value></data>
+  <data name="SY_ErrTooLong" xml:space="preserve"><value>Çok uzun</value></data>
+  <data name="SY_ErrSame" xml:space="preserve"><value>Bu kartın kendi sözcüğü</value></data>
+  <data name="SY_ErrExists" xml:space="preserve"><value>Bu eş anlamlı zaten listede</value></data>
+  <data name="SY_ErrTooMany" xml:space="preserve"><value>Bir sözcük için çok fazla eş anlamlı</value></data>
 </root>

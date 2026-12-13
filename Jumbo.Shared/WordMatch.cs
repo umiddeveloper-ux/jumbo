@@ -19,8 +19,21 @@ public static class WordMatch
     {
         var a = (entered ?? string.Empty).Trim();
         var b = (word ?? string.Empty).Trim();
-        if (studyLanguageId != 4) return string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-        return string.Equals(FoldTurkish(a), FoldTurkish(b), StringComparison.Ordinal);
+        if (studyLanguageId != 4) return string.Equals(Plain(a), Plain(b), StringComparison.OrdinalIgnoreCase);
+        return string.Equals(FoldTurkish(Plain(a)), FoldTurkish(Plain(b)), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// What a keyboard cannot tell apart is not a mistake: the curly and the straight apostrophe ("can’t" / "can't"), a dash and a hyphen
+    /// ("get – got" / "get - got"), extra spaces, a full stop at the end ("Great Britain.").
+    /// </summary>
+    private static string Plain(string s)
+    {
+        var chars = s.ToCharArray();
+        for (var i = 0; i < chars.Length; i++)
+            chars[i] = chars[i] switch { '’' or '‘' or 'ʼ' or '`' or '´' => '\'', '–' or '—' or '−' => '-', var c => c };
+        var text = string.Join(' ', new string(chars).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return text.TrimEnd('.', '!', '?').TrimEnd();
     }
 
     private static string FoldTurkish(string s)

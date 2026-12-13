@@ -1,0 +1,430 @@
+# Synonyms accepted in the typed exam (English cards). One line per card: word: synonym, synonym
+# "word|translation: ..." limits the line to the card whose Russian translation is exactly that (when a word is on several cards).
+# Only words that are interchangeable for the Russian prompt; American spellings and words of American English are included.
+# Prepared as a draft, the admin menu "Synonyms" is where it is kept up to date.
+
+## American spelling / American words
+apologise: apologize
+memorise: memorize
+criticise: criticize
+practise: practice
+favourite: favorite
+neighbour: neighbor
+colouring book: coloring book
+humour: humor
+honour: honor
+harbour: harbor
+flavour: flavor
+favour: favor
+centimetre: centimeter
+kilometre: kilometer
+litre: liter
+metre: meter
+theatre: theater
+fibre: fiber
+jewellery: jewelry
+cheque: check
+tyre: tire
+grey: gray
+licence: license, driver's license, driving licence, driver's licence
+mum: mom, mommy, mummy, mother
+mould: mold
+yoghurt: yogurt
+travelling: traveling
+cosy: cozy
+rumour: rumor
+programme: program
+pavement: sidewalk
+petrol: gas, gasoline
+petrol station: gas station, filling station
+lift: elevator
+motorway: highway, freeway, expressway
+queue: line
+tap: faucet
+torch: flashlight
+rubbish: trash, garbage
+dustbin: trash can, garbage can, rubbish bin, bin
+bin: trash can, garbage can, rubbish bin, waste bin
+chips: fries, french fries
+trousers: pants
+trainers: sneakers
+autumn: fall
+flat: apartment
+biscuit: cookie
+mobile: cell phone, cellphone, mobile phone, cell
+football: soccer
+movie: film
+cinema: movie theater, movie theatre, movies
+windscreen: windshield
+ground floor: first floor
+spanner: wrench
+plaster: band-aid
+crossroads: intersection
+roundabout: traffic circle
+zip: zipper
+sofa: couch, settee
+cupboard: cabinet
+wardrobe: closet
+cooker: stove, hob
+eraser: rubber
+sweater: jumper, pullover
+queue: line
+lorry: truck
+truck: lorry
+kindergarten: nursery, preschool
+primary: elementary
+break|перемена: recess
+maths: math, mathematics
+great britain.: great britain, britain, uk, the uk, united kingdom
+mall: shopping center, shopping centre, shopping mall
+pharmacy: drugstore, chemist, chemist's
+parking: car park, parking lot
+traffic light: traffic lights, stoplight
+crossing: crosswalk, zebra crossing, pedestrian crossing
+metro: subway, underground, tube
+tram: streetcar
+taxi: cab
+soda: soft drink, pop, fizzy drink
+shrimp: prawn
+starter: appetizer, appetiser
+main dish: main course, entree
+corn: maize, sweetcorn
+bookshelf: bookcase
+socket: outlet, power point
+pot: saucepan
+napkin: serviette
+bathtub: bath, tub
+sink: basin, washbasin
+vacuum cleaner: hoover
+tape: sticky tape, adhesive tape, sellotape
+t-shirt: tee, tee shirt
+backpack: rucksack
+stomach: belly, tummy
+stomachache: stomach ache, tummy ache
+toothache: tooth ache
+headache: head ache
+earache: ear ache
+stepfather: step-father
+stepmother: step-mother
+headteacher: head teacher, principal, headmaster
+notebook: exercise book
+uniform: school uniform
+canteen: cafeteria
+lab: laboratory
+hairdryer: hair dryer
+fireman: firefighter
+firefighter: fireman
+fairy tale: fairytale
+firework: fireworks
+building site: construction site
+toilet: restroom, lavatory, wc, loo
+glasses: spectacles, eyeglasses
+purse|кошелёк: wallet
+handbag: purse
+dry cleaner’s: dry cleaners, dry cleaner's
+ice cream: icecream
+email: e-mail, mail
+login: log in, sign in
+log in: login, sign in
+website: web site, site
+internet: the internet, net, web
+sign up: register
+register: sign up
+smartphone: smart phone
+microwave: microwave oven
+photo: photograph
+app: application
+headphones: earphones
+kilo: kilogram, kg
+hundred: a hundred, one hundred
+thousand: a thousand, one thousand
+million: a million, one million
+twice: two times
+
+## Same meaning for the prompt
+accident: crash
+accidentally: by accident
+achieve: reach
+achievement: accomplishment
+ad: advert, advertisement, commercial
+adult: grown-up
+afraid of: scared of, frightened of
+afterwards: later, then
+then: afterwards, later
+aim: goal, target
+airplane: plane, aeroplane
+alarm: alarm clock
+alone: on my own, by myself
+amazed: astonished
+amazing: astonishing, incredible
+angry: mad, cross
+annoyed: irritated
+annoying: irritating
+answer: reply
+reply: answer
+respond: answer, reply, react
+appear: show up
+assistant: helper
+astronaut: cosmonaut
+athlete: sportsman
+attempt: try
+attend: be present
+aunt: auntie
+available: free
+awful: terrible, horrible, dreadful
+bargain: good deal
+basement: cellar
+beautiful: lovely
+bicycle: bike
+bill: check
+blonde: blond
+boss: chief
+bucket: pail
+burger: hamburger
+burglar: robber
+bye: bye-bye, goodbye
+goodbye: bye
+hi: hello, hey
+hello: hi, hey
+cafe: café, coffee shop
+car: automobile
+cart: wagon
+cheap: inexpensive
+expensive: costly, pricey
+chat: chatter
+choose: pick, select
+clever: bright
+coach: trainer
+coat: overcoat
+collect: pick up
+colleague: co-worker, coworker, workmate
+come back: return
+comic: comic book
+company: firm
+concentrate: focus
+confident: self-confident
+cook|повар: chef
+correct: right
+incorrect: wrong
+crazy about: mad about, nuts about
+customer: buyer
+dad: daddy, father, papa
+daily: every day
+decoration: ornament
+definitely: certainly
+tasty: delicious
+difficult: hard, tough
+easy: simple
+disappear: vanish
+disaster: catastrophe
+doctor: physician
+enormous: huge, giant, gigantic
+huge: enormous, giant, gigantic, massive
+enough: sufficient
+entrance: entry
+exam: examination
+excuse me: pardon me
+exhausted: worn out
+exit: way out
+expect: await
+famous for: well-known for
+fantastic: fabulous, awesome
+fast: quick, rapid
+quickly: fast
+finally: at last
+finish: end
+start: begin
+fix: mend
+flu: influenza
+forbid: prohibit
+forest: woods
+fridge: refrigerator
+frightened: afraid
+scared: afraid, frightened
+funny: amusing
+gift: present
+go on: continue, carry on
+carry on: go on, continue, keep going
+gorgeous: magnificent
+grandfather: grandpa, granddad
+grandmother: grandma, granny
+gym: gymnasium
+handsome: good-looking
+hard-working: hardworking, industrious
+hate: detest
+have fun: enjoy yourself, enjoy oneself
+hen: chicken
+rooster: cock
+rabbit: bunny
+seagull: gull
+hippo: hippopotamus
+hire: employ
+hobby: pastime
+pastime: hobby
+illegal: unlawful
+legal: lawful
+journey: trip
+trip: journey
+friend: buddy, pal, mate
+mate: buddy, pal
+children: kids
+teenager: teen
+student: pupil
+lesson: class
+timetable: schedule
+schedule: timetable
+term: semester
+computer science: ict, informatics
+daily: every day
+a lot: lots, plenty
+lots of: a lot of, plenty of
+many: a lot of, lots of
+much: a lot of, lots of
+plenty of: a lot of, lots of
+a little: a bit, a little bit
+a bit of: a little
+all day: the whole day
+although: though
+at first: in the beginning, at the beginning, first
+at once: immediately, instantly, straight away
+right away: immediately, at once, straight away
+at the moment: at present, currently
+by hand: manually
+of course: certainly, naturally, sure
+maybe: perhaps, possibly
+perhaps: maybe, possibly
+probably: likely
+obviously: clearly, evidently
+soon: shortly
+suddenly: all of a sudden
+usually: normally, generally
+often: frequently
+sometimes: occasionally
+nowadays: these days
+these days: nowadays
+lately: recently
+recently: lately
+long ago: a long time ago
+for ages: for a long time
+for a while: for some time
+the first time: for the first time
+no problem: no worries, not a problem, no trouble
+thanks: thank you
+sorry: i'm sorry
+yes: yeah, yep
+no: nope
+nobody: no one
+someday: some day
+one day: some day
+permit: allow, let
+allow: permit
+ask for: request
+beg: plead
+buy: purchase
+call: phone, ring, telephone
+count on: rely on
+rely on: count on, depend on
+treat: cure
+fill in: fill out
+get: receive, obtain
+take place: happen, occur
+look for: search for
+protect: defend
+refuse: decline
+rush: hurry
+seem: appear
+shout: yell
+speak: talk
+talk: speak
+talk to: speak to, speak with
+talk about: speak about
+turn off: switch off
+turn on: switch on
+wait for: await
+brave: courageous
+careful: cautious
+exciting: thrilling
+fit: in shape
+furious: enraged
+jealous: envious
+lucky: fortunate
+unlucky: unfortunate
+miserable: unhappy
+sad: unhappy
+modern: contemporary
+naughty: disobedient
+nice: pleasant
+perfect: ideal
+quiet: silent
+quietly: silently
+rich: wealthy
+rude: impolite
+silly: foolish, stupid
+stupid: silly, foolish
+thin: skinny, slim
+smart|опрятный, элегантный: elegant, neat
+stubborn: obstinate
+sure: certain
+certain: sure
+tidy: neat
+terrible: dreadful
+wonderful: marvelous, marvellous, lovely
+worried: anxious, concerned
+yummy: delicious, tasty
+board: blackboard
+border: frontier
+cave: cavern
+chance: opportunity
+coast: shore
+competition: contest
+contract: agreement
+conversation: talk, chat
+dessert: pudding
+disadvantage: drawback
+advantage: benefit
+engine: motor
+mistake: error
+evidence: proof
+fate: destiny
+freedom: liberty
+band: group
+guarantee: warranty
+lawyer: attorney
+loan: credit
+luggage: baggage
+medicine: medication, drug
+motorcycle: motorbike
+obstacle: barrier, hindrance
+occasion: event
+option: choice
+package: parcel
+parcel: package
+phrase: expression
+plot: storyline
+portion: serving
+prison: jail
+salary: wage, wages, pay
+mark|оценка: grade
+grade: mark
+store: shop
+stairs: staircase, steps
+tenant: renter, lodger
+tour: excursion
+value: worth
+way: road, path
+wood: timber
+## phrasal verbs
+look after: take care of
+take care: look after, take care of, care for
+turn up: show up
+pick up: collect
+put off: postpone, delay
+call off: cancel
+fall over: trip over
+give way: yield
+look out: watch out
+tidy up: clean up
+write down: note down
+hold on: hang on, wait
+call back: ring back
+turn down: reject

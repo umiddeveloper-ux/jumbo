@@ -2211,6 +2211,39 @@ namespace Jumbo.Api.Data.Migrations
                     b.ToTable("word_attempts", (string)null);
                 });
 
+            modelBuilder.Entity("Jumbo.Shared.Entities.WordSynonym", b =>
+                {
+                    b.Property<int>("WordSynonymId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("word_synonym_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("WordSynonymId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("text");
+
+                    b.Property<int>("WordId")
+                        .HasColumnType("integer")
+                        .HasColumnName("word_id");
+
+                    b.HasKey("WordSynonymId")
+                        .HasName("pk_word_synonyms");
+
+                    b.HasIndex("WordId", "Text")
+                        .IsUnique()
+                        .HasDatabaseName("ix_word_synonyms_word_id_text");
+
+                    b.ToTable("word_synonyms", (string)null);
+                });
+
             modelBuilder.Entity("Jumbo.Shared.Entities.WordTranslation", b =>
                 {
                     b.Property<int>("WordTranslationId")
@@ -2694,6 +2727,16 @@ namespace Jumbo.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_word_attempts_users_user_id");
+                });
+
+            modelBuilder.Entity("Jumbo.Shared.Entities.WordSynonym", b =>
+                {
+                    b.HasOne("Jumbo.Shared.Entities.Word", null)
+                        .WithMany()
+                        .HasForeignKey("WordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_word_synonyms_words_word_id");
                 });
 
             modelBuilder.Entity("Jumbo.Shared.Entities.WordTranslation", b =>

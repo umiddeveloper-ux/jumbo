@@ -3878,4 +3878,25 @@
   <data name="Sales_Err_BAD_PERIOD" xml:space="preserve"><value>Выберите месяц или год.</value></data>
   <data name="Sales_Err_BAD_COUNT" xml:space="preserve"><value>Введите число от 1 до 20.</value></data>
   <data name="Sales_Err_TOO_MANY_FREE" xml:space="preserve"><value>У вас уже слишком много кодов, которыми никто не воспользовался. Сначала раздайте их.</value></data>
+  <data name="Admin_TabSynonyms" xml:space="preserve"><value>Синонимы</value></data>
+  <data name="SY_Hint" xml:space="preserve"><value>Слова, которые тоже считаются верными в экзамене с вводом: ученик видит перевод и печатает слово; кроме слова карточки засчитывается каждый синоним из этого списка (регистр букв не важен). Добавляйте синоним, только если его можно сказать для того же перевода.</value></data>
+  <data name="SY_Search" xml:space="preserve"><value>Найти слово</value></data>
+  <data name="SY_SearchHint" xml:space="preserve"><value>слово или его перевод</value></data>
+  <data name="SY_OnlyWith" xml:space="preserve"><value>только слова с синонимами</value></data>
+  <data name="SY_FindBtn" xml:space="preserve"><value>Найти</value></data>
+  <data name="SY_LoadDraft" xml:space="preserve"><value>Загрузить подготовленный список</value></data>
+  <data name="SY_Stats" xml:space="preserve"><value>Слов с синонимами: {0}, всего синонимов: {1}</value></data>
+  <data name="SY_Empty" xml:space="preserve"><value>Слов не найдено</value></data>
+  <data name="SY_Book" xml:space="preserve"><value>Книга {0}</value></data>
+  <data name="SY_None" xml:space="preserve"><value>синонимов нет</value></data>
+  <data name="SY_Remove" xml:space="preserve"><value>Убрать</value></data>
+  <data name="SY_AddHint" xml:space="preserve"><value>синоним</value></data>
+  <data name="SY_AddBtn" xml:space="preserve"><value>Добавить</value></data>
+  <data name="SY_More" xml:space="preserve"><value>Подходит больше слов: уточните поиск.</value></data>
+  <data name="SY_Loaded" xml:space="preserve"><value>Добавлено: {0}, уже было: {1}, слов не найдено: {2}</value></data>
+  <data name="SY_ErrEmpty" xml:space="preserve"><value>Введите синоним</value></data>
+  <data name="SY_ErrTooLong" xml:space="preserve"><value>Слишком длинно</value></data>
+  <data name="SY_ErrSame" xml:space="preserve"><value>Это само слово карточки</value></data>
+  <data name="SY_ErrExists" xml:space="preserve"><value>Такой синоним уже есть</value></data>
+  <data name="SY_ErrTooMany" xml:space="preserve"><value>Слишком много синонимов у одного слова</value></data>
 </root>

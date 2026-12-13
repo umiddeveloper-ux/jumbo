@@ -26,6 +26,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<SchoolReportLink> SchoolReportLinks => Set<SchoolReportLink>();
     public DbSet<TelegramConnection> TelegramConnections => Set<TelegramConnection>();
     public DbSet<TelegramFollower> TelegramFollowers => Set<TelegramFollower>();
+    public DbSet<WordSynonym> WordSynonyms => Set<WordSynonym>();
     public DbSet<UserDailyWord> UserDailyWords => Set<UserDailyWord>();
     public DbSet<WordAttempt> WordAttempts => Set<WordAttempt>();
     public DbSet<UserDailyProgress> UserDailyProgresses => Set<UserDailyProgress>();

@@ -440,6 +440,32 @@ public class LpApiClient(HttpClient http)
     public async Task<List<ManagerPromoDto>> ManagerGetPromoAsync() =>
         await http.GetFromJsonAsync<List<ManagerPromoDto>>("api/promo/manager") ?? [];
 
+    // ── synonyms of the exam with typed answers (the Admin) ───
+    public async Task<SynonymListDto> AdminGetSynonymsAsync(int languageId, string? query, bool onlyWith, int transLanguageId) =>
+        await http.GetFromJsonAsync<SynonymListDto>($"api/admin/synonyms?languageId={languageId}&q={Uri.EscapeDataString(query ?? string.Empty)}&onlyWith={onlyWith.ToString().ToLowerInvariant()}&transLanguageId={transLanguageId}") ?? new SynonymListDto();
+
+    /// <summary>A refusal throws with its code: EMPTY, TOO_LONG, SAME_AS_WORD, EXISTS, TOO_MANY.</summary>
+    public async Task<SynonymItemDto?> AdminAddSynonymAsync(AddSynonymRequest request)
+    {
+        var response = await http.PostAsJsonAsync("api/admin/synonyms", request);
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException((await response.Content.ReadFromJsonAsync<ErrorResponse>())?.Error ?? response.StatusCode.ToString());
+        return await response.Content.ReadFromJsonAsync<SynonymItemDto>();
+    }
+
+    public async Task AdminDeleteSynonymAsync(int id)
+    {
+        var response = await http.DeleteAsync($"api/admin/synonyms/{id}");
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task<SynonymImportResultDto> AdminImportSynonymDraftAsync()
+    {
+        var response = await http.PostAsync("api/admin/synonyms/import-draft", null);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<SynonymImportResultDto>() ?? new SynonymImportResultDto();
+    }
+
     public async Task<List<SalesManagerDto>> AdminGetSalesManagersAsync() =>
         await http.GetFromJsonAsync<List<SalesManagerDto>>("api/admin/sales-managers") ?? [];
 

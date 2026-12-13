@@ -108,6 +108,10 @@ else
         {
             <AdminPlacement />
         }
+        else if (_tab == "synonyms")
+        {
+            <AdminSynonyms />
+        }
         else if (_tab == "videos")
         {
             <p class="reg-help">@Loc["VD_Hint"]</p>
@@ -721,17 +725,17 @@ else
     /// <summary>The section of the page (the left menu of the admin): requests, schools, subscribers, versions, plans, videos.</summary>
     [Parameter] public string? Section { get; set; }
 
-    private static readonly string[] Sections = ["requests", "schools", "subscribers", "versions", "plans", "prices", "balance", "managers", "ads", "videos", "placement"];
+    private static readonly string[] Sections = ["requests", "schools", "subscribers", "versions", "plans", "prices", "balance", "managers", "ads", "videos", "placement", "synonyms"];
 
     private string SectionLabel => _tab switch
     {
         "schools" => "Admin_TabSchools", "subscribers" => "Admin_TabSubscribers", "versions" => "Admin_TabVersions",
-        "plans" => "Admin_TabPlans", "videos" => "Admin_TabVideos", "placement" => "Admin_TabPlacement", "prices" => "Admin_TabPrices", "balance" => "Admin_TabBalance", "managers" => "Admin_TabManagers", "ads" => "Admin_TabAds", _ => "Admin_TabRequests"
+        "plans" => "Admin_TabPlans", "videos" => "Admin_TabVideos", "placement" => "Admin_TabPlacement", "synonyms" => "Admin_TabSynonyms", "prices" => "Admin_TabPrices", "balance" => "Admin_TabBalance", "managers" => "Admin_TabManagers", "ads" => "Admin_TabAds", _ => "Admin_TabRequests"
     };
 
     private string SectionIcon => _tab switch
     {
-        "schools" => "🏫", "subscribers" => "💬", "versions" => "📱", "plans" => "🪙", "videos" => "🎬", "placement" => "🧪", "prices" => "🏷", "balance" => "💳", "managers" => "🧑‍💼", "ads" => "📣", _ => "📨"
+        "schools" => "🏫", "subscribers" => "💬", "versions" => "📱", "plans" => "🪙", "videos" => "🎬", "placement" => "🧪", "synonyms" => "🔤", "prices" => "🏷", "balance" => "💳", "managers" => "🧑‍💼", "ads" => "📣", _ => "📨"
     };
 
     protected override async Task OnParametersSetAsync()
