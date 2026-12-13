@@ -9,10 +9,10 @@ const webDir = path.join(root, 'JumboWeb/JumboWeb/Resources');
 const appDir = path.join(root, 'Jumbo/Resources/Strings');
 
 // Website-only areas stay out of the app.
-const EXCLUDE = /^(Placement|PQ|TJ|VD|PP|PA|TC|RP|Land|FS|Admin|Dl|Foot|Top|Exam|ExamResults|ExamQuiz|SiteHome|SiteLayout|NotFound|Nav|Role|Dash|TestLevel|TestMyLevel|TG|TS|TE|Strip|Tq|PM|XR|NH|Mgr|Sales|Promo)(_|$)/;
+const EXCLUDE = /^(Placement|PQ|TJ|VD|PP|PA|TC|RP|Land|FS|Admin|Dl|Foot|Top|Exam|ExamResults|ExamQuiz|SiteHome|SiteLayout|NotFound|Nav|Role|Dash|TestLevel|TestMyLevel|TG|TS|TE|Strip|Tq|PM|XR|NH|Mgr|Sales|Promo|SY|SL)(_|$)/;
 
 // The app neither sells nor advertises the paid versions (Apple 3.1.1 / Google Play): no price, balance, ID-for-payments or admin money strings.
-const PAYMENT_SKIP = /^(Plan_See|Plan_Nav|Settings_MyId|Settings_MyIdHint|Settings_CopyId|Settings_IdCopied|Money_.*|PR_.*|BA_.*|Advisor_Teaser)$/;
+const PAYMENT_SKIP = /^(Plan_See|Plan_Nav|Settings_MyId|Settings_MyIdHint|Settings_CopyId|Settings_IdCopied|Money_.*|PR_.*|BA_.*|Advisor_Teaser|Block_Upgrade|Block_PlansBtn)$/;
 
 // ...but the rating page of the app uses the rating strings, except the teacher's and the landing ones.
 const RATING_SKIP = /^Rating_(Teacher|SeeAll|MiniTitle)/;
