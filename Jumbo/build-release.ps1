@@ -32,15 +32,17 @@ function Build($format, $extension) {
     return $target
 }
 
+$jarsigner = (Get-ChildItem 'C:\Program Files\Android\openjdk' -Recurse -Filter jarsigner.exe -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1).FullName
+
 try {
     $aab = Build 'aab' 'aab'
     $apk = Build 'apk' 'apk'
 
     Write-Host 'Проверка подписи AAB:' -ForegroundColor Cyan
-    & 'C:\Program Files\Android\openjdk\jdk-21.0.8\bin\jarsigner.exe' -verify -verbose:summary $aab
+    & $jarsigner -verify -verbose:summary $aab
     Write-Host 'Проверка подписи APK:' -ForegroundColor Cyan
     $apksigner = Get-ChildItem 'C:\Program Files (x86)\Android\android-sdk\build-tools' -Recurse -Filter apksigner.bat -ErrorAction SilentlyContinue | Select-Object -Last 1
-    if ($apksigner) { & $apksigner.FullName verify --print-certs $apk } else { & 'C:\Program Files\Android\openjdk\jdk-21.0.8\bin\jarsigner.exe' -verify -verbose:summary $apk }
+    if ($apksigner) { & $apksigner.FullName verify --print-certs $apk } else { & $jarsigner -verify -verbose:summary $apk }
 
     Write-Host ''
     Write-Host 'Готово. Файлы лежат в папке:' -ForegroundColor Green
