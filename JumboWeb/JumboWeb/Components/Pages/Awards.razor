@@ -32,17 +32,16 @@ else
         <div class="award-grid">
             @foreach (var a in _awards)
             {
-                <div class="award-card @(!a.IsAchieved ? "not-achieved" : "")">
+                <div class="award-card @(!a.IsAchieved ? "not-achieved" : "")" title="@a.Title">
                     @if (!string.IsNullOrEmpty(a.ImageUrl))
                     {
                         @* "Book N: Completed": the frame of the book with its number, a file of the site (cached for a year) *@
-                        <div class="award-svg award-framed"><img src="@Frames.Versioned(a.ImageUrl)" alt="" loading="lazy" decoding="async" /></div>
+                        <div class="award-svg award-framed"><img src="@Frames.Versioned(a.ImageUrl)" alt="@a.Title" loading="lazy" decoding="async" /></div>
                     }
                     else
                     {
                         <div class="award-svg">@((MarkupString)a.SvgHtml)</div>
                     }
-                    <div class="award-title">@a.Title</div>
                 </div>
             }
         </div>

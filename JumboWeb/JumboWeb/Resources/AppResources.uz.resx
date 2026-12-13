@@ -2498,6 +2498,12 @@
   <data name="Block_SubLives" xml:space="preserve">
     <value>Jonlar tugadi. Vaqt tugagach {0} ta jon qaytadi.</value>
   </data>
+  <data name="Block_Upgrade" xml:space="preserve">
+    <value>Boshqa versiyani sotib olib, kutmasdan o‘ynashni davom ettirishingiz mumkin: Kumush va Oltinda jonlar tugamaydi.</value>
+  </data>
+  <data name="Block_PlansBtn" xml:space="preserve">
+    <value>Versiyalar va narxlar</value>
+  </data>
   <data name="Block_GateFailed" xml:space="preserve">
     <value>Tekshiruv o'tilmadi: jonlar tugadi.</value>
   </data>

@@ -2567,6 +2567,12 @@
   <data name="Block_SubLives" xml:space="preserve">
     <value>Canların bitti. Süre dolunca {0} canın geri gelir.</value>
   </data>
+  <data name="Block_Upgrade" xml:space="preserve">
+    <value>Başka bir sürüm satın alıp beklemeden oynamaya devam edebilirsin: Gümüş ve Altın sürümlerde can bitmez.</value>
+  </data>
+  <data name="Block_PlansBtn" xml:space="preserve">
+    <value>Sürümler ve fiyatlar</value>
+  </data>
   <data name="Block_GateFailed" xml:space="preserve">
     <value>Kontrol geçilemedi: canlar bitti.</value>
   </data>

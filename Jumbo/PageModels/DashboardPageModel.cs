@@ -207,8 +207,11 @@ public partial class DashboardPageModel : ObservableObject
             foreach (var c in chips) c.IsSelected = c.Number == SelectedBookNumber;
             Books = new ObservableCollection<BookChip>(chips);
 
-            int studied = (await wordsTask).Count;
-            int total = await totalTask;
+            _ = await wordsTask; _ = await totalTask;
+            // the bar shows the words of the books: the words of the topics passed so far (a topic has 15 words, each won game gives a third) of all the words of the books
+            var allSubjects = _subjectsByBook.Values.SelectMany(x => x).ToList();
+            int studied = (int)Math.Round(allSubjects.Sum(x => WonFraction(x.SubjectId)) * 15);
+            int total = allSubjects.Count * 15;
             TotalProgress = total > 0 ? (double)studied / total : 0.0;
             WordsProgressLabel = $"{studied} / {total}";
 

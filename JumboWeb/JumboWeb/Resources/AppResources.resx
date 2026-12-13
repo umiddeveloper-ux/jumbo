@@ -2567,6 +2567,12 @@
   <data name="Block_SubLives" xml:space="preserve">
     <value>Your lives are over. When the time is up you get {0} lives back.</value>
   </data>
+  <data name="Block_Upgrade" xml:space="preserve">
+    <value>You can buy another version and keep playing without waiting: silver and gold have no limit on lives.</value>
+  </data>
+  <data name="Block_PlansBtn" xml:space="preserve">
+    <value>See versions and prices</value>
+  </data>
   <data name="Block_GateFailed" xml:space="preserve">
     <value>The check is not passed: the lives are over.</value>
   </data>

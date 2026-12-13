@@ -23,10 +23,13 @@ public class JoIntroTests
     [Fact]
     public void Every_game_of_the_site_is_listed_once_with_its_reward()
     {
-        Assert.Equal(5, JoIntro.Games.Count);
+        Assert.Equal(3, JoIntro.Games.Count);
         Assert.Equal(JoIntro.Games.Count, JoIntro.Games.Select(g => g.GameType).Distinct().Count());
         foreach (var (_, gameType) in JoIntro.Games) Assert.True(GameRewards.Of(gameType) > 0, gameType);
-        Assert.Equal(GameRewards.ByGameType.Keys.OrderBy(k => k), JoIntro.Games.Select(g => g.GameType).OrderBy(k => k));     // no game of the table is forgotten
+        // the window lists the games of the topics; the other two (the Games page) are shown on their own cards
+        Assert.Equal(new[] { GameRewards.FindMe, GameRewards.ListenAndFind, GameRewards.Phrase }.OrderBy(k => k), JoIntro.Games.Select(g => g.GameType).OrderBy(k => k));
+        Assert.Equal(GameRewards.ByGameType.Keys.OrderBy(k => k),
+            JoIntro.Games.Select(g => g.GameType).Concat([GameRewards.Sequence, GameRewards.Steps]).OrderBy(k => k));     // no game of the table is forgotten
     }
 
     public static IEnumerable<object[]> Files() => [["AppResources.resx"], ["AppResources.ru.resx"], ["AppResources.uz.resx"], ["AppResources.tr.resx"]];

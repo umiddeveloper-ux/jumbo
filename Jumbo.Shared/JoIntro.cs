@@ -12,9 +12,7 @@ public static class JoIntro
         ("Game_FindMeTitle", GameRewards.FindMe),
         ("Game_ListenTitle", GameRewards.ListenAndFind),
         ("Game_PhraseTitle", GameRewards.Phrase),
-        ("Game_SequenceTitle", GameRewards.Sequence),
-        ("Game_StepsTitle", GameRewards.Steps),
-    ];
+    ];     // the games of the topics only: the two games of the Games page (Sequence, Steps) show their JO on their own cards
 
     private static readonly string[] GameKeys =
         [GameProgressRules.FindMe, GameProgressRules.Listen, GameProgressRules.Phrase, GameProgressRules.Sequence, GameProgressRules.Steps];

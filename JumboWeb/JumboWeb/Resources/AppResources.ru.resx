@@ -2567,6 +2567,12 @@
   <data name="Block_SubLives" xml:space="preserve">
     <value>Жизни закончились. Когда время выйдет, жизни вернутся: {0}.</value>
   </data>
+  <data name="Block_Upgrade" xml:space="preserve">
+    <value>Можно купить другую версию и играть без ожидания: в Серебре и Золоте жизни не заканчиваются.</value>
+  </data>
+  <data name="Block_PlansBtn" xml:space="preserve">
+    <value>Версии и цены</value>
+  </data>
   <data name="Block_GateFailed" xml:space="preserve">
     <value>Проверка не пройдена: жизни закончились.</value>
   </data>

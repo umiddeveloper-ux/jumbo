@@ -14,7 +14,9 @@
         <p class="block-failed">@Loc["Block_GateFailed"]</p>
     }
     <p class="block-sub">@Loc.Format("Block_SubLives", Lives.MaxLivesCount)</p>
-    <button type="button" class="lp-btn lp-btn-full" @onclick="OnBack">@Loc["Common_Back"]</button>
+    <p class="block-upgrade">@Loc["Block_Upgrade"]</p>
+    <a class="lp-btn lp-btn-full block-plans" href="/plans">@Loc["Block_PlansBtn"]</a>
+    <button type="button" class="lp-btn lp-btn-full lp-btn-outline" @onclick="OnBack">@Loc["Common_Back"]</button>
 </div>
 
 @code {

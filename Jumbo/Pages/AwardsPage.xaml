@@ -57,7 +57,7 @@
                         <CollectionView.Footer><Grid HeightRequest="8" /></CollectionView.Footer>
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="models:AwardItem">
-                                <Border HeightRequest="128" StrokeShape="RoundRectangle 16" StrokeThickness="2" Padding="6,8" Opacity="0.45"
+                                <Border HeightRequest="124" StrokeShape="RoundRectangle 16" StrokeThickness="2" Padding="4" Opacity="0.45" SemanticProperties.Description="{Binding Title}"
                                         Stroke="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
                                         BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
                                     <Border.Triggers>
@@ -66,12 +66,9 @@
                                             <Setter Property="Stroke" Value="{DynamicResource Success}" />
                                         </DataTrigger>
                                     </Border.Triggers>
-                                    <Grid RowDefinitions="60,Auto" RowSpacing="2" VerticalOptions="Start">
-                                        <ctl:SvgPicture HeightRequest="56" WidthRequest="56" HorizontalOptions="Center" VerticalOptions="Center"
-                                                        InputTransparent="True" BackgroundColor="Transparent" Svg="{Binding SvgImage}" FileUrl="{Binding ImageUrl}" />
-                                        <ctl:FitText Grid.Row="1" HeightRequest="40" Text="{Binding Title}" MaxFontSize="12" MinFontSize="8" FontFamily="NunitoExtraBold"
-                                                     TextColor="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}" />
-                                    </Grid>
+                                    <!-- no caption under the picture: the picture is big -->
+                                    <ctl:SvgPicture HeightRequest="104" WidthRequest="104" HorizontalOptions="Center" VerticalOptions="Center"
+                                                    InputTransparent="True" BackgroundColor="Transparent" Svg="{Binding SvgImage}" FileUrl="{Binding ImageUrl}" />
                                 </Border>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>

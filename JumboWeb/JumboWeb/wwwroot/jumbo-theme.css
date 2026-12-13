@@ -915,6 +915,8 @@ img.stat-ico { width: 14px; height: 14px; }
 .block-title { margin: 6px 0 4px; font-size: 1.9rem; font-weight: 900; line-height: 1.15; color: var(--lp-error); }
 .block-clock { font-size: 3rem; font-weight: 900; line-height: 1.1; color: var(--lp-text); font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
 .block-failed { margin: 0 0 6px; font-size: 1.1rem; font-weight: 900; color: var(--lp-text); }
+.block-upgrade { margin: 0 0 12px; font-size: 1rem; font-weight: 800; line-height: 1.4; color: var(--lp-text); }
+.block-plans { display: block; margin-bottom: 10px; text-align: center; text-decoration: none; }
 .block-sub { margin: 0 0 16px; font-size: 1.05rem; font-weight: 700; line-height: 1.4; color: var(--lp-muted); }
 
 /* ===== Book 0: the alphabet and the numbers ===== */
@@ -1408,6 +1410,9 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
                border-radius: 999px; font-size: 0.78rem; font-weight: 900; line-height: 1; white-space: nowrap; pointer-events: none;
                color: var(--lp-text); background: var(--lp-surface); border: 2px solid var(--lp-border); }
 .reward-chip img { width: 14px; height: 14px; display: block; }
+.reward-chip.side { top: 50%; transform: translateY(-50%); right: 14px; height: 28px; padding: 0 10px 0 8px; font-size: 0.95rem; }
+.reward-chip.side img { width: 18px; height: 18px; }
+.lesson-card:has(> .reward-chip.side) { padding-right: 84px; }
 /* the "continue" chip of a half-played game goes to the lower right, like the check mark of a passed one, so it never touches the JO chip */
 .lesson-card > .gp-chip { top: auto; bottom: 10px; transform: none; }
 /* on the card of a topic (the Games page) */

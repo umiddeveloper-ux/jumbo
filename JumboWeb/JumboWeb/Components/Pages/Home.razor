@@ -226,9 +226,9 @@ else
         }
         _selectedBook = _current?.BookId ?? bookNums.FirstOrDefault(1);
 
-        var userWords = await ApiClient.GetUserWordsAsync();
-        _studiedWordsCount = userWords.Count;
-        _totalWordsCount = await ApiClient.GetWordsCountAsync(Prefs.StudyLangId);
+        // the bar shows the words of the books: the words of the topics passed so far (as on the cards of the books) of all the words of the books
+        _studiedWordsCount = _subjectsByBook.Keys.Sum(BookWords);
+        _totalWordsCount = _subjectsByBook.Keys.Sum(BookWordsTotal);
 
         _loaded = true;
     }
