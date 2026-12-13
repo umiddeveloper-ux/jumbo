@@ -3830,4 +3830,36 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="SY_ErrSame" xml:space="preserve"><value>Bu kartaning o‘z so‘zi</value></data>
   <data name="SY_ErrExists" xml:space="preserve"><value>Bunday sinonim allaqachon bor</value></data>
   <data name="SY_ErrTooMany" xml:space="preserve"><value>Bitta so‘z uchun sinonimlar juda ko‘p</value></data>
+  <data name="Admin_TabSlots" xml:space="preserve"><value>Slotlar</value></data>
+  <data name="SL_Hint" xml:space="preserve"><value>Slot — kitoblardagi o‘rin (kitob, mavzu, 1–15 raqam); har bir til uni o‘z so‘zi va rasmi bilan to‘ldiradi. Bu yerda til jufti to‘liqligi ko‘rinadi va so‘zni joyida tahrirlash mumkin: uning id raqami va o‘quvchilar progressi saqlanadi. O‘z rasmiga ega so‘zga boshqa har bir tilda tarjima kerak.</value></data>
+  <data name="SL_ViewReady" xml:space="preserve"><value>Tillar tayyorligi</value></data>
+  <data name="SL_ViewSlots" xml:space="preserve"><value>Mavzu slotlari</value></data>
+  <data name="SL_Refresh" xml:space="preserve"><value>Yangilash</value></data>
+  <data name="SL_Ready" xml:space="preserve"><value>Tayyor</value></data>
+  <data name="SL_NotReady" xml:space="preserve"><value>Tayyor emas</value></data>
+  <data name="SL_Words" xml:space="preserve"><value>So‘zlar: {0}</value></data>
+  <data name="SL_OwnPics" xml:space="preserve"><value>o‘z rasmlari: {0}</value></data>
+  <data name="SL_WrongTopics" xml:space="preserve"><value>15 ta so‘zi bo‘lmagan mavzular (kitob.mavzu: so‘z): {0}</value></data>
+  <data name="SL_Duplicates" xml:space="preserve"><value>Ikki marta band raqamlar: {0}</value></data>
+  <data name="SL_Missing" xml:space="preserve"><value>Tarjimasi yo‘q so‘zlar (imtihon va o‘yinlardan tushib qoladi): {0}</value></data>
+  <data name="SL_Open" xml:space="preserve"><value>Slotni ochish</value></data>
+  <data name="SL_Book" xml:space="preserve"><value>Kitob</value></data>
+  <data name="SL_Topic" xml:space="preserve"><value>Mavzu</value></data>
+  <data name="SL_Number" xml:space="preserve"><value>№</value></data>
+  <data name="SL_OwnPic" xml:space="preserve"><value>o‘z rasmi</value></data>
+  <data name="SL_EditTitle" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SL_Word" xml:space="preserve"><value>So‘z</value></data>
+  <data name="SL_Example" xml:space="preserve"><value>Misol</value></data>
+  <data name="SL_Picture" xml:space="preserve"><value>Rasm raqami</value></data>
+  <data name="SL_PictureHint" xml:space="preserve"><value>Rasm raqami tillar orasidagi bog‘lanish: bir xil rasmli turli til so‘zlari bir-birining tarjimasi. Boshqa raqam so‘zga boshqa so‘zning rasmini beradi (bir tilda rasm takrorlanmaydi).</value></data>
+  <data name="SL_Save" xml:space="preserve"><value>Saqlash</value></data>
+  <data name="SL_Saved" xml:space="preserve"><value>Saqlandi</value></data>
+  <data name="SL_Close" xml:space="preserve"><value>Yopish</value></data>
+  <data name="SL_Translations" xml:space="preserve"><value>Bu so‘zning tarjimalari</value></data>
+  <data name="SL_KindWord" xml:space="preserve"><value>o‘sha tilning bir xil rasmli so‘zi: uni o‘z ustunida tahrirlang</value></data>
+  <data name="SL_ErrEmpty" xml:space="preserve"><value>So‘zni kiriting</value></data>
+  <data name="SL_ErrTooLong" xml:space="preserve"><value>Juda uzun</value></data>
+  <data name="SL_ErrPictureTaken" xml:space="preserve"><value>Bu tilning boshqa so‘zida bu rasm bor</value></data>
+  <data name="SL_ErrNoPicture" xml:space="preserve"><value>Bunday rasm yo‘q</value></data>
+  <data name="SL_ErrHasWord" xml:space="preserve"><value>Bu tilda bu rasmli so‘z bor: uni tahrirlang</value></data>
 </root>

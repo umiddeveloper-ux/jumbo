@@ -3899,4 +3899,36 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="SY_ErrSame" xml:space="preserve"><value>Bu kartın kendi sözcüğü</value></data>
   <data name="SY_ErrExists" xml:space="preserve"><value>Bu eş anlamlı zaten listede</value></data>
   <data name="SY_ErrTooMany" xml:space="preserve"><value>Bir sözcük için çok fazla eş anlamlı</value></data>
+  <data name="Admin_TabSlots" xml:space="preserve"><value>Yuvalar</value></data>
+  <data name="SL_Hint" xml:space="preserve"><value>Yuva, kitaplardaki bir yerdir (kitap, konu, 1–15 arası numara); her dil onu kendi sözcüğü ve resmiyle doldurur. Burada bir dil çiftinin tam olup olmadığı görülür ve sözcük yerinde düzenlenir: kimliği ve öğrencilerin ilerlemesi korunur. Kendi resmi olan sözcüğün diğer her dilde çevirisi gerekir.</value></data>
+  <data name="SL_ViewReady" xml:space="preserve"><value>Dillerin hazırlığı</value></data>
+  <data name="SL_ViewSlots" xml:space="preserve"><value>Konunun yuvaları</value></data>
+  <data name="SL_Refresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="SL_Ready" xml:space="preserve"><value>Hazır</value></data>
+  <data name="SL_NotReady" xml:space="preserve"><value>Hazır değil</value></data>
+  <data name="SL_Words" xml:space="preserve"><value>Sözcük: {0}</value></data>
+  <data name="SL_OwnPics" xml:space="preserve"><value>kendi resimleri: {0}</value></data>
+  <data name="SL_WrongTopics" xml:space="preserve"><value>15 sözcüğü olmayan konular (kitap.konu: sözcük): {0}</value></data>
+  <data name="SL_Duplicates" xml:space="preserve"><value>İki kez kullanılan numaralar: {0}</value></data>
+  <data name="SL_Missing" xml:space="preserve"><value>Çevirisi olmayan sözcükler (sınav ve oyunlardan düşer): {0}</value></data>
+  <data name="SL_Open" xml:space="preserve"><value>Yuvayı aç</value></data>
+  <data name="SL_Book" xml:space="preserve"><value>Kitap</value></data>
+  <data name="SL_Topic" xml:space="preserve"><value>Konu</value></data>
+  <data name="SL_Number" xml:space="preserve"><value>№</value></data>
+  <data name="SL_OwnPic" xml:space="preserve"><value>kendi resmi</value></data>
+  <data name="SL_EditTitle" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SL_Word" xml:space="preserve"><value>Sözcük</value></data>
+  <data name="SL_Example" xml:space="preserve"><value>Örnek</value></data>
+  <data name="SL_Picture" xml:space="preserve"><value>Resim numarası</value></data>
+  <data name="SL_PictureHint" xml:space="preserve"><value>Resim numarası diller arasındaki bağdır: aynı resme sahip farklı dillerin sözcükleri birbirinin çevirisidir. Başka bir numara sözcüğe başka bir sözcüğün resmini verir (bir dil aynı resmi iki kez kullanamaz).</value></data>
+  <data name="SL_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="SL_Saved" xml:space="preserve"><value>Kaydedildi</value></data>
+  <data name="SL_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="SL_Translations" xml:space="preserve"><value>Bu sözcüğün çevirileri</value></data>
+  <data name="SL_KindWord" xml:space="preserve"><value>aynı resimli o dilin sözcüğü: kendi sütununda düzenleyin</value></data>
+  <data name="SL_ErrEmpty" xml:space="preserve"><value>Sözcüğü yazın</value></data>
+  <data name="SL_ErrTooLong" xml:space="preserve"><value>Çok uzun</value></data>
+  <data name="SL_ErrPictureTaken" xml:space="preserve"><value>Bu dilin başka bir sözcüğünde bu resim var</value></data>
+  <data name="SL_ErrNoPicture" xml:space="preserve"><value>Böyle bir resim yok</value></data>
+  <data name="SL_ErrHasWord" xml:space="preserve"><value>Bu dilde bu resimli bir sözcük var: onu düzenleyin</value></data>
 </root>

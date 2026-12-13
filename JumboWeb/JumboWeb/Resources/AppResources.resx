@@ -3899,4 +3899,36 @@ We do not use the data for advertising and we do not sell it.</value>
   <data name="SY_ErrSame" xml:space="preserve"><value>This is the word of the card itself</value></data>
   <data name="SY_ErrExists" xml:space="preserve"><value>The synonym is already in the list</value></data>
   <data name="SY_ErrTooMany" xml:space="preserve"><value>Too many synonyms for one word</value></data>
+  <data name="Admin_TabSlots" xml:space="preserve"><value>Slots</value></data>
+  <data name="SL_Hint" xml:space="preserve"><value>A slot is a place in the books (book, topic, number 1 to 15) that every language fills with its own word and picture. Here you see whether a pair of languages is complete and edit a word in place: its id and the progress of the learners stay. A word with its own picture needs a translation in every other language.</value></data>
+  <data name="SL_ViewReady" xml:space="preserve"><value>Readiness of the languages</value></data>
+  <data name="SL_ViewSlots" xml:space="preserve"><value>Slots of a topic</value></data>
+  <data name="SL_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="SL_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="SL_NotReady" xml:space="preserve"><value>Not ready</value></data>
+  <data name="SL_Words" xml:space="preserve"><value>Words: {0}</value></data>
+  <data name="SL_OwnPics" xml:space="preserve"><value>own pictures: {0}</value></data>
+  <data name="SL_WrongTopics" xml:space="preserve"><value>Topics without exactly 15 words (book.topic: words): {0}</value></data>
+  <data name="SL_Duplicates" xml:space="preserve"><value>Numbers used twice: {0}</value></data>
+  <data name="SL_Missing" xml:space="preserve"><value>Words without a translation (they drop out of exams and games): {0}</value></data>
+  <data name="SL_Open" xml:space="preserve"><value>Open the slot</value></data>
+  <data name="SL_Book" xml:space="preserve"><value>Book</value></data>
+  <data name="SL_Topic" xml:space="preserve"><value>Topic</value></data>
+  <data name="SL_Number" xml:space="preserve"><value>№</value></data>
+  <data name="SL_OwnPic" xml:space="preserve"><value>own picture</value></data>
+  <data name="SL_EditTitle" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SL_Word" xml:space="preserve"><value>Word</value></data>
+  <data name="SL_Example" xml:space="preserve"><value>Example</value></data>
+  <data name="SL_Picture" xml:space="preserve"><value>Picture number</value></data>
+  <data name="SL_PictureHint" xml:space="preserve"><value>The picture number is the link between the languages: words of different languages with the same picture are translations of each other. Another number gives the word the picture of another word (one language cannot use a picture twice).</value></data>
+  <data name="SL_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SL_Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="SL_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="SL_Translations" xml:space="preserve"><value>Translations of this word</value></data>
+  <data name="SL_KindWord" xml:space="preserve"><value>a word of that language with the same picture: edit it in its column</value></data>
+  <data name="SL_ErrEmpty" xml:space="preserve"><value>Type the word</value></data>
+  <data name="SL_ErrTooLong" xml:space="preserve"><value>Too long</value></data>
+  <data name="SL_ErrPictureTaken" xml:space="preserve"><value>Another word of this language already has this picture</value></data>
+  <data name="SL_ErrNoPicture" xml:space="preserve"><value>There is no such picture</value></data>
+  <data name="SL_ErrHasWord" xml:space="preserve"><value>This language has a word with this picture: edit that word</value></data>
 </root>

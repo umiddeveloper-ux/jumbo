@@ -3899,4 +3899,36 @@
   <data name="SY_ErrSame" xml:space="preserve"><value>Это само слово карточки</value></data>
   <data name="SY_ErrExists" xml:space="preserve"><value>Такой синоним уже есть</value></data>
   <data name="SY_ErrTooMany" xml:space="preserve"><value>Слишком много синонимов у одного слова</value></data>
+  <data name="Admin_TabSlots" xml:space="preserve"><value>Слоты</value></data>
+  <data name="SL_Hint" xml:space="preserve"><value>Слот — это место в книгах (книга, тема, номер 1–15), которое каждый язык заполняет своим словом и своей картинкой. Здесь видно, полна ли пара языков, и можно править слово на месте: его id и прогресс учеников сохраняются. Слову со своей картинкой нужен перевод на каждый другой язык.</value></data>
+  <data name="SL_ViewReady" xml:space="preserve"><value>Готовность языков</value></data>
+  <data name="SL_ViewSlots" xml:space="preserve"><value>Слоты темы</value></data>
+  <data name="SL_Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="SL_Ready" xml:space="preserve"><value>Готово</value></data>
+  <data name="SL_NotReady" xml:space="preserve"><value>Не готово</value></data>
+  <data name="SL_Words" xml:space="preserve"><value>Слов: {0}</value></data>
+  <data name="SL_OwnPics" xml:space="preserve"><value>своих картинок: {0}</value></data>
+  <data name="SL_WrongTopics" xml:space="preserve"><value>Темы не по 15 слов (книга.тема: слов): {0}</value></data>
+  <data name="SL_Duplicates" xml:space="preserve"><value>Номеров, занятых дважды: {0}</value></data>
+  <data name="SL_Missing" xml:space="preserve"><value>Слов без перевода (выпадают из экзаменов и игр): {0}</value></data>
+  <data name="SL_Open" xml:space="preserve"><value>Открыть слот</value></data>
+  <data name="SL_Book" xml:space="preserve"><value>Книга</value></data>
+  <data name="SL_Topic" xml:space="preserve"><value>Тема</value></data>
+  <data name="SL_Number" xml:space="preserve"><value>№</value></data>
+  <data name="SL_OwnPic" xml:space="preserve"><value>своя картинка</value></data>
+  <data name="SL_EditTitle" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SL_Word" xml:space="preserve"><value>Слово</value></data>
+  <data name="SL_Example" xml:space="preserve"><value>Пример</value></data>
+  <data name="SL_Picture" xml:space="preserve"><value>Номер картинки</value></data>
+  <data name="SL_PictureHint" xml:space="preserve"><value>Номер картинки — связь между языками: слова разных языков с одной картинкой являются переводами друг друга. Другой номер даёт слову картинку другого слова (в одном языке картинка не может повторяться).</value></data>
+  <data name="SL_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="SL_Saved" xml:space="preserve"><value>Сохранено</value></data>
+  <data name="SL_Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="SL_Translations" xml:space="preserve"><value>Переводы этого слова</value></data>
+  <data name="SL_KindWord" xml:space="preserve"><value>слово того языка с той же картинкой: правьте его в своей колонке</value></data>
+  <data name="SL_ErrEmpty" xml:space="preserve"><value>Введите слово</value></data>
+  <data name="SL_ErrTooLong" xml:space="preserve"><value>Слишком длинно</value></data>
+  <data name="SL_ErrPictureTaken" xml:space="preserve"><value>У другого слова этого языка уже есть эта картинка</value></data>
+  <data name="SL_ErrNoPicture" xml:space="preserve"><value>Такой картинки нет</value></data>
+  <data name="SL_ErrHasWord" xml:space="preserve"><value>В этом языке уже есть слово с этой картинкой: правьте его</value></data>
 </root>

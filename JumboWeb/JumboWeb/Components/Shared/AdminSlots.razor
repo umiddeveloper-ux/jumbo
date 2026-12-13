@@ -1,0 +1,291 @@
+@using Jumbo.Shared.Dtos
+@using JumboWeb.Services
+@inject LpApiClient ApiClient
+@inject AppLocalizer Loc
+
+@* The slots of the books: is a pair of languages complete (readiness), and the words of one topic of all languages side by side (edit in place). *@
+
+<p class="reg-help">@Loc["SL_Hint"]</p>
+
+@if (!string.IsNullOrEmpty(_message)) { <div class="lp-success-msg">@_message</div> }
+@if (!string.IsNullOrEmpty(_error)) { <p class="validation-message">@_error</p> }
+
+<div class="rate-period adm-status">
+    <button type="button" class="rate-chip @(_view == "ready" ? "on" : "")" @onclick='() => SetViewAsync("ready")'>@Loc["SL_ViewReady"]</button>
+    <button type="button" class="rate-chip @(_view == "slots" ? "on" : "")" @onclick='() => SetViewAsync("slots")'>@Loc["SL_ViewSlots"]</button>
+</div>
+
+@if (_view == "ready")
+{
+    @if (_pairs is null)
+    {
+        <div class="lp-spinner-wrap">@Loc["Common_Loading"]</div>
+    }
+    else
+    {
+        <div class="adm-actions"><button type="button" class="lp-btn lp-btn-sm lp-btn-outline" @onclick="LoadReadinessAsync">@Loc["SL_Refresh"]</button></div>
+        @foreach (var p in _pairs)
+        {
+            var pair = p;
+            var key = pair.StudyLanguageId + ">" + pair.TranslationLanguageId;
+            <article class="adm-card sl-pair @(pair.Ready ? "ok" : "bad")">
+                <div class="adm-card-head">
+                    <div>
+                        <div class="adm-name">@pair.StudyName → @pair.TranslationName</div>
+                        <div class="adm-meta">
+                            @Loc.Format("SL_Words", pair.Words)
+                            @if (pair.OwnPictures > 0) { <span> · @Loc.Format("SL_OwnPics", pair.OwnPictures)</span> }
+                        </div>
+                    </div>
+                    <span class="adm-state @(pair.Ready ? "approved" : "rejected")">@(pair.Ready ? Loc["SL_Ready"] : Loc["SL_NotReady"])</span>
+                </div>
+                @if (!pair.Ready)
+                {
+                    <ul class="sl-problems">
+                        @if (pair.WrongTopics.Count > 0) { <li>@Loc.Format("SL_WrongTopics", string.Join(", ", pair.WrongTopics.Take(12)))</li> }
+                        @if (pair.DuplicateNumbers > 0) { <li>@Loc.Format("SL_Duplicates", pair.DuplicateNumbers)</li> }
+                        @if (pair.MissingTranslations > 0) { <li>@Loc.Format("SL_Missing", pair.MissingTranslations)</li> }
+                    </ul>
+                    @if (pair.MissingSamples.Count > 0)
+                    {
+                        <div class="sl-samples">
+                            @foreach (var s in pair.MissingSamples)
+                            {
+                                var sample = s;
+                                <button type="button" class="sl-sample" title="@Loc["SL_Open"]" @onclick="() => OpenAsync(sample)">№@sample.Number @sample.Word</button>
+                            }
+                        </div>
+                    }
+                }
+            </article>
+        }
+    }
+}
+else
+{
+    <section class="adm-card">
+        <div class="adm-ver-grid">
+            <label>@Loc["SL_Book"]
+                <select class="lp-select" value="@_book" @onchange="OnBookChanged">
+                    @foreach (var b in _subjects.Select(s => s.Book).Distinct()) { <option value="@b">@b</option> }
+                </select>
+            </label>
+            <label>@Loc["SL_Topic"]
+                <select class="lp-select" value="@_subjectId" @onchange="OnTopicChanged">
+                    @foreach (var s in _subjects.Where(s => s.Book == _book)) { <option value="@s.SubjectId">@s.Sequence. @s.Name</option> }
+                </select>
+            </label>
+        </div>
+    </section>
+
+    @if (_topic is not null)
+    {
+        <div class="sl-scroll">
+            <table class="sl-table">
+                <thead>
+                    <tr>
+                        <th>@Loc["SL_Number"]</th>
+                        @foreach (var l in _topic.Languages) { <th>@l.Name</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var slot in _topic.Slots)
+                    {
+                        <tr>
+                            <td class="sl-num">@slot.Number</td>
+                            @foreach (var l in _topic.Languages)
+                            {
+                                var cell = slot.Cells.FirstOrDefault(c => c.LanguageId == l.LanguageId);
+                                <td>
+                                    @if (cell is null) { <span class="adm-meta">—</span> }
+                                    else
+                                    {
+                                        var c = cell;
+                                        <button type="button" class="sl-cell @(_edit?.WordId == c.WordId ? "sel" : "")" @onclick="() => StartEdit(c)">
+                                            @if (!string.IsNullOrEmpty(c.ImageUrl)) { <img class="sl-pic" src="@c.ImageUrl" alt="" loading="lazy" /> }
+                                            <span class="sl-word">@c.Word</span>
+                                            @if (c.OwnPicture) { <span class="sl-badge own">@Loc["SL_OwnPic"]</span> }
+                                            @if (c.HasMissing) { <span class="sl-badge miss" title="@MissingNames(c)">⚠ @MissingNames(c)</span> }
+                                        </button>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (_edit is not null)
+        {
+            <section class="adm-card sl-edit">
+                <div class="adm-card-head">
+                    <div class="adm-name">@Loc.Format("SL_EditTitle", _edit.Word, LanguageName(_edit.LanguageId))</div>
+                    <button type="button" class="lp-btn lp-btn-sm lp-btn-outline" @onclick="() => _edit = null">@Loc["SL_Close"]</button>
+                </div>
+                <div class="adm-ver-grid">
+                    <label>@Loc["SL_Word"]<input class="lp-input" type="text" maxlength="100" @bind="_editWord" @bind:event="oninput" /></label>
+                    <label>@Loc["SL_Picture"]<input class="lp-input" type="number" min="1" @bind="_editPicture" @bind:event="oninput" /></label>
+                </div>
+                <label>@Loc["SL_Example"]<textarea class="lp-input" rows="2" maxlength="500" @bind="_editExample" @bind:event="oninput"></textarea></label>
+                <p class="reg-help">@Loc["SL_PictureHint"]</p>
+                <div class="adm-actions"><button type="button" class="lp-btn lp-btn-sm" @onclick="SaveWordAsync">@Loc["SL_Save"]</button></div>
+
+                <div class="settings-label">@Loc["SL_Translations"]</div>
+                @foreach (var t in _edit.Translations)
+                {
+                    var tr = t;
+                    <div class="sl-tr">
+                        <div class="sl-tr-lang">@LanguageName(tr.LanguageId)</div>
+                        @if (tr.Kind == "word")
+                        {
+                            <div class="adm-meta">@tr.Text <em>(@Loc["SL_KindWord"])</em></div>
+                        }
+                        else
+                        {
+                            <input class="lp-input" type="text" maxlength="100" placeholder="@Loc["SL_Word"]" value="@TrText(tr)" @oninput="e => _trText[tr.LanguageId] = e.Value?.ToString() ?? string.Empty" />
+                            <input class="lp-input" type="text" maxlength="500" placeholder="@Loc["SL_Example"]" value="@TrExample(tr)" @oninput="e => _trExample[tr.LanguageId] = e.Value?.ToString() ?? string.Empty" />
+                            <button type="button" class="lp-btn lp-btn-sm" @onclick="() => SaveTranslationAsync(tr)">@Loc["SL_Save"]</button>
+                        }
+                    </div>
+                }
+            </section>
+        }
+    }
+}
+
+@code {
+    private string _view = "ready";
+    private List<PairReadinessDto>? _pairs;
+    private List<SlotSubjectDto> _subjects = new();
+    private SlotTopicDto? _topic;
+    private int _book = 1, _subjectId;
+    private SlotCellDto? _edit;
+    private string _editWord = string.Empty, _editExample = string.Empty;
+    private int _editPicture;
+    private readonly Dictionary<int, string> _trText = new(), _trExample = new();
+    private string _message = string.Empty, _error = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadReadinessAsync();
+
+    private async Task SetViewAsync(string view)
+    {
+        _message = _error = string.Empty;
+        _view = view;
+        if (view == "ready") await LoadReadinessAsync();
+        else await EnsureSlotsAsync();
+    }
+
+    private async Task LoadReadinessAsync()
+    {
+        try { _pairs = await ApiClient.AdminGetReadinessAsync(); }
+        catch (Exception ex) { _error = ex.Message; _pairs ??= new(); }
+    }
+
+    private async Task EnsureSlotsAsync()
+    {
+        try
+        {
+            if (_subjects.Count == 0)
+            {
+                _subjects = await ApiClient.AdminGetSlotSubjectsAsync();
+                var first = _subjects.FirstOrDefault();
+                if (first is not null) { _book = first.Book; _subjectId = first.SubjectId; }
+            }
+            if (_topic is null && _subjectId != 0) await LoadTopicAsync();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OpenAsync(SlotRefDto sample)
+    {
+        _view = "slots";
+        _message = _error = string.Empty;
+        try
+        {
+            if (_subjects.Count == 0) _subjects = await ApiClient.AdminGetSlotSubjectsAsync();
+            var subject = _subjects.FirstOrDefault(s => s.Book == sample.Book && s.Sequence == sample.Topic);
+            if (subject is null) return;
+            _book = subject.Book; _subjectId = subject.SubjectId;
+            await LoadTopicAsync();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task OnBookChanged(ChangeEventArgs e)
+    {
+        _book = int.Parse(e.Value?.ToString() ?? "1");
+        _subjectId = _subjects.Where(s => s.Book == _book).OrderBy(s => s.Sequence).First().SubjectId;
+        await LoadTopicAsync();
+    }
+
+    private async Task OnTopicChanged(ChangeEventArgs e)
+    {
+        _subjectId = int.Parse(e.Value?.ToString() ?? "0");
+        await LoadTopicAsync();
+    }
+
+    private async Task LoadTopicAsync()
+    {
+        _edit = null;
+        try { _topic = await ApiClient.AdminGetSlotTopicAsync(_subjectId); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private string LanguageName(int id) => _topic?.Languages.FirstOrDefault(l => l.LanguageId == id)?.Name ?? id.ToString();
+
+    private string MissingNames(SlotCellDto c) => string.Join(", ", c.Translations.Where(t => t.Kind == "missing").Select(t => _topic?.Languages.FirstOrDefault(l => l.LanguageId == t.LanguageId)?.ShortName ?? t.LanguageId.ToString()));
+
+    private string TrText(SlotTranslationDto t) => _trText.TryGetValue(t.LanguageId, out var v) ? v : t.Text ?? string.Empty;
+    private string TrExample(SlotTranslationDto t) => _trExample.TryGetValue(t.LanguageId, out var v) ? v : t.Example ?? string.Empty;
+
+    private void StartEdit(SlotCellDto c)
+    {
+        _edit = c;
+        _editWord = c.Word;
+        _editExample = c.Example ?? string.Empty;
+        _editPicture = c.SvgImageId;
+        _trText.Clear(); _trExample.Clear();
+        _message = _error = string.Empty;
+    }
+
+    private async Task SaveWordAsync()
+    {
+        if (_edit is null) return;
+        _message = _error = string.Empty;
+        try
+        {
+            await ApiClient.AdminEditSlotWordAsync(_edit.WordId, new EditSlotWordRequest { WordName = _editWord, Example = _editExample, SvgImageId = _editPicture > 0 ? _editPicture : null });
+            var id = _edit.WordId;
+            await LoadTopicAsync();
+            _edit = _topic?.Slots.SelectMany(s => s.Cells).FirstOrDefault(c => c.WordId == id);
+            _message = Loc["SL_Saved"];
+        }
+        catch (Exception ex) { _error = ErrorText(ex.Message); }
+    }
+
+    private async Task SaveTranslationAsync(SlotTranslationDto t)
+    {
+        if (_edit is null) return;
+        _message = _error = string.Empty;
+        try
+        {
+            await ApiClient.AdminSetSlotTranslationAsync(new SetExtraTranslationRequest { SvgImageId = _edit.SvgImageId, LanguageId = t.LanguageId, WordName = TrText(t), Example = TrExample(t) });
+            var id = _edit.WordId;
+            await LoadTopicAsync();
+            _edit = _topic?.Slots.SelectMany(s => s.Cells).FirstOrDefault(c => c.WordId == id);
+            _message = Loc["SL_Saved"];
+        }
+        catch (Exception ex) { _error = ErrorText(ex.Message); }
+    }
+
+    private string ErrorText(string code) => code switch
+    {
+        "EMPTY" => Loc["SL_ErrEmpty"],
+        "TOO_LONG" => Loc["SL_ErrTooLong"],
+        "PICTURE_TAKEN" => Loc["SL_ErrPictureTaken"],
+        "NO_PICTURE" => Loc["SL_ErrNoPicture"],
+        "HAS_WORD" => Loc["SL_ErrHasWord"],
+        _ => code
+    };
+}

@@ -16,7 +16,7 @@ public class WordsController(AppDbContext db, SeedDataService seedDataService, I
     // The Turkish alphabet (29 letters); its upper case of i / ı is I-with-dot / I, which the invariant culture does not know
     private const string TurkishAlphabet = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ";
     private const int TurkishLanguageId = 4;
-    private static string FirstLetter(string word, int languageId)
+    internal static string FirstLetter(string word, int languageId)
     {
         if (string.IsNullOrEmpty(word)) return string.Empty;
         var c = word[0];

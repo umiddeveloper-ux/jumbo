@@ -440,6 +440,32 @@ public class LpApiClient(HttpClient http)
     public async Task<List<ManagerPromoDto>> ManagerGetPromoAsync() =>
         await http.GetFromJsonAsync<List<ManagerPromoDto>>("api/promo/manager") ?? [];
 
+    // ── slots of the books (the Admin) ───
+    public async Task<List<PairReadinessDto>> AdminGetReadinessAsync() =>
+        await http.GetFromJsonAsync<List<PairReadinessDto>>("api/admin/slots/readiness") ?? [];
+
+    public async Task<List<SlotSubjectDto>> AdminGetSlotSubjectsAsync() =>
+        await http.GetFromJsonAsync<List<SlotSubjectDto>>("api/admin/slots/subjects") ?? [];
+
+    public async Task<SlotTopicDto> AdminGetSlotTopicAsync(int subjectId) =>
+        await http.GetFromJsonAsync<SlotTopicDto>($"api/admin/slots/subject/{subjectId}") ?? new SlotTopicDto();
+
+    /// <summary>A refusal throws with its code: EMPTY, TOO_LONG, NO_PICTURE, PICTURE_TAKEN.</summary>
+    public async Task AdminEditSlotWordAsync(int wordId, EditSlotWordRequest request)
+    {
+        var response = await http.PutAsJsonAsync($"api/admin/slots/word/{wordId}", request);
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException((await response.Content.ReadFromJsonAsync<ErrorResponse>())?.Error ?? response.StatusCode.ToString());
+    }
+
+    /// <summary>A refusal throws with its code: NO_PICTURE, NO_LANGUAGE, HAS_WORD, TOO_LONG.</summary>
+    public async Task AdminSetSlotTranslationAsync(SetExtraTranslationRequest request)
+    {
+        var response = await http.PutAsJsonAsync("api/admin/slots/translation", request);
+        if (!response.IsSuccessStatusCode)
+            throw new InvalidOperationException((await response.Content.ReadFromJsonAsync<ErrorResponse>())?.Error ?? response.StatusCode.ToString());
+    }
+
     // ── synonyms of the exam with typed answers (the Admin) ───
     public async Task<SynonymListDto> AdminGetSynonymsAsync(int languageId, string? query, bool onlyWith, int transLanguageId) =>
         await http.GetFromJsonAsync<SynonymListDto>($"api/admin/synonyms?languageId={languageId}&q={Uri.EscapeDataString(query ?? string.Empty)}&onlyWith={onlyWith.ToString().ToLowerInvariant()}&transLanguageId={transLanguageId}") ?? new SynonymListDto();
