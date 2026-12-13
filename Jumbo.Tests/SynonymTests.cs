@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Jumbo.Tests;
 
 // The synonyms of the exam with typed answers: the admin keeps them, the exam accepts them.
+[Collection("subjects")]
 public class SynonymTests(ApiFactory api) : IClassFixture<ApiFactory>
 {
     private sealed record ErrorBody(string? Error);
