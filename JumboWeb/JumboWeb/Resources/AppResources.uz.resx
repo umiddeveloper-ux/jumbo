@@ -3896,4 +3896,5 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="Placement_C_Continue" xml:space="preserve"><value>Testni davom ettirish →</value></data>
   <data name="Placement_C_StartOver" xml:space="preserve"><value>Qaytadan boshlash</value></data>
   <data name="Placement_C_Review" xml:space="preserve"><value>← Javoblarimni qayta tekshirish</value></data>
+  <data name="ExamQuiz_Back" xml:space="preserve"><value>← Orqaga</value></data>
 </root>

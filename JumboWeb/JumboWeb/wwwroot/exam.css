@@ -97,6 +97,8 @@
 .exam-bar-text { flex: 1; min-width: 0; font-size: 1rem; font-weight: 800; color: var(--lp-muted); line-height: 1.25; }
 .exam-bar-text.ready { color: var(--lp-text); }
 .lp-btn.exam-go { flex-shrink: 0; min-width: 150px; padding: 14px 22px; font-size: 1.05rem; }
+.lp-btn.exam-back { flex-shrink: 0; min-width: 0; padding: 14px 18px; font-size: 1.05rem; }
+.lp-btn.exam-back:disabled { opacity: 0.45; cursor: default; }
 
 /* buttons under the result */
 .exam-result-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }

@@ -3965,4 +3965,5 @@
   <data name="Placement_C_Continue" xml:space="preserve"><value>Продолжить тест →</value></data>
   <data name="Placement_C_StartOver" xml:space="preserve"><value>Начать заново</value></data>
   <data name="Placement_C_Review" xml:space="preserve"><value>← Перепроверить ответы</value></data>
+  <data name="ExamQuiz_Back" xml:space="preserve"><value>← Назад</value></data>
 </root>

@@ -3965,4 +3965,5 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="Placement_C_Continue" xml:space="preserve"><value>Teste devam et →</value></data>
   <data name="Placement_C_StartOver" xml:space="preserve"><value>Yeniden başla</value></data>
   <data name="Placement_C_Review" xml:space="preserve"><value>← Yanıtlarımı kontrol et</value></data>
+  <data name="ExamQuiz_Back" xml:space="preserve"><value>← Geri</value></data>
 </root>

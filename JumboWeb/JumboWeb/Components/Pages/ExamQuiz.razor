@@ -99,7 +99,8 @@
                 {
                     var idx = i;
                     var w = CurrentBatch[idx];
-                    <div class="exam-quiz-row">
+                    @* a key per set: the fields are new for every set, so what was typed in the set before (or never sent to the server) cannot stay on the screen *@
+                    <div class="exam-quiz-row" @key="@($"{_batchStart}:{idx}")">
                         <div class="exam-quiz-translation"><span class="exam-quiz-n">@(_batchStart + idx + 1)</span>@w.TranslationWord</div>
                         <input class="exam-quiz-input" type="text" placeholder="@Loc["ExamQuiz_InputPlaceholder"]"
                                autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
@@ -112,6 +113,7 @@
             </div>
 
             <div class="exam-bar">
+                <button type="button" class="lp-btn lp-btn-outline exam-back" disabled="@(!CanGoBack)" @onclick="PrevBatch">@Loc["ExamQuiz_Back"]</button>
                 <div class="exam-bar-text">@Math.Min(_batchStart + CurrentBatch.Count, _words.Count) / @_words.Count</div>
                 <button type="button" class="lp-btn exam-go" @onclick="NextBatch">
                     @(IsLastBatch ? Loc["ExamQuiz_Finish"] : Loc["ExamQuiz_Next"])
@@ -155,11 +157,36 @@
     {
         var words = IsTest ? 1 : Math.Max(1, CurrentBatch.Count);
         _deadline = DateTime.UtcNow.AddSeconds(_secondsPerWord * words);
+        _ = ResetLostAsync();
+    }
+
+    private async Task ResetLostAsync() { try { await JS.InvokeVoidAsync("lpExam.resetLost"); } catch { } }
+
+    // Takes the words that the answer fields show into _currentInputs (after a lost connection the page may show words that the server never
+    // received). Returns the time (ms) the connection was down, or -1 when the page cannot be reached now.
+    private async Task<double> SyncFromPageAsync()
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            var json = await JS.InvokeAsync<string>("lpExam.state", cts.Token);
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            var shown = doc.RootElement.GetProperty("inputs").EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToArray();
+            if (!IsTest && !_isBusy && shown.Length == _currentInputs.Length)
+                for (int i = 0; i < shown.Length; i++) _currentInputs[i] = shown[i];
+            return doc.RootElement.GetProperty("lostMs").GetDouble();
+        }
+        catch { return -1; }
     }
 
     private async Task TimeUpAsync()
     {
         if (!Running || _leaveOk) return;
+
+        // The page is asked first: what it shows is taken as the answer, and the time without a connection is given back (the timer runs on the server).
+        var lost = await SyncFromPageAsync();
+        if (lost < 0) { _deadline = DateTime.UtcNow.AddSeconds(10); return; }                          // the page cannot be reached now: wait, ask again
+        if (lost > 1000) { _deadline = DateTime.UtcNow.AddMilliseconds(Math.Min(lost, 120000)); return; }   // the connection was down: the time is given back
         if (IsTest) await AnswerTestAsync(null);
         else await NextBatch();
     }
@@ -368,9 +395,34 @@
         await SaveAsync();
     }
 
+    // The words of the sets already left, kept so that a step back and forward does not lose what was typed in the set that was left.
+    private readonly Dictionary<int, string[]> _stash = new();
+
+    private bool CanGoBack => !IsTest && !_submitting && _batchStart >= BatchSize && _answers.Count >= _batchStart;
+
+    // Back to the previous set: its words come back into the fields (to check them), its answers are taken out until the set is handed in again.
+    private async Task PrevBatch()
+    {
+        if (!CanGoBack) return;
+        await SyncFromPageAsync();
+        _saveCts?.Cancel();
+        _stash[_batchStart] = _currentInputs.ToArray();
+        var start = _batchStart - BatchSize;
+        var previous = _answers.Skip(start).Take(BatchSize).ToList();
+        _answers.RemoveRange(start, previous.Count);
+        _batchStart = start;
+        _currentInputs = new string[CurrentBatch.Count];
+        for (int i = 0; i < _currentInputs.Length; i++) _currentInputs[i] = i < previous.Count ? previous[i].EnteredWord ?? string.Empty : string.Empty;
+        _resumed = false;
+        _focusFirst = true;
+        RestartTimer();
+        await SaveAsync();
+    }
+
     private async Task NextBatch()
     {
         if (_submitting) return;
+        await SyncFromPageAsync();
         _saveCts?.Cancel();
         var batch = CurrentBatch;
         for (int i = 0; i < batch.Count; i++)
@@ -396,7 +448,8 @@
         else
         {
             _currentInputs = new string[CurrentBatch.Count];
-            for (int i = 0; i < _currentInputs.Length; i++) _currentInputs[i] = string.Empty;
+            _stash.TryGetValue(_batchStart, out var kept);
+            for (int i = 0; i < _currentInputs.Length; i++) _currentInputs[i] = kept is not null && i < kept.Length ? kept[i] : string.Empty;
             _focusFirst = true;
             RestartTimer();
             await SaveAsync();
