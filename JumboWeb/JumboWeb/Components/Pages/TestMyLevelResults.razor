@@ -6,6 +6,7 @@
 @inject UserStateService UserState
 @inject AppLocalizer Loc
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <PageTitle>@Loc["Placement_ResultTitle"]</PageTitle>
 
@@ -13,7 +14,11 @@
     @if (TestState.Result is not { } r)
     {
         <div class="lp-empty-state">@Loc["Placement_NoResult"]</div>
-        <button class="lp-btn lp-btn-full" style="margin-top:12px" @onclick='() => Nav.NavigateTo("/test-my-level")'>@Loc["Placement_Start"]</button>
+        @if (_hasDraft)
+        {
+            <button class="lp-btn lp-btn-full" style="margin-top:12px" @onclick='() => Nav.NavigateTo("/test-my-level/quiz")'>@Loc["Placement_C_Review"]</button>
+        }
+        <button class="lp-btn lp-btn-full @(_hasDraft ? "lp-btn-outline" : "")" style="margin-top:12px" @onclick='() => Nav.NavigateTo("/test-my-level")'>@Loc["Placement_Start"]</button>
     }
     else
     {
@@ -85,12 +90,32 @@
             </div>
         }
 
-        <button class="lp-btn lp-btn-full lp-btn-outline" style="margin-top:16px" @onclick='() => Nav.NavigateTo("/test-my-level")'>@Loc["Placement_Retake"]</button>
+        @if (_hasDraft)
+        {
+            <button class="lp-btn lp-btn-full" style="margin-top:16px" @onclick='() => Nav.NavigateTo("/test-my-level/quiz")'>@Loc["Placement_C_Review"]</button>
+        }
+        <button class="lp-btn lp-btn-full lp-btn-outline" style="margin-top:@(_hasDraft ? 8 : 16)px" @onclick="RetakeAsync">@Loc["Placement_Retake"]</button>
     }
 </div>
 
 @code {
+    private bool _hasDraft;
+
     protected override async Task OnInitializedAsync() => await UserState.EnsureLoadedAsync();
+
+    // The test taken is kept in the browser: the learner can go back to the answers and check them.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { _hasDraft = CefrDraft.Parse(await JS.InvokeAsync<string?>("lpCefr.load")) is not null; } catch { }
+        if (_hasDraft) StateHasChanged();
+    }
+
+    private async Task RetakeAsync()
+    {
+        try { await JS.InvokeVoidAsync("lpCefr.clear"); } catch { }
+        Nav.NavigateTo("/test-my-level/quiz");
+    }
 
     // What the question was, for the review.
     private static string Describe(CefrPartDto part, CefrQuestionDto q) => part.Kind switch

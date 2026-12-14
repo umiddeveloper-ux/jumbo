@@ -3961,4 +3961,8 @@ Verileri reklam için kullanmıyoruz ve satmıyoruz.</value>
   <data name="CT_SaveAsNew" xml:space="preserve"><value>Yeni test olarak kaydet</value></data>
   <data name="CT_Close" xml:space="preserve"><value>Kapat</value></data>
   <data name="CT_LastTest" xml:space="preserve"><value>Bu açık olan tek test: önce başka birini aç.</value></data>
+  <data name="Placement_C_Draft" xml:space="preserve"><value>Bitmemiş bir testin var: {1} sorudan {0} yanıtlandı. Yanıtların bu cihazda kayıtlı.</value></data>
+  <data name="Placement_C_Continue" xml:space="preserve"><value>Teste devam et →</value></data>
+  <data name="Placement_C_StartOver" xml:space="preserve"><value>Yeniden başla</value></data>
+  <data name="Placement_C_Review" xml:space="preserve"><value>← Yanıtlarımı kontrol et</value></data>
 </root>

@@ -3961,4 +3961,8 @@
   <data name="CT_SaveAsNew" xml:space="preserve"><value>Сохранить как новый</value></data>
   <data name="CT_Close" xml:space="preserve"><value>Закрыть</value></data>
   <data name="CT_LastTest" xml:space="preserve"><value>Это единственный включённый тест: сначала включи другой.</value></data>
+  <data name="Placement_C_Draft" xml:space="preserve"><value>У тебя есть неоконченный тест: отвечено {0} из {1}. Ответы сохранены на этом устройстве.</value></data>
+  <data name="Placement_C_Continue" xml:space="preserve"><value>Продолжить тест →</value></data>
+  <data name="Placement_C_StartOver" xml:space="preserve"><value>Начать заново</value></data>
+  <data name="Placement_C_Review" xml:space="preserve"><value>← Перепроверить ответы</value></data>
 </root>

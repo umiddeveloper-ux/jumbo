@@ -8,12 +8,13 @@
 @inject UserStateService UserState
 @inject AppLocalizer Loc
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <PageTitle>@Loc["SiteLayout_TestNav"]</PageTitle>
 
 <div class="exam-page cf-page">
     <div class="game-topbar">
-        <button class="lp-back-btn" @onclick='() => Nav.NavigateTo("/test-my-level")'>@Loc["Common_BackArrow"]</button>
+        <button class="lp-back-btn" @onclick="LeaveAsync">@Loc["Common_BackArrow"]</button>
         @if (_test is not null)
         {
             <span class="exam-counter">@Loc.Format("Placement_C_PartOf", _p + 1, _test.Parts.Count) · @Loc.Format("Placement_C_Answered", Answered, Cefr.MaxScore)</span>
@@ -38,7 +39,7 @@
             @for (var i = 0; i < _test.Parts.Count; i++)
             {
                 var idx = i;
-                <button type="button" class="cf-step @(idx == _p ? "on" : "") @(PartDone(idx) ? "done" : "")" @onclick="() => GoTo(idx)">@(idx + 1)</button>
+                <button type="button" class="cf-step @(idx == _p ? "on" : "") @(PartDone(idx) ? "done" : "")" @onclick="() => GoToAsync(idx)">@(idx + 1)</button>
             }
         </div>
 
@@ -129,7 +130,7 @@
                                     {
                                         var idx = i;
                                         var num = q.Number;
-                                        <button class="answer-option @(Chosen(num) == idx ? "selected" : "")" @onclick="() => Choose(num, idx)">
+                                        <button class="answer-option @(Chosen(num) == idx ? "selected" : "")" @onclick="() => ChooseAsync(num, idx)">
                                             <span class="answer-letter">@Cefr.Letter(idx)</span>
                                             <span class="answer-word">@options[idx]</span>
                                         </button>
@@ -145,11 +146,11 @@
         <div class="cf-nav">
             @if (_p > 0)
             {
-                <button type="button" class="lp-btn lp-btn-outline" @onclick="() => GoTo(_p - 1)">@Loc["Placement_C_Prev"]</button>
+                <button type="button" class="lp-btn lp-btn-outline" @onclick="() => GoToAsync(_p - 1)">@Loc["Placement_C_Prev"]</button>
             }
             @if (_p + 1 < _test.Parts.Count)
             {
-                <button type="button" class="lp-btn cf-next" @onclick="() => GoTo(_p + 1)">@Loc["Placement_C_Next"]</button>
+                <button type="button" class="lp-btn cf-next" @onclick="() => GoToAsync(_p + 1)">@Loc["Placement_C_Next"]</button>
             }
             else
             {
@@ -174,17 +175,85 @@
 
     [SupplyParameterFromQuery(Name = "code")] public string? Code { get; set; }
 
-    protected override async Task OnInitializedAsync() => await StartAsync();
+    // The test is started after the first render (the draft is kept in the browser: it is read through JS, which is not there while the page is prerendered).
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await StartAsync();
+        StateHasChanged();
+    }
 
     private async Task StartAsync()
     {
         _busy = true;
-        try { _test = await ApiClient.GetCefrTestAsync(Code); }
-        catch { _test = null; }
+        _test = null;
         _answers.Clear();
         _p = 0;
         _finished = false;
+
+        // A draft of the same test (a reload after a lost connection, a step back to the start page) goes on from where the learner stopped.
+        CefrDraft? draft = null;
+        try { draft = CefrDraft.Parse(await JS.InvokeAsync<string?>("lpCefr.load")); } catch { }
+        if (draft is not null && !string.IsNullOrEmpty(Code) && !string.Equals(Code, draft.Code, StringComparison.OrdinalIgnoreCase)) draft = null;
+
+        if (draft is not null)
+        {
+            try { _test = await ApiClient.GetCefrTestAsync(draft.Code); } catch { _test = null; }
+            if (_test is null || !string.Equals(_test.Code, draft.Code, StringComparison.OrdinalIgnoreCase)) draft = null;   // the test is gone or switched off: a new one
+        }
+        if (_test is null || draft is null)
+        {
+            try { _test = await ApiClient.GetCefrTestAsync(Code); }
+            catch { _test = null; }
+        }
+
+        if (_test is not null && draft is not null)
+        {
+            foreach (var (number, answer) in draft.ToAnswers()) _answers[number] = answer;
+            _p = Math.Clamp(draft.P, 0, _test.Parts.Count - 1);
+        }
         _busy = false;
+        await PersistAsync();
+    }
+
+    // ── the draft in the browser ──
+    // A failure here (the connection is down) is not a problem: the browser keeps what was typed by itself (wwwroot/cefr-draft.js).
+    private async Task PersistAsync()
+    {
+        if (_test is null) return;
+        try { await JS.InvokeVoidAsync("lpCefr.save", CefrDraft.Serialize(_test.Code, _p, _finished, _answers)); }
+        catch { }
+    }
+
+    // Takes what the page shows (the words in the gaps, the letters in the lists) into the answers: after a lost connection the page may show
+    // a word that the server never received.
+    private async Task SyncFromPageAsync()
+    {
+        try
+        {
+            var shown = CefrDraft.Parse("{\"code\":\"x\",\"a\":" + await JS.InvokeAsync<string>("lpCefr.dom") + "}");
+            if (shown is null) return;
+            foreach (var (number, a) in shown.ToAnswers())
+            {
+                if (!string.IsNullOrWhiteSpace(a.Text)) SetText(number, a.Text);
+                else if (a.Choice >= 0) Choose(number, a.Choice);
+            }
+        }
+        catch { }
+    }
+
+    private async Task GoToAsync(int part)
+    {
+        await SyncFromPageAsync();
+        GoTo(part);
+        await PersistAsync();
+    }
+
+    private async Task LeaveAsync()
+    {
+        await SyncFromPageAsync();
+        await PersistAsync();            // the answers stay: the start page offers to go on
+        Nav.NavigateTo("/test-my-level");
     }
 
     // ── answers ──
@@ -197,7 +266,17 @@
         a.Choice = index;
     }
 
-    private void SetChoice(int number, ChangeEventArgs e) => Choose(number, int.TryParse(e.Value?.ToString(), out var i) ? i : -1);
+    private async Task ChooseAsync(int number, int index)
+    {
+        Choose(number, index);
+        await PersistAsync();
+    }
+
+    private async Task SetChoiceAsync(int number, ChangeEventArgs e)
+    {
+        Choose(number, int.TryParse(e.Value?.ToString(), out var i) ? i : -1);
+        await PersistAsync();
+    }
 
     private void SetText(int number, string? text)
     {
@@ -231,6 +310,7 @@
             builder.AddAttribute(seq++, "value", Typed(number));
             builder.AddAttribute(seq++, "placeholder", number.ToString());
             builder.AddAttribute(seq++, "aria-label", number.ToString());
+            builder.AddAttribute(seq++, "data-cq", number.ToString());
             builder.AddAttribute(seq++, "autocomplete", "off");
             builder.AddAttribute(seq++, "autocapitalize", "off");
             builder.AddAttribute(seq++, "spellcheck", "false");
@@ -249,7 +329,8 @@
         builder.OpenElement(seq++, "select");
         builder.AddAttribute(seq++, "class", "lp-select cf-pick");
         builder.AddAttribute(seq++, "aria-label", q.Number.ToString());
-        builder.AddAttribute(seq++, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, e => SetChoice(q.Number, e)));
+        builder.AddAttribute(seq++, "data-cq", q.Number.ToString());
+        builder.AddAttribute(seq++, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(this, e => SetChoiceAsync(q.Number, e)));
         builder.OpenElement(seq++, "option");
         builder.AddAttribute(seq++, "value", "-1");
         builder.AddAttribute(seq++, "selected", current < 0);
@@ -271,6 +352,8 @@
     {
         if (_finished || _test is null) return;              // a double click on the last button must not store the attempt twice
         _finished = true;
+        await SyncFromPageAsync();
+        await PersistAsync();                                 // the draft is kept (marked as finished): the results page has a way back to the answers
         TestState.SetResults(_test, new Dictionary<int, CefrAnswer>(_answers));
 
         // A signed-in learner keeps the result (the server works out the stage itself; a visitor, a teacher or an admin stores nothing).

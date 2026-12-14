@@ -3892,4 +3892,8 @@ Ma'lumotlardan reklama uchun foydalanmaymiz va ularni sotmaymiz.</value>
   <data name="CT_SaveAsNew" xml:space="preserve"><value>Yangi test sifatida saqlash</value></data>
   <data name="CT_Close" xml:space="preserve"><value>Yopish</value></data>
   <data name="CT_LastTest" xml:space="preserve"><value>Bu yoqilgan yagona test: avval boshqasini yoqing.</value></data>
+  <data name="Placement_C_Draft" xml:space="preserve"><value>Tugallanmagan testing bor: {1} tadan {0} ta javob berilgan. Javoblar shu qurilmada saqlangan.</value></data>
+  <data name="Placement_C_Continue" xml:space="preserve"><value>Testni davom ettirish →</value></data>
+  <data name="Placement_C_StartOver" xml:space="preserve"><value>Qaytadan boshlash</value></data>
+  <data name="Placement_C_Review" xml:space="preserve"><value>← Javoblarimni qayta tekshirish</value></data>
 </root>

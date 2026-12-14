@@ -7,6 +7,7 @@
 @using Jumbo.Shared
 @using Jumbo.Shared.Dtos
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <PageTitle>@Loc["SiteLayout_TestNav"]</PageTitle>
 
@@ -37,12 +38,39 @@
         <p class="pl-last">🎯 <span>@Loc.Format("Placement_LastResult", PlacementScoring.Label(last.Stage), last.TakenAt.ToLocalTime().ToString("dd.MM.yyyy"))</span></p>
     }
 
-    <button type="button" class="lp-btn lp-btn-full" @onclick='() => Nav.NavigateTo("/test-my-level/quiz")'>@Loc["Placement_Start"] →</button>
+    @if (_draft is { Done: false } draft)
+    {
+        <section class="exam-card cf-draft">
+            <p class="exam-note">📝 @Loc.Format("Placement_C_Draft", draft.Answered, Cefr.MaxScore)</p>
+            <button type="button" class="lp-btn lp-btn-full" @onclick='() => Nav.NavigateTo("/test-my-level/quiz")'>@Loc["Placement_C_Continue"]</button>
+            <button type="button" class="lp-btn lp-btn-full lp-btn-outline" style="margin-top:8px" @onclick="StartNewAsync">@Loc["Placement_C_StartOver"]</button>
+        </section>
+    }
+    else
+    {
+        <button type="button" class="lp-btn lp-btn-full" @onclick="StartNewAsync">@Loc["Placement_Start"] →</button>
+    }
 </div>
 
 @code {
     // The last stored result of a signed-in learner (nothing for a visitor, a teacher or an admin).
     private PlacementSavedDto? _last;
+
+    // An unfinished test kept in the browser (see wwwroot/cefr-draft.js): the learner may go on with it.
+    private CefrDraft? _draft;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try { _draft = CefrDraft.Parse(await JS.InvokeAsync<string?>("lpCefr.load")); } catch { }
+        if (_draft is not null) StateHasChanged();
+    }
+
+    private async Task StartNewAsync()
+    {
+        try { await JS.InvokeVoidAsync("lpCefr.clear"); } catch { }
+        Nav.NavigateTo("/test-my-level/quiz");
+    }
 
     protected override async Task OnInitializedAsync()
     {
