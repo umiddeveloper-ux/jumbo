@@ -67,11 +67,11 @@ else
                         <div>@Loc["RP_Exams"]</div>
                         <div>@Loc["RP_AvgExam"]</div>
                     </div>
-                    @foreach (var team in _r.Teams)
+                    @foreach (var team in Ranked(_r.Teams))
                     {
                         var x = team.Totals;
                         <div class="tc-row rp-row">
-                            <div class="tc-cell-name"><span>@team.TeamName @if (!string.IsNullOrEmpty(team.TeacherName)) { <small class="tc-login">@team.TeacherName</small> }</span></div>
+                            <div class="tc-cell-name"><span>@team.TeamName</span></div>
                             <div data-label="@Loc["RP_Students"]">@x.Students</div>
                             <div data-label="@Loc["RP_Active"]">@x.Active/@x.Students @Trend(x.Active - x.ActivePrev)</div>
                             <div data-label="@Loc["RP_ColWords"]">@x.Words @Trend(x.Words - x.WordsPrev)</div>
@@ -116,6 +116,12 @@ else
     }
 
     private async Task Print() => await JS.InvokeVoidAsync("lp.printPage");
+
+    // best class first: the average exam result, then the words; classes without an exam go last
+    private static IEnumerable<ReportTeamRowDto> Ranked(IEnumerable<ReportTeamRowDto> teams) =>
+        teams.OrderByDescending(t => t.Totals.AvgExamPercent ?? -1)
+             .ThenByDescending(t => t.Totals.Words)
+             .ThenBy(t => t.TeamName, Jumbo.Shared.TeamNames.Natural);
 
     private static string Fmt(DateOnly d) => d.ToString("dd.MM.yyyy");
 

@@ -76,7 +76,6 @@ else
                                     <td class="name">
                                         <span class="xr-chev" aria-hidden="true">@(open ? "▾" : "▸")</span>
                                         @team.TeamName
-                                        @if (!string.IsNullOrEmpty(team.TeacherName)) { <small class="xr-teacher">· @team.TeacherName</small> }
                                     </td>
                                     <td class="num">@team.Pupils</td>
                                     @for (var i = 0; i < sums.Count; i++)
@@ -182,6 +181,12 @@ else
     {
         // the period only matters for the summary figures of the bot's message; this page has none (the last exam of every pupil, all time)
         _r = await ApiClient.GetPublicSchoolExamReportAsync(Token, ExamReportPeriods.Month);
+        // best class first (the most words in all the books), the same order on screen, on paper and in the Excel file
+        if (_r is not null)
+            _r.Teams = _r.Teams
+                .OrderByDescending(t => t.PupilRows.Sum(p => p.WordsTotal))
+                .ThenBy(t => t.TeamName, Jumbo.Shared.TeamNames.Natural)
+                .ToList();
         _loaded = true;
     }
 
