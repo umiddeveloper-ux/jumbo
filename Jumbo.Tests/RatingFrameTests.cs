@@ -37,6 +37,7 @@ public class RatingFrameTests(ApiFactory api) : IClassFixture<ApiFactory>
         foreach (var subjectId in done)
             db.UserSubjectProgresses.Add(new UserSubjectProgress { UserId = userId, SubjectId = subjectId, FindMeWon = true, ListenWon = true, PhraseWon = true });
         db.UserDailyProgresses.Add(new UserDailyProgress { UserId = userId, Date = DailyProgressService.Today, WordsCount = words });
+        db.UserCourseDays.Add(new UserCourseDay { UserId = userId, Date = DailyProgressService.Today, StudyLanguageId = Languages.English, WordsCount = words });   // the leaderboard counts per course
         await db.SaveChangesAsync();
         return new Seeded(client, userId, first + " U.");
     }
@@ -114,13 +115,17 @@ public class RatingFrameTests(ApiFactory api) : IClassFixture<ApiFactory>
             // books 1 and 3 completed (index 1 and 3 of the seed), book 2 not: the frame is the last one, 3
             db.UserAwards.Add(new UserAwards { UserId = winner.UserId, AwardsId = awardIds[1], AwardedAt = DateTime.UtcNow });
             db.UserAwards.Add(new UserAwards { UserId = winner.UserId, AwardsId = awardIds[3], AwardedAt = DateTime.UtcNow });
+            // only book 1 is finished in the course of the leaderboard (English; the test database has no topics in book 3): the leaderboard needs the award AND the
+            // finished book there, so its frame is 1, while the avatar of the player himself (all the awards) has the 3
+            foreach (var subjectId in await db.Subjects.AsNoTracking().Where(s => s.BookId == 1).Select(s => s.SubjectId).ToListAsync())
+                db.UserSubjectProgresses.Add(new UserSubjectProgress { UserId = winner.UserId, SubjectId = subjectId, FindMeWon = true, ListenWon = true, PhraseWon = true });
             await db.SaveChangesAsync();
         }
 
         var list = await ListAsync(fresh.Client);
         Assert.Equal(3, list.Entries.Single(e => e.Name == fresh.Name).CurrentBook);            // the book he plays in is still known...
         Assert.Equal(0, list.Entries.Single(e => e.Name == fresh.Name).FrameBook);              // ...but it gives no frame
-        Assert.Equal(3, list.Entries.Single(e => e.Name == winner.Name).FrameBook);
+        Assert.Equal(1, list.Entries.Single(e => e.Name == winner.Name).FrameBook);
         Assert.Equal(0, await fresh.Client.GetFromJsonAsync<int>("/api/awards/frame-book"));
         Assert.Equal(3, await winner.Client.GetFromJsonAsync<int>("/api/awards/frame-book"));
     }

@@ -7,16 +7,25 @@ using Microsoft.EntityFrameworkCore;
 namespace Jumbo.Api.Services;
 
 // Leaderboard maths shared by the signed-in endpoint (api/rating) and the public top list (api/rating/top).
-// Points = distinct words practised: the last 7 days ("week") or all words ever met ("all").
+// Points = distinct words practised: the last 7 days ("week") or all words ever met ("all"). Every study language has a leaderboard of its own:
+// only the words of that language count and only the players who practised them are in it.
 public class RatingService(AppDbContext db)
 {
     public const int MaxTake = 100;
 
+    // The course whose leaderboard is shown: the one asked for, else the language the caller studies now, else English (an unknown id is English too).
+    public static int CourseOf(User? me, int? language)
+    {
+        var course = Languages.Course(language is > 0 ? language.Value : me?.StudyLanguageId ?? Languages.English);
+        return course is Languages.English or Languages.Russian or Languages.Uzbek or Languages.Turkish ? course : Languages.English;
+    }
+
     // me == null means an anonymous visitor: only the "all" scope exists and there is no "Me" entry.
-    public async Task<RatingDto> GetAsync(User? me, string scope, string period, int take)
+    public async Task<RatingDto> GetAsync(User? me, string scope, string period, int take, int? language = null)
     {
         take = Math.Clamp(take, 1, MaxTake);
-        var result = new RatingDto { Scope = scope, Period = period };
+        var course = CourseOf(me, language);
+        var result = new RatingDto { Scope = scope, Period = period, StudyLanguageId = course };
 
         // a sales manager does not play: never a row of the rating
         var players = db.Users.AsNoTracking().Where(u => u.Role != UserRole.SalesManager);
@@ -46,7 +55,7 @@ public class RatingService(AppDbContext db)
         var ids = await players.Select(u => u.UserId).ToListAsync();
         if (ids.Count == 0) return result;
 
-        var points = await PointsAsync(ids, period);
+        var points = await PointsAsync(ids, period, course);
 
         // Standard competition ranking: equal points share a place (1, 2, 2, 4).
         var ordered = points.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).ToList();
@@ -65,7 +74,7 @@ public class RatingService(AppDbContext db)
             .Where(u => shown.Contains(u.UserId))
             .Select(u => new
             {
-                u.UserId, u.FirstName, u.LastName, u.Team, u.HideName, u.FrameKey, u.BadgeKey, u.Plan, u.PlanUntil, u.Role,
+                u.UserId, u.FirstName, u.LastName, u.Team, u.HideName, u.FrameKey, u.BadgeKey, u.Plan, u.PlanUntil, u.Role, u.StudyLanguageId,
                 // Preset avatars are small inline <svg>; uploaded photos (data: URLs) are never exposed.
                 Avatar = u.AvatarSvg != null && u.AvatarSvg.StartsWith("<svg") ? u.AvatarSvg : null
             })
@@ -82,7 +91,7 @@ public class RatingService(AppDbContext db)
 
         // the book each of them is in (one rule with the home page, a few queries for all) and the version in force
         var books = await BookProgress.CurrentBooksAsync(db, shown);
-        var frames = await new AwardService(db).FrameBooksAsync(shown);          // the frame of the avatar = the last book award earned (none before the first)
+        var frames = await new AwardService(db).FrameBooksAsync(shown, course);   // the frame of the avatar = the last book award earned whose book is finished in THIS course (none before the first)
         var now = DateTime.UtcNow;
 
         RatingEntryDto Entry(int userId)
@@ -98,7 +107,8 @@ public class RatingService(AppDbContext db)
                 BadgeSvg = u.HideName || u.BadgeKey is null ? null : badges.GetValueOrDefault(u.BadgeKey),
                 Words = points[userId],
                 // the frame of the avatar and the star of the version: for learners only, never for a hidden name
-                CurrentBook = u.HideName || u.Role != UserRole.Learner ? 0 : books.GetValueOrDefault(userId),
+                // the book is the one of the course the player studies NOW: it says nothing in the leaderboard of another language
+                CurrentBook = u.HideName || u.Role != UserRole.Learner || Languages.Course(u.StudyLanguageId) != course ? 0 : books.GetValueOrDefault(userId),
                 FrameBook = u.HideName || u.Role != UserRole.Learner ? 0 : frames.GetValueOrDefault(userId),
                 Plan = u.HideName || u.Role != UserRole.Learner ? null : Plans.Effective(u.Plan, u.PlanUntil, now),
                 IsMe = userId == meId
@@ -110,18 +120,32 @@ public class RatingService(AppDbContext db)
         return result;
     }
 
-    // Points of the given players: distinct words practised in the last 7 days ("week") or ever ("all").
-    private async Task<Dictionary<int, int>> PointsAsync(List<int> ids, string period)
+    // Points of the given players: distinct words practised in the last 7 days ("week") or ever ("all"), in one course (null: all the courses together).
+    private async Task<Dictionary<int, int>> PointsAsync(List<int> ids, string period, int? course)
     {
         if (period == "week")
         {
             var from = DailyProgressService.Today.AddDays(-6);
+            if (course is { } c)
+                return await db.UserCourseDays.AsNoTracking()
+                    .Where(d => d.Date >= from && d.StudyLanguageId == c && ids.Contains(d.UserId))
+                    .GroupBy(d => d.UserId)
+                    .Select(g => new { UserId = g.Key, Words = g.Sum(x => x.WordsCount) })
+                    .ToDictionaryAsync(x => x.UserId, x => x.Words);
             return await db.UserDailyProgresses.AsNoTracking()
                 .Where(p => p.Date >= from && ids.Contains(p.UserId))
                 .GroupBy(p => p.UserId)
                 .Select(g => new { UserId = g.Key, Words = g.Sum(x => x.WordsCount) })
                 .ToDictionaryAsync(x => x.UserId, x => x.Words);
         }
+        if (course is { } cc)
+            return await (from uw in db.UsersWords.AsNoTracking()
+                          where ids.Contains(uw.UserId)
+                          join w in db.Words.AsNoTracking() on uw.WordId equals w.WordId
+                          where w.LanguageId == cc || (cc == Languages.Uzbek && w.LanguageId == Languages.UzbekNew)       // both Uzbek alphabets are one course
+                          group uw by uw.UserId into g
+                          select new { UserId = g.Key, Words = g.Count() })
+                .ToDictionaryAsync(x => x.UserId, x => x.Words);
         return await db.UsersWords.AsNoTracking()
             .Where(w => ids.Contains(w.UserId))
             .GroupBy(w => w.UserId)
@@ -136,7 +160,7 @@ public class RatingService(AppDbContext db)
         var result = new RatingDto { Scope = "team", Period = period };
         if (pupilIds.Count == 0) return result;
 
-        var points = await PointsAsync(pupilIds, period);
+        var points = await PointsAsync(pupilIds, period, null);       // a teacher sees every pupil with all the words, whatever the language
         var pupils = await db.Users.AsNoTracking()
             .Where(u => pupilIds.Contains(u.UserId))
             .Select(u => new

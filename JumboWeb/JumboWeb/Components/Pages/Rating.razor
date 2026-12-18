@@ -11,7 +11,7 @@
     <div class="rate-head">
         <div>
             <h1 class="rate-title">🏆 @Loc["Rating_Title"]</h1>
-            <p class="rate-sub">@Loc["Rating_Subtitle"]</p>
+            <p class="rate-sub">@Loc["Rating_Subtitle"]@if (!IsStaff && _data is not null) { <span class="rate-lang"> · @Jumbo.Shared.Languages.Autonym(_data.StudyLanguageId)</span> }</p>
         </div>
     </div>
 

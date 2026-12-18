@@ -30,6 +30,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<UserDailyWord> UserDailyWords => Set<UserDailyWord>();
     public DbSet<WordAttempt> WordAttempts => Set<WordAttempt>();
     public DbSet<UserDailyProgress> UserDailyProgresses => Set<UserDailyProgress>();
+    public DbSet<UserCourseDay> UserCourseDays => Set<UserCourseDay>();
     public DbSet<UserBookUnlock> UserBookUnlocks => Set<UserBookUnlock>();
     public DbSet<Subscriber> Subscribers => Set<Subscriber>();
     public DbSet<AppVersion> AppVersions => Set<AppVersion>();

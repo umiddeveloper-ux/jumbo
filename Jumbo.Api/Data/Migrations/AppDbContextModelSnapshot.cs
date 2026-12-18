@@ -1972,6 +1972,44 @@ namespace Jumbo.Api.Data.Migrations
                     b.ToTable("user_book_unlocks", (string)null);
                 });
 
+            modelBuilder.Entity("Jumbo.Shared.Entities.UserCourseDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<int>("StudyLanguageId")
+                        .HasColumnType("integer")
+                        .HasColumnName("study_language_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("WordsCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("words_count");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_course_days");
+
+                    b.HasIndex("StudyLanguageId", "Date")
+                        .HasDatabaseName("ix_user_course_days_study_language_id_date");
+
+                    b.HasIndex("UserId", "StudyLanguageId", "Date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_course_days_user_id_study_language_id_date");
+
+                    b.ToTable("user_course_days", (string)null);
+                });
+
             modelBuilder.Entity("Jumbo.Shared.Entities.UserDailyProgress", b =>
                 {
                     b.Property<int>("Id")
@@ -2675,6 +2713,16 @@ namespace Jumbo.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_book_unlocks_users_user_id");
+                });
+
+            modelBuilder.Entity("Jumbo.Shared.Entities.UserCourseDay", b =>
+                {
+                    b.HasOne("Jumbo.Shared.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_course_days_users_user_id");
                 });
 
             modelBuilder.Entity("Jumbo.Shared.Entities.UserDailyProgress", b =>

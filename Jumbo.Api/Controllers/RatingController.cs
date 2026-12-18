@@ -16,7 +16,7 @@ public class RatingController(AppDbContext db, ICurrentUserService currentUser, 
     // Signed-in view: any scope, and the caller's own place ("Me").
     [HttpGet]
     [RequireAccessToken]
-    public async Task<ActionResult<RatingDto>> Get([FromQuery] string scope = "all", [FromQuery] string period = "week", [FromQuery] int take = 50)
+    public async Task<ActionResult<RatingDto>> Get([FromQuery] string scope = "all", [FromQuery] string period = "week", [FromQuery] int take = 50, [FromQuery] int language = 0)
     {
         scope = scope.ToLowerInvariant();
         period = period.ToLowerInvariant();
@@ -25,23 +25,24 @@ public class RatingController(AppDbContext db, ICurrentUserService currentUser, 
 
         var meId = (await currentUser.GetUserIdAsync())!.Value;
         var me = await db.Users.AsNoTracking().SingleAsync(u => u.UserId == meId);
-        return await ratings.GetAsync(me, scope, period, take);
+        return await ratings.GetAsync(me, scope, period, take, language);      // language 0 = the one the caller studies now
     }
 
     // Public top list for the website's home page (visitors who are not signed in). Same privacy rules as
     // the signed-in view ("First L.", team, preset avatar; hidden players are anonymous). Cached for a minute
     // because the landing page can be opened by anyone.
     [HttpGet("top")]
-    public async Task<ActionResult<RatingDto>> Top([FromQuery] string period = "week", [FromQuery] int take = 10)
+    public async Task<ActionResult<RatingDto>> Top([FromQuery] string period = "week", [FromQuery] int take = 10, [FromQuery] int language = 0)
     {
         period = period.ToLowerInvariant();
         if (period is not ("week" or "all")) return BadRequest(new { error = "Unknown period." });
         take = Math.Clamp(take, 1, 20);
 
-        var key = $"rating-top:{period}:{take}";
+        var course = RatingService.CourseOf(null, language);        // a visitor has no language of his own: English unless asked
+        var key = $"rating-top:{period}:{take}:{course}";
         if (!cache.TryGetValue(key, out RatingDto? dto) || dto is null)
         {
-            dto = await ratings.GetAsync(null, "all", period, take);
+            dto = await ratings.GetAsync(null, "all", period, take, course);
             cache.Set(key, dto, TimeSpan.FromSeconds(60));
         }
         return dto;

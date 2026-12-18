@@ -1,4 +1,5 @@
 using Jumbo.Api.Data;
+using Jumbo.Shared;
 using Jumbo.Shared.Dtos;
 using Jumbo.Shared.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,16 @@ public class DailyProgressService(AppDbContext db)
             foreach (var id in fresh)
                 db.UserDailyWords.Add(new UserDailyWord { UserId = userId, Date = today, WordId = id });
             progress.WordsCount += fresh.Count;
+
+            // the same words per course (the language of the word): the weekly leaderboard of a language counts only its own words
+            var byCourse = (await db.Words.AsNoTracking().Where(w => fresh.Contains(w.WordId)).Select(w => w.LanguageId).ToListAsync())
+                .GroupBy(Languages.Course);
+            foreach (var g in byCourse)
+            {
+                var day = await db.UserCourseDays.SingleOrDefaultAsync(d => d.UserId == userId && d.Date == today && d.StudyLanguageId == g.Key);
+                if (day is null) db.UserCourseDays.Add(new UserCourseDay { UserId = userId, Date = today, StudyLanguageId = g.Key, WordsCount = g.Count() });
+                else day.WordsCount += g.Count();
+            }
         }
 
         ApplyGoal(user, progress, today);

@@ -51,6 +51,30 @@ public class AwardService(AppDbContext db)
     public async Task<Dictionary<int, int>> FrameBooksAsync(IReadOnlyCollection<int> userIds)
         => (await BookAwardsAsync(userIds)).ToDictionary(x => x.Key, x => x.Value.Max());
 
+    /// <summary>The frame of each learner in the leaderboard of ONE course: the last "Book N: Completed" award they hold whose book is also finished in that course
+    /// (the awards are common to all the courses, the books are not: a book finished in English gives no frame in the Russian leaderboard).</summary>
+    public async Task<Dictionary<int, int>> FrameBooksAsync(IReadOnlyCollection<int> userIds, int course)
+    {
+        var result = new Dictionary<int, int>();
+        var held = await BookAwardsAsync(userIds);
+        if (held.Count == 0) return result;
+
+        var holders = held.Keys.ToList();
+        var won = (await db.UserSubjectProgresses.AsNoTracking()
+            .Where(p => holders.Contains(p.UserId) && p.StudyLanguageId == course && p.FindMeWon && p.ListenWon && (p.PhraseWon || (p.SequenceWon && p.StepsWon)))
+            .Select(p => new { p.UserId, p.SubjectId }).ToListAsync()).ToLookup(p => p.UserId, p => p.SubjectId);
+        var topics = (await db.Subjects.AsNoTracking().Select(s => new { s.SubjectId, s.BookId }).ToListAsync())
+            .GroupBy(s => s.BookId).ToDictionary(g => g.Key, g => g.Select(s => s.SubjectId).ToList());
+
+        foreach (var (userId, books) in held)
+        {
+            var done = won[userId].ToHashSet();
+            var finished = books.Where(b => topics.TryGetValue(b, out var ids) && ids.All(done.Contains)).ToList();
+            if (finished.Count > 0) result[userId] = finished.Max();
+        }
+        return result;
+    }
+
     /// <summary>The numbers (1..14) of the "Book N: Completed" awards each learner has earned (a learner without any is missing).</summary>
     public async Task<Dictionary<int, List<int>>> BookAwardsAsync(IReadOnlyCollection<int> userIds)
     {

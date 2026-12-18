@@ -10,6 +10,9 @@ public class RatingDto
     // week | all
     public string Period { get; set; } = "week";
 
+    // The language of the leaderboard (see Languages.Course): every study language has its own, with only its own words.
+    public int StudyLanguageId { get; set; } = 1;
+
     // The caller has no team / school / region set, so this scope cannot be computed for them.
     public bool Missing { get; set; }
 
